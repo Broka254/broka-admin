@@ -32,7 +32,7 @@ export function DomainPage({
   const state = { pending: centre.isPending, error: centre.error, onRetry: () => void centre.refetch() };
 
   return (
-    <div className="space-y-6">
+    <div className="deck-stagger space-y-6">
       <PageHeading
         eyebrow={eyebrow}
         title={title}

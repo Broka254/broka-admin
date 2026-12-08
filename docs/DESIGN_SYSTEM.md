@@ -60,3 +60,23 @@ Reports) add an instrument-panel layer on the same tokens:
 ## Reference audit
 
 The public site and `broka-website/.stitch/DESIGN.md` establish the ink-navy, violet, cyan, amber, Montserrat/Inter, compact-controls language. The `broka` backend repository establishes the pattern of separate validation/build jobs and deployment-specific workflows. Those repositories were inspected as read-only references and were not modified.
+
+## AURORA DECK layer
+
+The third visual layer (the 2026 upgrade) adds depth and motion on top of
+NEXUS without changing structure:
+
+- **Surfaces**: `deck-surface`, `deck-inset`, and upgraded `nx-panel`,
+  `jv-glass`, `data-panel`, `holo-panel` and `instrument-panel` with layered
+  glass, corner brackets and chromatic bloom.
+- **Motion**: `deck-enter`, `deck-stagger`, `beam`, `orbit-ring`, `scan-pass`,
+  `ticker`, `glint`, `soft-float`, `hologram`, `deck-floor`. Motion is limited
+  to transform, opacity and background-position, and is disabled under
+  `prefers-reduced-motion`.
+- **Instrument details**: `serial`, `coord-ticks`, `deck-chip`, `deck-button`,
+  `spectrum-line`, `hud-sigil`, `micro-bar`, `heat-cell`, `progress-shimmer`.
+- **Page identity**: every workspace banner carries a sector code and a tick
+  ruler; accents are decorative and never encode severity or data state.
+
+See [`AURORA_UPGRADE_PLAN.md`](AURORA_UPGRADE_PLAN.md) and
+[`AURORA_UI_KIT.md`](AURORA_UI_KIT.md).

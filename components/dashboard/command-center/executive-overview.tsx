@@ -48,7 +48,7 @@ function MetricRow({ metric, days }: { metric: CommandMetric; days: number }) {
     ? <Link href={metric.href} className="focus-ring truncate text-xs font-semibold text-slate-300 transition hover:text-white">{metric.label}</Link>
     : <span className="truncate text-xs font-semibold text-slate-300">{metric.label}</span>;
   return (
-    <li data-testid={`metric-${metric.key}`} className="flex items-start justify-between gap-3 py-2.5">
+    <li data-testid={`metric-${metric.key}`} className="flex items-start justify-between gap-3 py-2.5 transition hover:bg-white/[0.015]">
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-1.5">
           {label}
@@ -76,7 +76,7 @@ export function ExecutiveOverview({ data, isLoading, error, onRetry }: {
 }) {
   if (isLoading) {
     return (
-      <section aria-label="Executive overview" aria-busy="true" className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+      <section aria-label="Executive overview" aria-busy="true" className="deck-stagger grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {[0, 1, 2, 3, 4].map((index) => <Skeleton key={index} className="h-72" />)}
       </section>
     );
@@ -108,6 +108,7 @@ export function ExecutiveOverview({ data, isLoading, error, onRetry }: {
   return (
     <section aria-labelledby="executive-overview-title" className="space-y-4">
       <SectionHeading
+        className="deck-enter"
         id="executive-overview-title"
         eyebrow="01 · Executive overview"
         title="Where BROKA stands"
@@ -130,9 +131,9 @@ export function ExecutiveOverview({ data, isLoading, error, onRetry }: {
           </a>
         }
       />
-      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+      <div className="deck-stagger grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {data.groups.map((group) => (
-          <section key={group.key} aria-labelledby={`group-${group.key}`} className="holo-panel p-4 sm:p-5" data-testid={`group-${group.key}`}>
+          <section key={group.key} aria-labelledby={`group-${group.key}`} className="holo-panel hud-frame hud-frame--dim p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25 sm:p-5" data-testid={`group-${group.key}`}>
             <h3 id={`group-${group.key}`} className="font-display text-sm font-bold tracking-[-0.02em] text-white">{group.title}</h3>
             <ul className="mt-2 divide-y divide-white/[0.055]">
               {group.metrics.map((metric) => <MetricRow key={metric.key} metric={metric} days={days} />)}

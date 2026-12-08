@@ -152,18 +152,18 @@ export function ConsequentialActionDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-      <div className="relative w-full max-w-lg rounded-2xl border border-white/[0.1] bg-[#080a14] p-6 shadow-2xl">
+      <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-lg p-6 shadow-2xl">
         <button
           onClick={onClose}
           disabled={busy}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+          className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04]">
+          <div className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] shadow-[0_0_26px_rgba(139,117,255,0.15)]">
             {config.icon}
           </div>
           <div>
@@ -175,9 +175,10 @@ export function ConsequentialActionDialog({
         </div>
 
         <p className="mt-4 text-xs leading-5 text-slate-300">{config.description}</p>
+        <div className="mt-3 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">ACTION · {action.toUpperCase()}</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">IDEMPOTENT</span></div>
 
         {requiresAudiencePreview && (
-          <div className="mt-4 space-y-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs">
+          <div className="deck-inset hud-frame hud-frame--dim relative mt-4 space-y-3 p-4 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Target Audience</span>
               <span className="font-semibold text-slate-200">
@@ -253,7 +254,7 @@ export function ConsequentialActionDialog({
 
         {action === "retry" && (
           <div className="mt-4 space-y-3">
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs space-y-2">
+            <div className="deck-inset relative p-3 text-xs space-y-2">
               <p className="font-semibold text-slate-200">Targeted retry</p>
               <p className="text-slate-300">
                 {selectedRecipientIds.length} eligible recipient{selectedRecipientIds.length === 1 ? "" : "s"} selected.
@@ -269,7 +270,7 @@ export function ConsequentialActionDialog({
         )}
 
         {error && (
-          <div className="mt-4 rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-xs text-rose-200">
+          <div className="mt-4 rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-xs text-rose-200" role="alert">
             {error}
           </div>
         )}

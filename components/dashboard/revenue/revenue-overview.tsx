@@ -43,7 +43,7 @@ function KpiCard({ label, value, sublabel, tone = "neutral", icon, hint }: {
 }) {
   const valueClass = tone === "positive" ? "text-emerald-300" : tone === "negative" ? "text-rose-300" : "text-white";
   return (
-    <div className="stat-tile">
+    <div className="stat-tile hud-frame hud-frame--spectrum relative transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</p>
@@ -66,7 +66,7 @@ function CostConfidence({ data }: { data: RevenueResponse }) {
   const estimatedShare = hasPricedCostTotal ? (estimated / data.costs.total_minor) * 100 : 0;
   const recordedShare = hasPricedCostTotal ? 100 - estimatedShare : 0;
   return (
-    <div className="data-panel mt-3 p-4">
+    <div className="data-panel hud-frame hud-frame--dim relative mt-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Cost confidence</p>
@@ -74,7 +74,7 @@ function CostConfidence({ data }: { data: RevenueResponse }) {
         </div>
         <span className="text-xs tabular-nums text-slate-400">{formatKES(estimated, data.currency)} estimated of {formatKES(data.costs.total_minor, data.currency)}</span>
       </div>
-      <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={formatKES(recorded, data.currency) + " costs not flagged estimated and " + formatKES(estimated, data.currency) + " estimated costs"}>
+      <div className="progress-shimmer mt-3 flex h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={formatKES(recorded, data.currency) + " costs not flagged estimated and " + formatKES(estimated, data.currency) + " estimated costs"}>
         <div className="h-full bg-cyan-300" style={{ width: recordedShare + "%" }} />
         <div className="h-full bg-amber-300" style={{ width: estimatedShare + "%" }} />
       </div>
@@ -98,7 +98,7 @@ export function RevenueOverview({ data, previousData, comparisonStatus }: {
   const hasEstimated = data.costs.kinds.some((kind) => kind.estimated) || data.costs.estimated_minor > 0;
   return (
     <section aria-label="Revenue overview" className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Platform income" value={formatKES(data.income.total_minor, data.currency)} icon={<Wallet size={14} />} hint="Recognised platform income. This is not marketplace GMV or external escrow principal." sublabel={<PeriodDelta current={data.income.total_minor} previous={previousData?.income.total_minor} currency={data.currency} status={comparisonStatus} />} />
         <KpiCard label="Platform costs" value={formatKES(data.costs.total_minor, data.currency)} icon={<Receipt size={14} />} hint="Recorded platform costs, including rows flagged estimated." sublabel={<PeriodDelta current={data.costs.total_minor} previous={previousData?.costs.total_minor} currency={data.currency} status={comparisonStatus} higherIsBetter={false} />} />
         <KpiCard label="Reported profit" value={formatKES(data.profit_minor, data.currency)} tone={profitable ? "positive" : "negative"} icon={<TrendingUp size={14} />} hint="Platform income less recorded or derived costs. An operating indicator, not audited net profit." sublabel={<div className="flex flex-wrap items-center gap-2"><StatusBadge tone={profitable ? "success" : "danger"}>{profitable ? "Positive" : "Negative"}</StatusBadge><PeriodDelta current={data.profit_minor} previous={previousData?.profit_minor} currency={data.currency} status={comparisonStatus} /></div>} />
@@ -108,11 +108,11 @@ export function RevenueOverview({ data, previousData, comparisonStatus }: {
       <CostConfidence data={data} />
 
       {hasEstimated ? (
-        <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-xs leading-5 text-amber-100/90">Estimates are included in reported costs and profit. Treat the result as an operating indicator, not an audited net-profit figure.</div>
+        <div className="hud-frame hud-frame--amber relative rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-xs leading-5 text-amber-100/90">Estimates are included in reported costs and profit. Treat the result as an operating indicator, not an audited net-profit figure.</div>
       ) : null}
 
       {data.notes.length > 0 ? (
-        <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.06] p-4">
+        <div className="hud-frame hud-frame--dim relative rounded-xl border border-cyan-300/15 bg-cyan-300/[0.06] p-4">
           <div className="flex items-start gap-2.5">
             <Info size={15} className="mt-0.5 shrink-0 text-cyan-200" aria-hidden="true" />
             <div>

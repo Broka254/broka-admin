@@ -52,7 +52,7 @@ function Timestamp({ iso }: { iso: string | null | undefined }) {
 
 function Metric({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "danger" | "success" | "warning" }) {
   return (
-    <div className="inset-panel p-3.5">
+    <div className="stat-tile hud-frame hud-frame--spectrum relative p-3.5 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
       <div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>{hint ? <InfoTip label={`${label} definition`}>{hint}</InfoTip> : null}</div>
       <p className={cn("mt-2 font-display text-lg font-bold tabular-nums", tone === "danger" ? "text-rose-300" : tone === "success" ? "text-emerald-300" : tone === "warning" ? "text-amber-200" : "text-slate-100")}>{value}</p>
     </div>
@@ -61,12 +61,13 @@ function Metric({ label, value, hint, tone }: { label: string; value: React.Reac
 
 function DetailSection({ title, description, children, action }: { title: string; description?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+    <section className="deck-inset hud-frame hud-frame--dim relative p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><p className="text-sm font-semibold text-slate-200">{title}</p>{description ? <p className="mt-0.5 text-[11px] text-slate-500">{description}</p> : null}</div>
         {action}
       </div>
       <div className="mt-3">{children}</div>
+      <div className="coord-ticks mt-3 opacity-60" aria-hidden="true" />
     </section>
   );
 }
@@ -226,7 +227,7 @@ function ServiceHealth({ data }: { data: AdminResourcePayloads["serviceHealth"] 
       </div>
       <div className="grid gap-2 lg:grid-cols-2">
         {data.checks.map((check) => (
-          <div key={check.name} className="flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div key={check.name} className="hud-frame hud-frame--dim relative flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 transition duration-200 hover:border-[#8b75ff]/25 hover:bg-white/[0.035] sm:flex-row sm:items-center sm:justify-between">
             <div><p className="text-sm font-semibold text-slate-200">{check.name} <span className="ml-2 text-[9px] uppercase tracking-[0.12em] text-slate-600">{check.kind}</span></p><p className="mt-1 text-[11px] leading-4 text-slate-500">{check.detail}</p><p className="mt-1 text-[10px] text-slate-600">checked {date(check.checked_at)}</p></div>
             <div className="flex shrink-0 items-center gap-3"><span className="text-[11px] tabular-nums text-slate-500">{check.latency_ms !== null ? `${check.latency_ms} ms` : "no latency"}</span><StatusBadge tone={check.status === "ok" ? "success" : check.status === "warning" || check.status === "degraded" ? "warning" : check.status === "not_configured" ? "neutral" : "danger"}>{check.status}</StatusBadge></div>
           </div>
@@ -235,7 +236,7 @@ function ServiceHealth({ data }: { data: AdminResourcePayloads["serviceHealth"] 
       <div>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Provider configuration · no live call made</p>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {data.providers.map((provider) => <div key={provider.name} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold text-slate-200">{provider.name}</p><StatusBadge tone={provider.status === "configured" ? "success" : "neutral"}>{provider.status === "configured" ? "configured" : "not configured"}</StatusBadge></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{provider.detail}</p></div>)}
+          {data.providers.map((provider) => <div key={provider.name} className="deck-inset relative p-3 transition duration-200 hover:border-[#8b75ff]/25"><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold text-slate-200">{provider.name}</p><StatusBadge tone={provider.status === "configured" ? "success" : "neutral"}>{provider.status === "configured" ? "configured" : "not configured"}</StatusBadge></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{provider.detail}</p></div>)}
         </div>
         <p className="mt-3 text-[10px] text-slate-600">{data.note}</p>
       </div>
@@ -246,16 +247,16 @@ function ServiceHealth({ data }: { data: AdminResourcePayloads["serviceHealth"] 
 function ZenoActivity({ data }: { data: AdminResourcePayloads["zenoActivity"] }) {
   return (
     <div className="space-y-4 p-4 sm:p-5">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="AI-relayed messages" value={data.durable.ai_relayed_total.toLocaleString("en-KE")} hint={`${data.durable.ai_relayed_current} in the current ${data.window_hours}h window`} />
         <Metric label="Agent-initiated" value={data.durable.agent_initiated_total.toLocaleString("en-KE")} hint="Zeno opened the turn" />
         <Metric label="Negotiation messages" value={data.durable.messages_total.toLocaleString("en-KE")} hint={`${data.durable.messages_current} this window vs ${data.durable.messages_previous} previous`} />
         <Metric label="Zeno audit events" value={data.durable.zeno_audit_events_total.toLocaleString("en-KE")} hint={data.durable.zeno_last_audit_at ? `Last ${date(data.durable.zeno_last_audit_at)}` : "No audit rows yet"} />
       </div>
-      <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4">
+      <div className="hud-frame hud-frame--amber relative rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4">
         <div className="flex items-center gap-2"><ShieldQuestion size={15} className="text-amber-200" aria-hidden="true" /><p className="text-sm font-semibold text-slate-100">Process-local counters ({data.process_local.durability})</p></div>
         <p className="mt-1 text-xs text-slate-400">{data.process_local.note}</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="deck-stagger mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="Classification calls" value={data.process_local.ai_savings.classification_calls_made.toLocaleString("en-KE")} />
           <Metric label="Requests total" value={data.process_local.ai_savings.classification_requests_total.toLocaleString("en-KE")} />
           <Metric label="Avoided fraction" value={`${(data.process_local.ai_savings.avoided_fraction * 100).toFixed(2)}%`} />
@@ -263,9 +264,9 @@ function ZenoActivity({ data }: { data: AdminResourcePayloads["zenoActivity"] })
         </div>
       </div>
       <DetailSection title="Explicitly not instrumented" description="The backend names these gaps rather than estimating them.">
-        <div className="grid gap-2 lg:grid-cols-2">{data.not_instrumented.map((entry) => <div key={entry.metric} className="rounded-lg border border-white/[0.055] bg-black/20 p-3"><p className="text-[11px] font-semibold text-slate-300">{entry.metric}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{entry.reason}</p></div>)}</div>
+        <div className="grid gap-2 lg:grid-cols-2">{data.not_instrumented.map((entry) => <div key={entry.metric} className="rounded-lg border border-white/[0.055] bg-black/20 p-3 transition hover:border-amber-300/25"><p className="text-[11px] font-semibold text-slate-300">{entry.metric}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{entry.reason}</p></div>)}</div>
       </DetailSection>
-      <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-[10px] text-slate-500">Source: {data.durable.source}. Generated {date(data.generated_at)}.</p><Link href="/zeno/savings" className="focus-ring inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200 hover:text-amber-100">AI savings detail <ArrowUpRight size={11} aria-hidden="true" /></Link></div>
+      <div className="hud-frame hud-frame--dim relative flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-[10px] text-slate-500">Source: {data.durable.source}. Generated {date(data.generated_at)}.</p><Link href="/zeno/savings" className="focus-ring inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200 hover:text-amber-100">AI savings detail <ArrowUpRight size={11} aria-hidden="true" /></Link></div>
     </div>
   );
 }
@@ -279,7 +280,7 @@ function DealDetail({ data }: { data: AdminResourcePayloads["dealDetail"] }) {
   ];
   return (
     <div className="space-y-5 p-4 sm:p-5">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Agreed price" value={kes(data.deal.agreed_price)} />
         <Metric label="Commission" value={kes(data.deal.commission)} />
         <Metric label="Deal status" value={<StatusPill status={data.deal.status} />} />
@@ -327,33 +328,33 @@ export function ValidatedResourceView({ resource, data }: { resource: ApiResourc
 
   if (resource === "aiSavings") {
     const row = data as AdminResourcePayloads["aiSavings"];
-    return <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"><Metric label="Prefilter avoided" value={row.classification_calls_avoided_by_prefilter.toLocaleString("en-KE")} /><Metric label="Cache avoided" value={row.classification_calls_avoided_by_cache.toLocaleString("en-KE")} /><Metric label="Calls made" value={row.classification_calls_made.toLocaleString("en-KE")} /><Metric label="Requests" value={row.classification_requests_total.toLocaleString("en-KE")} /><Metric label="Avoided fraction" value={`${(row.avoided_fraction * 100).toFixed(2)}%`} /></div>;
+    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"><Metric label="Prefilter avoided" value={row.classification_calls_avoided_by_prefilter.toLocaleString("en-KE")} /><Metric label="Cache avoided" value={row.classification_calls_avoided_by_cache.toLocaleString("en-KE")} /><Metric label="Calls made" value={row.classification_calls_made.toLocaleString("en-KE")} /><Metric label="Requests" value={row.classification_requests_total.toLocaleString("en-KE")} /><Metric label="Avoided fraction" value={`${(row.avoided_fraction * 100).toFixed(2)}%`} /></div>;
   }
   if (resource === "ledgerIntegrity") {
     const row = data as AdminResourcePayloads["ledgerIntegrity"];
-    return <div className="space-y-4 p-4"><div className="grid gap-3 sm:grid-cols-3"><Metric label="Credits" value={kes(row.total_credits_kes)} /><Metric label="Debits" value={kes(row.total_debits_kes)} /><Metric label="Discrepancy" value={kes(row.discrepancy_kes)} tone={row.discrepancy_kes > 0 ? "danger" : "success"} hint="Balanced is true by construction; escrow integrity is the real control." /></div><p className={row.escrow_integrity_ok ? "text-sm text-emerald-200" : "text-sm text-rose-200"}>{row.escrow_integrity_ok ? "Escrow integrity check passed." : `${row.negative_escrow_deals.length} negative escrow balance(s) require attention.`}</p></div>;
+    return <div className="space-y-4 p-4"><div className="deck-stagger grid gap-3 sm:grid-cols-3"><Metric label="Credits" value={kes(row.total_credits_kes)} /><Metric label="Debits" value={kes(row.total_debits_kes)} /><Metric label="Discrepancy" value={kes(row.discrepancy_kes)} tone={row.discrepancy_kes > 0 ? "danger" : "success"} hint="Balanced is true by construction; escrow integrity is the real control." /></div><p className={row.escrow_integrity_ok ? "text-sm text-emerald-200" : "text-sm text-rose-200"}>{row.escrow_integrity_ok ? "Escrow integrity check passed." : `${row.negative_escrow_deals.length} negative escrow balance(s) require attention.`}</p></div>;
   }
   if (resource === "eventMetrics") {
     const row = data as AdminResourcePayloads["eventMetrics"];
     const handlerTypes = Object.keys(row.registered_handlers);
     const handlerTotal = Object.values(row.registered_handlers).reduce((sum, count) => sum + count, 0);
-    return <div className="space-y-4 p-4"><div className="grid gap-3 sm:grid-cols-3"><Metric label="Events since restart" value={row.total_events.toLocaleString("en-KE")} hint={row.scope === "process_local" ? "Process-local; resets on deploy and is per worker." : undefined} /><Metric label="Event types with handlers" value={handlerTypes.length} hint={`${handlerTotal} total subscriptions`} /><Metric label="Event types observed" value={Object.keys(row.by_type).length} /></div><div className="flex flex-wrap gap-2">{Object.entries(row.by_type).map(([key, count]) => <span key={key} className="rounded-full border border-white/[0.07] px-3 py-1 text-[11px] text-slate-400">{key}: {count}</span>)}</div><div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Handler subscriptions</p><div className="flex flex-wrap gap-2">{handlerTypes.map((key) => <span key={key} className="rounded-full border border-white/[0.05] px-3 py-1 text-[10px] text-slate-500">{key} × {row.registered_handlers[key]}</span>)}</div></div></div>;
+    return <div className="space-y-4 p-4"><div className="deck-stagger grid gap-3 sm:grid-cols-3"><Metric label="Events since restart" value={row.total_events.toLocaleString("en-KE")} hint={row.scope === "process_local" ? "Process-local; resets on deploy and is per worker." : undefined} /><Metric label="Event types with handlers" value={handlerTypes.length} hint={`${handlerTotal} total subscriptions`} /><Metric label="Event types observed" value={Object.keys(row.by_type).length} /></div><div className="flex flex-wrap gap-2">{Object.entries(row.by_type).map(([key, count]) => <span key={key} className="rounded-full border border-white/[0.07] px-3 py-1 text-[11px] text-slate-400">{key}: {count}</span>)}</div><div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Handler subscriptions</p><div className="flex flex-wrap gap-2">{handlerTypes.map((key) => <span key={key} className="rounded-full border border-white/[0.05] px-3 py-1 text-[10px] text-slate-500">{key} × {row.registered_handlers[key]}</span>)}</div></div></div>;
   }
   if (resource === "eventCatalog") {
     const row = data as AdminResourcePayloads["eventCatalog"];
-    return <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(row.by_domain).map(([domain, events]) => <div key={domain} className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4"><p className="text-sm font-semibold text-slate-200">{domain}</p><p className="mt-2 text-[11px] leading-5 text-slate-500">{events.join(" · ")}</p></div>)}</div>;
+    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(row.by_domain).map(([domain, events]) => <div key={domain} className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/25"><p className="text-sm font-semibold text-slate-200">{domain}</p><p className="mt-2 text-[11px] leading-5 text-slate-500">{events.join(" · ")}</p></div>)}</div>;
   }
   if (resource === "workflowVersions") {
     const row = data as AdminResourcePayloads["workflowVersions"];
-    return <div className="p-4"><Metric label="Current workflow version" value={<span className="font-mono">{row.current_version}</span>} /><pre className="scroll-thin mt-4 max-h-72 overflow-auto rounded-xl border border-white/[0.06] bg-black/20 p-4 text-xs text-slate-400">{JSON.stringify(row.versions, null, 2)}</pre></div>;
+    return <div className="p-4"><Metric label="Current workflow version" value={<span className="font-mono">{row.current_version}</span>} /><pre className="deck-inset scroll-thin mt-4 max-h-72 overflow-auto p-4 text-xs text-slate-400">{JSON.stringify(row.versions, null, 2)}</pre></div>;
   }
   if (resource === "econfirmDiagnostics") {
     const row = data as AdminResourcePayloads["econfirmDiagnostics"];
-    return <div className="grid gap-3 p-4 sm:grid-cols-2"><Metric label="Configured" value={row.configured ? "Yes" : "No"} tone={row.configured ? "success" : "warning"} /><Metric label="Call" value={row.call} /><Metric label="Result" value={row.ok ? "OK" : row.error ?? "Failed"} tone={row.ok ? "success" : "danger"} /><Metric label="Message" value={row.message ?? "—"} /></div>;
+    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2"><Metric label="Configured" value={row.configured ? "Yes" : "No"} tone={row.configured ? "success" : "warning"} /><Metric label="Call" value={row.call} /><Metric label="Result" value={row.ok ? "OK" : row.error ?? "Failed"} tone={row.ok ? "success" : "danger"} /><Metric label="Message" value={row.message ?? "—"} /></div>;
   }
   if (resource === "clientIpDiagnostics") {
     const row = data as AdminResourcePayloads["clientIpDiagnostics"];
-    return <div className="grid gap-3 p-4 sm:grid-cols-2"><Metric label="Resolved address" value={row.resolved ?? "—"} /><Metric label="Source" value={row.source} /><Metric label="Peer" value={row.peer ?? "—"} /><Metric label="Trusted proxy hops" value={row.config.trusted_proxy_hops} /></div>;
+    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2"><Metric label="Resolved address" value={row.resolved ?? "—"} /><Metric label="Source" value={row.source} /><Metric label="Peer" value={row.peer ?? "—"} /><Metric label="Trusted proxy hops" value={row.config.trusted_proxy_hops} /></div>;
   }
   return null;
 }

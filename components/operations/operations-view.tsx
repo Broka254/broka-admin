@@ -31,7 +31,7 @@ function Eyebrow({ children }: { children: ReactNode }) {
 function MetricTile({ metric }: { metric: OpsMetric }) {
   const change = opsChange(metric);
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3" data-testid={`ops-${metric.key}`}>
+    <div className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30" data-testid={`ops-${metric.key}`}>
       <p className="text-[11px] font-semibold text-slate-300" title={metric.definition}>{metric.label}</p>
       {metric.available ? (
         <>
@@ -40,6 +40,9 @@ function MetricTile({ metric }: { metric: OpsMetric }) {
             {change ? <span className={cn("rounded-full border px-2 py-0.5 font-semibold", toneChip(opsChangeTone(metric)))}>{change}</span> : null}
             {metric.previous !== null ? <span>before {formatOpsValue(metric.previous, metric.unit)}</span> : metric.kind === "point" ? <span>now</span> : null}
           </div>
+          {metric.unit === "percent" && typeof metric.value === "number" ? (
+            <div className="micro-bar mt-2" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${Math.max(0, Math.min(100, metric.value))}%` }} /></div>
+          ) : null}
           {metric.caption ? <p className="mt-1 text-[11px] leading-4 text-slate-500">{metric.caption}</p> : null}
         </>
       ) : (
@@ -54,22 +57,25 @@ function MetricTile({ metric }: { metric: OpsMetric }) {
 }
 
 function Metrics({ section }: { section: OperationsSection }) {
-  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{section.metrics.map((m) => <MetricTile key={m.key} metric={m} />)}</div>;
+  return <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{section.metrics.map((m) => <MetricTile key={m.key} metric={m} />)}</div>;
 }
 
 function Trend({ title, points, unit, hours }: { title: string; points: Array<{ t: string; v: number | null }>; unit: string; hours: number }) {
   const measured = points.filter((p) => p.v !== null).length;
   return (
-    <figure className="space-y-1">
-      <figcaption className="text-[11px] text-slate-400">{title} · {measured} of {points.length} periods sampled (UTC)</figcaption>
+    <figure className="hud-frame hud-frame--dim deck-inset relative space-y-2 p-3">
+      <figcaption className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
+        <span className="serial shrink-0">TREND</span>
+        <span className="min-w-0">{title} · {measured} of {points.length} periods sampled (UTC)</span>
+      </figcaption>
       <div className="h-40" role="img" aria-label={title}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
-            <XAxis dataKey="t" tickFormatter={(value: string) => bucketLabel(value, hours)} tick={{ fill: "#9ba4bc", fontSize: 10 }} tickLine={false} minTickGap={28} />
-            <YAxis tick={{ fill: "#9ba4bc", fontSize: 10 }} tickLine={false} axisLine={false} width={48} />
+            <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} />
+            <XAxis dataKey="t" tickFormatter={(value: string) => bucketLabel(value, hours)} tick={{ fill: "#8491ac", fontSize: 10 }} tickLine={false} minTickGap={28} axisLine={{ stroke: "rgba(190,203,232,0.14)" }} />
+            <YAxis tick={{ fill: "#8491ac", fontSize: 10 }} tickLine={false} axisLine={false} width={48} />
             <Tooltip labelFormatter={(value: string) => bucketLabel(String(value), hours)} formatter={(value) => [formatOpsValue(typeof value === "number" ? value : null, unit), title]} contentStyle={tooltipStyle} />
-            <Line type="monotone" dataKey="v" stroke="#8b75ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="v" stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -82,8 +88,8 @@ function EndpointTable({ title, rows }: { title: string; rows: OperationsEndpoin
     <div>
       <Eyebrow>{title}</Eyebrow>
       {rows.length ? (
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-xs">
+        <div className="table-shell mt-2">
+          <table className="data-table w-full min-w-[560px] text-xs">
             <caption className="sr-only">{title}</caption>
             <thead><tr><Th>Endpoint</Th><Th right>Requests</Th><Th right>5xx</Th><Th right>4xx</Th><Th right>p95</Th><Th right>Max</Th></tr></thead>
             <tbody>
@@ -108,7 +114,7 @@ function EndpointTable({ title, rows }: { title: string; rows: OperationsEndpoin
 function ApiPanel({ section, data }: { section: OperationsSection; data: Operations }) {
   const hours = data.window.hours;
   return (
-    <Panel id="api" eyebrow="API" title="Requests, errors and latency" description={data.definitions.latency}>
+    <Panel id="api" eyebrow="API" title="Requests, errors and latency" tag="SYS/API" description={data.definitions.latency}>
       <Metrics section={section} />
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <Trend title="Requests" points={data.series.requests} unit="count" hours={hours} />
@@ -133,7 +139,7 @@ function DatabasePanel({ section, data }: { section: OperationsSection; data: Op
   const live = section.live ?? {};
   const kinds = Object.entries(section.unavailable_by_kind ?? {});
   return (
-    <Panel id="database" eyebrow="Database" title="Pool, statements and outages" description={data.definitions.pool_utilization}>
+    <Panel id="database" eyebrow="Database" title="Pool, statements and outages" tag="SYS/DB" description={data.definitions.pool_utilization}>
       <Metrics section={section} />
       <p className="mt-3 text-xs text-slate-400">
         This process now: {formatCount(live.checked_out ?? null)} of {formatCount(live.max_connections ?? null)} connections checked out
@@ -146,13 +152,13 @@ function DatabasePanel({ section, data }: { section: OperationsSection; data: Op
 
 function PaymentsPanel({ section, data }: { section: OperationsSection; data: Operations }) {
   return (
-    <Panel id="payments" eyebrow="Payments" title="Payment outcomes" description={data.definitions.payment_success}>
+    <Panel id="payments" eyebrow="Payments" title="Payment outcomes" tag="SYS/PAY" description={data.definitions.payment_success}>
       <Metrics section={section} />
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <div>
           <Eyebrow>By provider</Eyebrow>
           {section.providers?.length ? (
-            <table className="mt-2 w-full text-xs">
+            <table className="data-table mt-2 w-full text-xs">
               <caption className="sr-only">Payments by provider</caption>
               <thead><tr><Th>Provider</Th><Th right>Succeeded</Th><Th right>Failed</Th><Th right>Pending</Th><Th right>Success rate</Th></tr></thead>
               <tbody>{section.providers.map((p) => (
@@ -180,7 +186,7 @@ function PaymentsPanel({ section, data }: { section: OperationsSection; data: Op
 
 function NotificationsPanel({ section, data }: { section: OperationsSection; data: Operations }) {
   return (
-    <Panel id="notifications" eyebrow="Notifications" title="Pushes and chat delivery" description={`${data.definitions.push_accepted} ${data.definitions.message_delivered}`}>
+    <Panel id="notifications" eyebrow="Notifications" title="Pushes and chat delivery" tag="SYS/PUSH" description={`${data.definitions.push_accepted} ${data.definitions.message_delivered}`}>
       <Metrics section={section} />
       {section.failure_codes?.length ? <p className="mt-3 text-xs text-slate-400">FCM answers for failed pushes: {section.failure_codes.map((c) => `${c.code} ${c.count}`).join(" · ")}</p> : null}
     </Panel>
@@ -189,7 +195,7 @@ function NotificationsPanel({ section, data }: { section: OperationsSection; dat
 
 function CallsPanel({ section, data }: { section: OperationsSection; data: Operations }) {
   return (
-    <Panel id="calls" eyebrow="Calls" title="Call outcomes" description={data.definitions.calls}>
+    <Panel id="calls" eyebrow="Calls" title="Call outcomes" tag="SYS/CALL" description={data.definitions.calls}>
       <Metrics section={section} />
       {section.outcomes?.length ? (
         <p className="mt-3 text-xs text-slate-400">{section.outcomes.map((o) => `${o.outcome.replaceAll("_", " ")} ${o.count} (before ${o.previous})`).join(" · ")}</p>
@@ -200,10 +206,10 @@ function CallsPanel({ section, data }: { section: OperationsSection; data: Opera
 
 function BackgroundPanel({ section, data }: { section: OperationsSection; data: Operations }) {
   return (
-    <Panel id="background" eyebrow="Background" title="Loops, queues and failed jobs" description={data.definitions.loop}>
+    <Panel id="background" eyebrow="Background" title="Loops, queues and failed jobs" tag="SYS/BG" description={data.definitions.loop}>
       <Metrics section={section} />
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-xs">
+      <div className="table-shell mt-5">
+        <table className="data-table w-full min-w-[640px] text-xs">
           <caption className="sr-only">Background loops</caption>
           <thead><tr><Th>Loop</Th><Th>Status</Th><Th right>Last pass</Th><Th right>Took</Th><Th right>Passes</Th><Th right>Failures</Th><Th>Failing tasks</Th></tr></thead>
           <tbody>{(section.loops ?? []).map((loop) => {
@@ -226,7 +232,7 @@ function BackgroundPanel({ section, data }: { section: OperationsSection; data: 
         <div>
           <Eyebrow>In-process queues</Eyebrow>
           {section.queues?.length ? (
-            <table className="mt-2 w-full text-xs">
+            <table className="data-table mt-2 w-full text-xs">
               <caption className="sr-only">Queues</caption>
               <thead><tr><Th>Queue</Th><Th right>Waiting</Th><Th right>Done</Th><Th right>Failed</Th><Th right>Dropped</Th></tr></thead>
               <tbody>{section.queues.map((q) => (
@@ -271,7 +277,7 @@ function AnomaliesPanel() {
   const anomalies = useAdminResource("operationsAnomalies");
   const data = anomalies.data;
   return (
-    <Panel id="unusual" eyebrow="Anomalies" title="Unusual changes on the last complete day"
+    <Panel id="unusual" eyebrow="Anomalies" title="Unusual changes on the last complete day" tag="SYS/ANOM"
       description="Each figure is compared with the 28 days before it. A day counts only with enough samples, and a figure needs seven measured days of history before it is judged.">
       {anomalies.isLoading ? (
         <ResourceState state="loading" message="Comparing the figures with their history…" />
@@ -284,9 +290,10 @@ function AnomaliesPanel() {
       ) : data ? (
         <div className="space-y-5">
           {data.anomalies.length ? (
-            <ul className="space-y-3">
+            <ul className="deck-stagger space-y-3">
               {data.anomalies.map((a) => (
-                <li key={a.key} data-testid={`anomaly-${a.key}`} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs">
+                <li key={a.key} data-testid={`anomaly-${a.key}`} className="hud-frame hud-frame--dim glint relative overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+                  <span className={cn("absolute inset-y-3 left-0 w-[2px] rounded-full", a.severity === "high" ? "bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.6)]" : "bg-amber-300")} aria-hidden="true" />
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-100">{a.what_happened}</p>
                     <Chip tone={a.severity === "high" ? "danger" : "warning"}>{a.severity}</Chip>
@@ -303,8 +310,8 @@ function AnomaliesPanel() {
           ) : (
             <p className="text-sm text-slate-400">No figure moved outside its usual range on {data.evaluated_day} (UTC).</p>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-xs">
+          <div className="table-shell">
+            <table className="data-table w-full min-w-[560px] text-xs">
               <caption className="sr-only">Each figure against its history</caption>
               <thead><tr><Th>Figure</Th><Th>Status</Th><Th right>Observed</Th><Th right>Usual</Th><Th right>Measured days before</Th></tr></thead>
               <tbody>
@@ -364,22 +371,33 @@ export function OperationsView() {
           : <ResourceState state="error" message={operations.error instanceof Error ? operations.error.message : "Operations could not be loaded."} action={<button type="button" onClick={() => void operations.refetch()} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200"><RefreshCw size={12} aria-hidden="true" />Retry</button>} />
       ) : data && coverage ? (
         <>
-          <section className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-xs text-slate-400" aria-label="Sampling coverage">
+          <section className="hud-frame hud-frame--dim deck-inset relative overflow-hidden px-4 py-3 text-xs text-slate-400" aria-label="Sampling coverage">
+            <div className="mb-2 flex items-center gap-3" aria-hidden="true">
+              <span className="serial shrink-0">SAMPLING</span>
+              <span className="coord-ticks min-w-0 flex-1" />
+              {coverage.sampling_started_at && coverage.instances_in_window > 0 ? <span className="serial shrink-0">{formatCount(coverage.instances_reporting)} / {formatCount(coverage.instances_in_window)} reporting</span> : null}
+            </div>
             {coverage.sampling_started_at ? (
-              <p>
-                Sampling began {relativeTime(coverage.sampling_started_at)}. {formatCount(coverage.samples)} samples from {formatCount(coverage.instances_in_window)} process{coverage.instances_in_window === 1 ? "" : "es"} in this window; {formatCount(coverage.instances_reporting)} reporting in the last 3 minutes.
-                {coverage.truncated ? " The window has more samples than one read takes; the oldest are left out." : ""}
-              </p>
+              <>
+                <p>
+                  Sampling began {relativeTime(coverage.sampling_started_at)}. {formatCount(coverage.samples)} samples from {formatCount(coverage.instances_in_window)} process{coverage.instances_in_window === 1 ? "" : "es"} in this window; {formatCount(coverage.instances_reporting)} reporting in the last 3 minutes.
+                  {coverage.truncated ? " The window has more samples than one read takes; the oldest are left out." : ""}
+                </p>
+                {coverage.instances_in_window > 0 ? <div className="micro-bar mt-2 max-w-sm" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${(coverage.instances_reporting / coverage.instances_in_window) * 100}%` }} /></div> : null}
+              </>
             ) : <p>No operations sample has been recorded yet. Each API process writes one a minute once the upgraded API runs; payments, chat delivery and calls are read from their own records meanwhile.</p>}
           </section>
-          <AnomaliesPanel />
-          {data.sections.map((section) => {
-            const Render = PANELS[section.key];
-            return Render ? <div key={section.key}>{Render({ section, data })}</div> : (
-              <Panel key={section.key} title={section.title}><Metrics section={section} /></Panel>
-            );
-          })}
-          <Panel eyebrow="Limits" title="Not measured" description="What these figures cannot tell, and why.">
+          <div className="spectrum-line" aria-hidden="true" />
+          <div className="deck-enter"><AnomaliesPanel /></div>
+          <div className="deck-stagger space-y-6">
+            {data.sections.map((section) => {
+              const Render = PANELS[section.key];
+              return Render ? <div key={section.key}>{Render({ section, data })}</div> : (
+                <Panel key={section.key} title={section.title}><Metrics section={section} /></Panel>
+              );
+            })}
+          </div>
+          <Panel eyebrow="Limits" title="Not measured" tag="SYS/LIMITS" description="What these figures cannot tell, and why.">
             <ul className="space-y-1 text-xs text-slate-400">
               {data.not_instrumented.map((n) => <li key={n.metric}><span className="font-semibold text-slate-300">{n.metric.replaceAll("_", " ")}:</span> {n.reason}</li>)}
             </ul>

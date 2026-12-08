@@ -98,7 +98,7 @@ function BriefingLoading() {
       </div>
       <div className="skeleton h-5 w-2/3 max-w-md" />
       <div className="space-y-2"><div className="skeleton h-3 w-full" /><div className="skeleton h-3 w-11/12" /><div className="skeleton h-3 w-4/5" /></div>
-      <div className="grid gap-3 pt-1 sm:grid-cols-3">
+      <div className="deck-stagger grid gap-3 pt-1 sm:grid-cols-3">
         {Array.from({ length: 3 }, (_, index) => <div key={index} className="skeleton h-24" />)}
       </div>
     </div>
@@ -172,7 +172,9 @@ export function MorningBriefing({ windowDays, className }: { windowDays: number;
         <div className="relative">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="font-display text-xl font-bold tracking-[-0.03em] text-white neon-glow">{data.headline}</p>
+            <span className="serial ml-auto hidden items-center gap-2 sm:inline-flex"><span className="coord-ticks w-16" aria-hidden="true" />ZNO/BRIEF</span>
           </div>
+          <div className="spectrum-line mt-3" aria-hidden="true" />
           <p className="mt-3 max-w-4xl text-[13px] leading-6 text-slate-300">{data.executive_summary}</p>
 
           {findings.length ? (
@@ -185,7 +187,7 @@ export function MorningBriefing({ windowDays, className }: { windowDays: number;
                   </button>
                 ) : null}
               </div>
-              <div className="stagger space-y-2.5">
+              <div className="deck-stagger space-y-2.5">
                 {visible.map((finding) => <FindingRow key={finding.id} finding={finding} />)}
               </div>
             </div>
@@ -194,7 +196,7 @@ export function MorningBriefing({ windowDays, className }: { windowDays: number;
           {data.opportunities.length || data.recommended_investigations.length ? (
             <div className="mt-5 grid gap-3 lg:grid-cols-2">
               {data.opportunities.length ? (
-                <div className="inset-panel hud-frame hud-frame--cyan p-4">
+                <div className="deck-inset hud-frame hud-frame--cyan p-4">
                   <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#54d7e9]"><Lightbulb size={13} aria-hidden="true" />Opportunities</p>
                   <ul className="mt-3 space-y-3">
                     {data.opportunities.slice(0, 3).map((opportunity) => (
@@ -210,7 +212,7 @@ export function MorningBriefing({ windowDays, className }: { windowDays: number;
                 </div>
               ) : null}
               {data.recommended_investigations.length ? (
-                <div className="inset-panel hud-frame p-4">
+                <div className="deck-inset hud-frame p-4">
                   <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a895ff]"><Telescope size={13} aria-hidden="true" />Recommended investigations</p>
                   <ol className="mt-3 space-y-2">
                     {data.recommended_investigations.slice(0, 4).map((item, index) => (

@@ -23,7 +23,11 @@ function Eyebrow({ children }: { children: ReactNode }) {
 function Block({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
   return (
     <section className="space-y-3 border-t border-white/[0.06] pt-5 first:border-t-0 first:pt-0">
-      <h3 className="font-display text-base font-bold text-white">{title}</h3>
+      <div className="flex items-center gap-3">
+        <span className="hud-sigil" aria-hidden="true" />
+        <h3 className="font-display text-base font-bold text-white">{title}</h3>
+        <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+      </div>
       {children}
       {note ? <p className="text-[11px] leading-4 text-slate-500">{note}</p> : null}
     </section>
@@ -33,7 +37,7 @@ function Block({ title, children, note }: { title: string; children: ReactNode; 
 function KpiCard({ kpi }: { kpi: BuilderKpi }) {
   const change = changeText(kpi);
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3" data-testid={`kpi-${kpi.key}`}>
+    <div className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30" data-testid={`kpi-${kpi.key}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-semibold text-slate-300" title={kpi.definition}>{kpi.label}</p>
         {kpi.filtered ? <Chip tone="info">filtered</Chip> : null}
@@ -67,34 +71,39 @@ function SeriesChart({ series }: { series: BuilderSeries }) {
   if (!measured) return <p className="text-sm text-slate-500">{series.label}: no measured value in this period.</p>;
   if (series.visualization === "table") {
     return (
-      <table className="w-full max-w-md text-xs">
-        <caption className="sr-only">{series.label} by {series.bucket}</caption>
-        <thead><tr><th className="px-2 py-1 text-left text-[10px] uppercase tracking-[0.12em] text-slate-500">Starting</th><th className="px-2 py-1 text-right text-[10px] uppercase tracking-[0.12em] text-slate-500">{series.label}</th></tr></thead>
-        <tbody>{series.points.map((p) => <tr key={p.t} className="border-t border-white/[0.05]"><td className="px-2 py-1 text-slate-300">{p.t.slice(0, 10)}</td><td className="px-2 py-1 text-right tabular-nums">{formatBuilderValue(p.v, series.unit)}</td></tr>)}</tbody>
-      </table>
+      <div className="table-shell">
+        <table className="data-table w-full max-w-md text-xs">
+          <caption className="sr-only">{series.label} by {series.bucket}</caption>
+          <thead><tr><th className="px-2 py-1 text-left text-[10px] uppercase tracking-[0.12em] text-slate-500">Starting</th><th className="px-2 py-1 text-right text-[10px] uppercase tracking-[0.12em] text-slate-500">{series.label}</th></tr></thead>
+          <tbody>{series.points.map((p) => <tr key={p.t} className="border-t border-white/[0.05]"><td className="px-2 py-1 text-slate-300">{p.t.slice(0, 10)}</td><td className="px-2 py-1 text-right tabular-nums">{formatBuilderValue(p.v, series.unit)}</td></tr>)}</tbody>
+        </table>
+      </div>
     );
   }
-  const axis = { tick: { fill: "#9ba4bc", fontSize: 11 }, tickLine: false };
+  const axis = { tick: { fill: "#8491ac", fontSize: 11 }, tickLine: false };
   return (
-    <figure className="space-y-1" data-testid={`series-${series.key}`}>
-      <figcaption className="text-[11px] text-slate-400">{series.label} by {series.bucket}{money ? " (KES)" : ""} · {measured} of {series.points.length} measured{series.note ? ` · ${series.note}` : ""}</figcaption>
+    <figure className="hud-frame hud-frame--dim deck-inset relative space-y-2 p-3" data-testid={`series-${series.key}`}>
+      <figcaption className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
+        <span className="serial shrink-0">SERIES</span>
+        <span className="min-w-0 text-slate-400">{series.label} by {series.bucket}{money ? " (KES)" : ""} · {measured} of {series.points.length} measured{series.note ? ` · ${series.note}` : ""}</span>
+      </figcaption>
       <div className="h-52" role="img" aria-label={`${series.label} by ${series.bucket}`}>
         <ResponsiveContainer width="100%" height="100%">
           {series.visualization === "bar" ? (
             <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
-              <XAxis dataKey="t" tickFormatter={(value: string) => formatShortDate(value)} axisLine={{ stroke: "rgba(195,202,226,0.2)" }} minTickGap={24} {...axis} />
+              <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} />
+              <XAxis dataKey="t" tickFormatter={(value: string) => formatShortDate(value)} axisLine={{ stroke: "rgba(190,203,232,0.16)" }} minTickGap={24} {...axis} />
               <YAxis axisLine={false} width={56} {...axis} />
               <Tooltip labelFormatter={(value: string) => formatShortDate(String(value))} contentStyle={tooltipStyle} />
-              <Bar dataKey="v" name={series.label} fill="#8b75ff" isAnimationActive={false} />
+              <Bar dataKey="v" name={series.label} fill="#8b75ff" radius={[3, 3, 0, 0]} isAnimationActive={false} />
             </BarChart>
           ) : (
             <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
-              <XAxis dataKey="t" tickFormatter={(value: string) => formatShortDate(value)} axisLine={{ stroke: "rgba(195,202,226,0.2)" }} minTickGap={24} {...axis} />
+              <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} />
+              <XAxis dataKey="t" tickFormatter={(value: string) => formatShortDate(value)} axisLine={{ stroke: "rgba(190,203,232,0.16)" }} minTickGap={24} {...axis} />
               <YAxis axisLine={false} width={56} {...axis} />
               <Tooltip labelFormatter={(value: string) => formatShortDate(String(value))} contentStyle={tooltipStyle} />
-              <Line type="monotone" dataKey="v" name={series.label} stroke="#8b75ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="v" name={series.label} stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
             </LineChart>
           )}
         </ResponsiveContainer>
@@ -108,8 +117,8 @@ function DataTable({ table }: { table: BuilderTable }) {
     <div className="space-y-2">
       <Eyebrow>{table.title}</Eyebrow>
       {table.rows.length ? (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-xs">
+        <div className="table-shell">
+          <table className="data-table w-full min-w-[520px] text-xs">
             <caption className="sr-only">{table.title}</caption>
             <thead><tr>{table.columns.map((c) => <th key={c.key} scope="col" className={`px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 ${c.unit === "text" ? "text-left" : "text-right"}`}>{c.label}</th>)}</tr></thead>
             <tbody>
@@ -139,8 +148,15 @@ export function BuilderReportView({ payload, runId, stored, actions }: {
   const pdfHref = stored && runId ? `/api/broka/report-builder/runs/${encodeURIComponent(runId)}/pdf` : null;
 
   return (
-    <article className="holo-panel space-y-6 p-5 sm:p-6" data-print-root aria-labelledby="builder-report-title">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <article className="holo-panel hud-frame hud-frame--spectrum scan-host relative space-y-6 overflow-hidden p-5 sm:p-6" data-print-root aria-labelledby="builder-report-title">
+      <span className="scan-pass" aria-hidden="true" />
+      <div className="orbit-ring orbit-ring--slow print-hidden" style={{ width: 420, height: 420, right: "-12%", top: "-38%" }} aria-hidden="true" />
+      <div className="relative flex items-center gap-3" aria-hidden="true">
+        <span className="serial">BRK/RPT-B · BUILDER</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+        <span className="serial hidden sm:inline">DECK · FOUNDER</span>
+      </div>
+      <header className="relative flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone={stored ? "success" : "info"}>{stored ? "Stored" : "Preview · not stored"}</Chip>
@@ -155,15 +171,16 @@ export function BuilderReportView({ payload, runId, stored, actions }: {
         </div>
         <div className="print-hidden flex flex-wrap items-center gap-2">
           {actions}
-          <button type="button" onClick={() => downloadCSV(`${stem}.csv`, payloadCsvRows(payload))} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200"><Download size={13} aria-hidden="true" />CSV</button>
+          <button type="button" onClick={() => downloadCSV(`${stem}.csv`, payloadCsvRows(payload))} className="focus-ring glint inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35"><Download size={13} aria-hidden="true" />CSV</button>
           {pdfHref ? (
-            <a href={pdfHref} download className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200"><FileText size={13} aria-hidden="true" />PDF</a>
+            <a href={pdfHref} download className="focus-ring glint inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35"><FileText size={13} aria-hidden="true" />PDF</a>
           ) : (
             <button type="button" disabled title="Save the report to the archive to download its PDF." className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-500 opacity-60"><FileText size={13} aria-hidden="true" />PDF after saving</button>
           )}
-          <button type="button" onClick={() => window.print()} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200"><Printer size={13} aria-hidden="true" />Print</button>
+          <button type="button" onClick={() => window.print()} className="focus-ring glint inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35"><Printer size={13} aria-hidden="true" />Print</button>
         </div>
       </header>
+      <div className="spectrum-line print-hidden" aria-hidden="true" />
 
       <Block title="Executive summary">
         <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-slate-200">
@@ -255,7 +272,7 @@ export function BuilderReportView({ payload, runId, stored, actions }: {
 
 export function RegenerateButton({ onClick, pending }: { onClick: () => void; pending: boolean }) {
   return (
-    <button type="button" onClick={onClick} disabled={pending} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#8b75ff]/35 bg-[#8b75ff]/10 px-3 py-1.5 text-xs font-semibold text-[#ded8ff] disabled:opacity-50">
+    <button type="button" onClick={onClick} disabled={pending} className="focus-ring deck-button glint text-xs disabled:opacity-50">
       <RefreshCw size={13} aria-hidden="true" />{pending ? "Rebuilding…" : "Regenerate"}
     </button>
   );

@@ -40,7 +40,19 @@ export function DataTable<T>({ rows, columns, rowKey, label, empty, selectedKey,
   selectedKey?: string | null;
   onRowClick?: (row: T) => void;
 }) {
-  if (!rows.length) return <>{empty ?? <p className="p-5 text-sm text-slate-500">No records match the current backend filters.</p>}</>;
+  if (!rows.length) {
+    return <>{empty ?? (
+      <div className="deck-inset m-3 flex items-center gap-3 p-4">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-slate-500" aria-hidden="true">
+          <span className="h-2 w-2 rounded-full border border-current" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm text-slate-400">No records match the current backend filters.</p>
+          <p className="mt-0.5 serial">EMPTY RESULT · BACKEND-FILTERED</p>
+        </div>
+      </div>
+    )}</>;
+  }
   const primary = columns.find((column) => column.primary) ?? columns[0];
   const secondary = columns.filter((column) => column !== primary && !column.mobileHidden);
   return (
@@ -81,7 +93,7 @@ export function DataTable<T>({ rows, columns, rowKey, label, empty, selectedKey,
         </table>
       </div>
 
-      <ul className="space-y-2 p-2 md:hidden" aria-label={`${label} record cards`}>
+      <ul className="deck-stagger space-y-2 p-2 md:hidden" aria-label={`${label} record cards`}>
         {rows.map((row) => {
           const key = rowKey(row);
           const selected = selectedKey !== undefined && selectedKey === key;
@@ -89,7 +101,7 @@ export function DataTable<T>({ rows, columns, rowKey, label, empty, selectedKey,
             <li key={key}>
               <article
                 tabIndex={onRowClick ? 0 : undefined}
-                className={cn("rounded-xl border p-3.5 transition", selected ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.08]" : "border-white/[0.07] bg-white/[0.025]", onRowClick && "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8b75ff]")}
+                className={cn("relative overflow-hidden rounded-xl border p-3.5 transition duration-200", selected ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.08] shadow-[0_0_34px_rgba(139,117,255,0.14)]" : "border-white/[0.07] bg-white/[0.025] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/25 hover:bg-white/[0.04]", onRowClick && "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8b75ff]")}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={onRowClick ? (event) => {
                   if (event.key === "Enter" || event.key === " ") {
@@ -98,6 +110,7 @@ export function DataTable<T>({ rows, columns, rowKey, label, empty, selectedKey,
                   }
                 } : undefined}
               >
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/45 to-transparent" aria-hidden="true" />
                 <div className="flex items-start justify-between gap-2">{primary.render(row)}</div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
                   {secondary.map((column) => (

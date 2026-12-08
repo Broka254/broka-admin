@@ -63,9 +63,9 @@ export function NexusLenses({ label, lenses, initial }: { label: string; lenses:
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(lens.id)}
               className={cn(
-                "focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11.5px] font-semibold transition",
+                "focus-ring relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11.5px] font-semibold transition",
                 selected
-                  ? "bg-[#947bff]/20 text-[#efeaff] shadow-[inset_0_0_0_1px_rgba(148,123,255,0.4)]"
+                  ? "bg-[#947bff]/20 text-[#efeaff] shadow-[inset_0_0_0_1px_rgba(148,123,255,0.4)] after:absolute after:inset-x-2 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-[#947bff] after:to-transparent"
                   : "text-slate-500 hover:bg-white/[0.03] hover:text-slate-200",
               )}
               title={lens.hint}

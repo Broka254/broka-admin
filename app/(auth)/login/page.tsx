@@ -14,9 +14,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const reason = Object.hasOwn(REASONS, reasonKey) ? REASONS[reasonKey] : null;
   return (
     <main className="relative flex min-h-screen overflow-hidden bg-[#05060d] px-5 py-8 sm:px-8 lg:items-center lg:px-12">
+      <div className="deck-grain" aria-hidden="true" />
+      <div className="deck-vignette" aria-hidden="true" />
+      <div className="deck-floor opacity-70" aria-hidden="true" />
+      <div className="orbit-ring orbit-ring--slow" style={{ width: 640, height: 640, right: "-14%", top: "-24%" }} aria-hidden="true" />
+      <div className="orbit-ring orbit-ring--reverse" style={{ width: 440, height: 440, left: "-12%", bottom: "-20%" }} aria-hidden="true" />
       <div className="absolute -left-28 top-12 h-96 w-96 rounded-full bg-[#8b75ff]/[0.12] blur-3xl" aria-hidden="true" />
       <div className="absolute bottom-0 right-0 h-[480px] w-[480px] rounded-full bg-[#54d7e9]/[0.07] blur-3xl" aria-hidden="true" />
-      <div className="relative mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(390px,0.75fr)] lg:items-center">
+      <div className="relative mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(390px,0.75fr)] lg:items-center deck-stagger">
         <section className="max-w-xl pt-4 lg:pt-0">
           <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-[#8b75ff]/35 bg-[#8b75ff]/10"><img src="/brand/broka-mark.png" alt="BROKA" className="h-full w-full object-cover" /></div><div><p className="font-display text-xl font-black tracking-[-0.06em] text-white">BROKA</p><p className="mt-0.5 text-[9px] font-bold tracking-[0.32em] text-[#a895ff]">ADMIN CONTROL CENTER</p></div></div>
           <p className="mt-12 text-[10px] font-bold uppercase tracking-[0.22em] text-[#a895ff]">Future of Intelligent Commerce</p>

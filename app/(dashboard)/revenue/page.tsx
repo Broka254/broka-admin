@@ -90,14 +90,16 @@ export default function RevenuePage() {
         {...HEADER}
         icon={<Landmark size={14} />}
         meta={freshness("ready")}
-        actions={<button type="button" disabled={!revenue.data || csvRows.length === 0} onClick={() => downloadCSV("broka-revenue-" + selection.from + "-through-" + selection.to + ".csv", csvRows)} className="focus-ring inline-flex items-center gap-2 rounded-lg border border-[#8b75ff]/50 bg-[#8b75ff]/15 px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#8b75ff]/25 disabled:cursor-not-allowed disabled:opacity-40"><Download size={14} aria-hidden="true" /> Export full report (CSV)</button>}
+        actions={<button type="button" disabled={!revenue.data || csvRows.length === 0} onClick={() => downloadCSV("broka-revenue-" + selection.from + "-through-" + selection.to + ".csv", csvRows)} className="deck-button focus-ring gap-2 px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"><Download size={14} aria-hidden="true" /> Export full report (CSV)</button>}
       />
 
       <DateRangePicker {...selection} onChange={setSelection} />
 
       {revenue.data ? (
         <>
-          <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.045] p-4">
+          <div className="deck-stagger space-y-6">
+          <div className="hud-frame hud-frame--spectrum relative rounded-xl border border-cyan-300/15 bg-cyan-300/[0.045] p-4">
+            <div className="mb-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">REPORT · SCOPE</span><span className="coord-ticks min-w-0 flex-1" /></div>
             <div className="flex items-start gap-2.5">
               <Info size={16} className="mt-0.5 shrink-0 text-cyan-200" aria-hidden="true" />
               <div>
@@ -111,6 +113,7 @@ export default function RevenuePage() {
           <ProfitChart data={revenue.data} />
           <RevenueInsights data={revenue.data} />
           <StreamBreakdown data={revenue.data} />
+          </div>
         </>
       ) : <ResourceState state="empty" message="No revenue data in this range." />}
     </div>

@@ -6,7 +6,7 @@ import type { RevenueResponse } from "@/lib/api/revenue";
 
 function ShareBar({ share, tone = "#8b75ff" }: { share: number; tone?: string }) {
   const clamped = Math.max(0, Math.min(1, share));
-  return <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10" role="img" aria-label={"Share " + (clamped * 100).toFixed(1) + " percent"}><div className="h-full rounded-full" style={{ width: clamped * 100 + "%", background: tone }} /></div>;
+  return <div className="micro-bar w-20" role="img" aria-label={"Share " + (clamped * 100).toFixed(1) + " percent"}><div className="micro-bar__fill" style={{ width: clamped * 100 + "%", background: tone }} /></div>;
 }
 
 function ShareCell({ amount, total, tone }: { amount: number; total: number; tone?: string }) {
@@ -25,7 +25,7 @@ function CompositionStrip({ data }: { data: RevenueResponse }) {
   return (
     <figure className="mb-4">
       <figcaption className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Income composition</figcaption>
-      <div className="flex h-3 overflow-hidden rounded-full bg-white/[0.05]" role="img" aria-label={`Income stream shares: ${data.income.streams.map((stream) => `${stream.label} ${sharePercent(stream.amount_minor, total)}`).join(", ")}`}>
+      <div className="flex h-3 overflow-hidden rounded-full bg-white/[0.05] shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]" role="img" aria-label={`Income stream shares: ${data.income.streams.map((stream) => `${stream.label} ${sharePercent(stream.amount_minor, total)}`).join(", ")}`}>
         {data.income.streams.map((stream, index) => <div key={stream.key} title={`${stream.label}: ${formatKES(stream.amount_minor, data.currency)} (${formatPct((stream.amount_minor / total) * 100)})`} style={{ width: `${Math.max(0.5, (stream.amount_minor / total) * 100)}%`, background: colours[index % colours.length] }} />)}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
@@ -42,13 +42,13 @@ function sharePercent(amount: number, total: number): string {
 export function StreamBreakdown({ data }: { data: RevenueResponse }) {
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      <section className="data-panel p-4" aria-labelledby="income-stream-heading">
+      <section className="data-panel hud-frame hud-frame--spectrum relative p-4" aria-labelledby="income-stream-heading">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Income streams</p>
         <h3 id="income-stream-heading" className="mt-1 font-display text-lg font-bold text-white">Where platform income comes from</h3>
         <CompositionStrip data={data} />
         {data.income.streams.length === 0 ? <p className="text-sm text-slate-400">No income streams recorded in this range.</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[560px] text-sm [&_tbody_tr]:transition [&_tbody_tr:hover]:bg-white/[0.025]">
               <thead><tr className="text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="pb-2 font-semibold">Stream</th><th className="pb-2 text-right font-semibold">Events</th><th className="pb-2 text-right font-semibold">Avg / event</th><th className="pb-2 text-right font-semibold">Amount</th><th className="pb-2 text-right font-semibold">Share</th></tr></thead>
               <tbody>{data.income.streams.map((stream) => <tr key={stream.key} className="border-t border-white/[0.06]"><td className="py-3 pr-3 font-medium text-slate-200">{stream.label}</td><td className="py-3 text-right tabular-nums text-slate-300">{stream.count.toLocaleString("en-KE")}</td><td className="py-3 text-right tabular-nums text-slate-400">{averagePerRow(stream.amount_minor, stream.count) === null ? "—" : formatKES(averagePerRow(stream.amount_minor, stream.count) as number, data.currency)}</td><td className="py-3 text-right font-semibold tabular-nums text-white">{formatKES(stream.amount_minor, data.currency)}</td><td className="py-3 pl-3"><ShareCell amount={stream.amount_minor} total={data.income.total_minor} /></td></tr>)}</tbody>
             </table>
@@ -56,12 +56,12 @@ export function StreamBreakdown({ data }: { data: RevenueResponse }) {
         )}
       </section>
 
-      <section className="data-panel p-4" aria-labelledby="cost-kind-heading">
+      <section className="data-panel hud-frame hud-frame--spectrum relative p-4" aria-labelledby="cost-kind-heading">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Cost kinds</p>
         <h3 id="cost-kind-heading" className="mt-1 font-display text-lg font-bold text-white">Where platform costs go</h3>
         {data.costs.kinds.length === 0 ? <p className="mt-3 text-sm text-slate-400">No cost kinds recorded in this range.</p> : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[580px] text-sm">
+            <table className="w-full min-w-[580px] text-sm [&_tbody_tr]:transition [&_tbody_tr:hover]:bg-white/[0.025]">
               <thead><tr className="text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="pb-2 font-semibold">Cost type</th><th className="pb-2 text-right font-semibold">Rows</th><th className="pb-2 text-right font-semibold">Avg / row</th><th className="pb-2 text-right font-semibold">Amount</th><th className="pb-2 text-right font-semibold">Share</th></tr></thead>
               <tbody>{data.costs.kinds.map((kind) => {
                 const average = averagePerRow(kind.amount_minor, kind.count);

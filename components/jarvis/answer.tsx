@@ -30,7 +30,12 @@ const SYNTHESIS_TEXT: Record<ZenoInvestigation["synthesis"], string> = {
 };
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{children}</h3>;
+  return (
+    <h3 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+      <span className="hud-sigil" aria-hidden="true" />
+      {children}
+    </h3>
+  );
 }
 
 function ClaimRow({ claim }: { claim: ZenoClaim }) {
@@ -54,7 +59,7 @@ function FindingItem({ finding, figures }: { finding: ZenoFinding; figures: Map<
   // labelled that way and never styled as one.
   const unsupported = resolved === 0;
   return (
-    <li className={cn("inset-panel space-y-3 p-4", unsupported && "border-dashed")}>
+    <li className={cn("inset-panel hud-frame hud-frame--dim relative space-y-3 p-4", unsupported && "border-dashed")}>
       <div className="flex flex-wrap items-center gap-2">
         <ConfidenceChip confidence={finding.confidence} />
         {unsupported ? (
@@ -88,7 +93,7 @@ function PageLink({ page }: { page: DashboardLink }) {
   return (
     <Link
       href={page.href}
-      className="focus-ring inline-flex items-center gap-1 rounded-lg border border-[#8b75ff]/25 bg-[#8b75ff]/10 px-2.5 py-1 text-xs font-semibold text-[#ded8ff] hover:border-[#8b75ff]/50"
+      className="focus-ring inline-flex items-center gap-1 rounded-lg border border-[#8b75ff]/25 bg-[#8b75ff]/10 px-2.5 py-1 text-xs font-semibold text-[#ded8ff] transition hover:-translate-y-px hover:border-[#8b75ff]/50"
     >
       {page.label}
       <ArrowUpRight size={12} aria-hidden="true" />
@@ -99,7 +104,7 @@ function PageLink({ page }: { page: DashboardLink }) {
 function RecommendationItem({ recommendation }: { recommendation: ZenoRecommendation }) {
   const page = dashboardLink(recommendation.page);
   return (
-    <li className="space-y-1.5 border-l border-white/10 pl-3">
+    <li className="relative space-y-1.5 pl-3 before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gradient-to-b before:from-[#8b75ff]/60 before:to-transparent">
       <p className="text-sm font-medium text-slate-100">{recommendation.action}</p>
       {recommendation.rationale ? <p className="text-xs leading-5 text-slate-400">{recommendation.rationale}</p> : null}
       {page ? <PageLink page={page} /> : null}
@@ -169,7 +174,10 @@ export function AnswerBlock({
   const pages = relatedPages.map((page) => dashboardLink(page)).filter((page): page is DashboardLink => page !== null);
 
   return (
-    <section aria-label="Zeno answer" className="space-y-5 border-l-2 border-[#8b75ff]/40 pl-4">
+    <section
+      aria-label="Zeno answer"
+      className="relative space-y-5 pl-4 before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:rounded-full before:bg-gradient-to-b before:from-[#8b75ff]/70 before:via-[#54d7e9]/45 before:to-transparent"
+    >
       <div className="space-y-2">
         <p className="font-display text-base font-semibold leading-6 tracking-[-0.02em] text-white">{headline}</p>
         {summary ? <p className="whitespace-pre-line text-sm leading-6 text-slate-300">{summary}</p> : null}
@@ -274,7 +282,7 @@ export function QuestionBubble({ text, pending = false, step }: { text: string; 
       ) : null}
       <p
         className={cn(
-          "max-w-[min(34rem,92%)] whitespace-pre-line rounded-2xl rounded-br-md border border-[#8b75ff]/25 bg-[#8b75ff]/10 px-4 py-2.5 text-sm leading-6 text-[#ece9ff]",
+          "max-w-[min(34rem,92%)] whitespace-pre-line rounded-2xl rounded-br-md border border-[#8b75ff]/25 bg-gradient-to-br from-[#8b75ff]/15 to-[#54d7e9]/[0.06] px-4 py-2.5 text-sm leading-6 text-[#ece9ff] shadow-[0_10px_30px_-16px_rgba(139,117,255,0.6)]",
           pending && "opacity-70",
         )}
       >

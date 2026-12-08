@@ -268,21 +268,21 @@ export function CommunicationFormDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="form-dialog-title">
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#080a14] p-6 shadow-2xl">
+      <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
         <button
           onClick={onClose}
           disabled={busy}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+          className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
-        <div className="pb-4 border-b border-white/[0.07]">
+        <div className="relative border-b border-white/[0.07] pb-4">
           <h2 id="form-dialog-title" className="font-display text-lg font-semibold text-white">
             {isEditing ? `Edit Draft Communication (v${communicationToEdit?.version})` : "Create New Communication Draft"}
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-400">
             {isEditing
               ? "Update draft content, audience targeting, or delivery channels. Changes require confirmation."
               : "Draft an operational announcement, maintenance notice, or incident communication. Drafts are not sent until published."}
@@ -421,6 +421,7 @@ export function CommunicationFormDialog({
                     {pushBytes} / 3600 bytes
                   </span>
                 </div>
+                <div className="micro-bar mt-2" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${Math.max(0, Math.min(100, (pushBytes / 3600) * 100))}%` }} /></div>
                 {pushExceeded && (
                   <p className="mt-1 text-[11px] text-rose-300">
                     Push payload limit exceeded. Reduce message length or uncheck push channel to deliver via in-app inbox.
@@ -431,7 +432,7 @@ export function CommunicationFormDialog({
           </div>
 
           {/* Audience Targeting */}
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
+          <div className="deck-inset hud-frame hud-frame--dim relative p-4 space-y-3">
             <div className="flex items-center justify-between">
               <label className="font-semibold text-slate-200 flex items-center gap-1.5">
                 <Users size={14} className="text-[#a895ff]" />
@@ -552,7 +553,7 @@ export function CommunicationFormDialog({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
+            <div className="hud-frame hud-frame--amber relative rounded-xl border border-rose-400/20 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -570,7 +571,7 @@ export function CommunicationFormDialog({
             <button
               type="submit"
               disabled={busy || pushExceeded}
-              className="flex items-center gap-2 rounded-lg bg-[#8b75ff] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#7a64ee] disabled:opacity-50"
+              className="deck-button focus-ring gap-2 px-5 py-2 text-xs disabled:opacity-50"
             >
               {busy && <CircleDashed size={14} className="animate-spin" />}
               {isEditing ? "Save Draft Changes" : "Create Communication Draft"}

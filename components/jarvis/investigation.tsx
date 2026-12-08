@@ -43,13 +43,13 @@ function StarterState({ onPick }: { onPick: (question: string) => void }) {
         Ask about any part of the business. Zeno plans which verified figures to read, then answers from those figures
         only. Every answer lists its evidence, and nothing is written back to BROKA.
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="deck-stagger grid gap-2 sm:grid-cols-2">
         {STARTER_QUESTIONS.map((item) => (
           <button
             key={item.question}
             type="button"
             onClick={() => onPick(item.question)}
-            className="focus-ring group rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition hover:border-[#8b75ff]/35"
+            className="focus-ring group hud-frame hud-frame--dim relative rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.05]"
           >
             <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#a895ff]">{item.area}</span>
             <span className="mt-1 block text-sm leading-5 text-slate-200 group-hover:text-white">{item.question}</span>
@@ -180,6 +180,7 @@ export function InvestigationPanel({
   return (
     <Panel
       id="jarvis-investigation"
+      tag="JARVIS / INVESTIGATION"
       eyebrow="Conversational investigation"
       title={title}
       description={description}
@@ -212,7 +213,7 @@ export function InvestigationPanel({
           aria-label="Investigation transcript"
           aria-live="polite"
           className={cn(
-            "scroll-thin min-h-[10rem] space-y-6 pr-1",
+            "deck-inset scroll-thin min-h-[10rem] space-y-6 p-3 pr-1 sm:p-4 sm:pr-1",
             hasConversation && "lg:max-h-[min(62vh,44rem)] lg:overflow-y-auto",
           )}
         >
@@ -226,7 +227,7 @@ export function InvestigationPanel({
                     type="button"
                     onClick={onLoadEarlier}
                     disabled={turnsLoading}
-                    className="focus-ring rounded-lg border border-white/10 px-3 py-1.5 text-xs! font-semibold text-slate-300 hover:text-white disabled:opacity-50"
+                    className="focus-ring rounded-lg border border-white/10 px-3 py-1.5 text-xs! font-semibold text-slate-300 transition hover:border-white/25 hover:text-white disabled:opacity-50"
                   >
                     Load earlier messages
                   </button>
@@ -270,7 +271,7 @@ export function InvestigationPanel({
                 <div className="space-y-3">
                   <QuestionBubble text={pendingQuestion} pending step={pendingStep} />
                   <p role="status" className="flex items-center gap-2 pl-1 text-xs text-slate-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#54d7e9] motion-safe:animate-pulse" aria-hidden="true" />
+                    <span className="jv-breathe h-1.5 w-1.5 rounded-full bg-[#54d7e9] shadow-[0_0_10px_rgba(84,215,233,0.8)]" aria-hidden="true" />
                     Zeno is reading the verified figures for this question.
                   </p>
                 </div>
@@ -313,7 +314,8 @@ export function InvestigationPanel({
             if (!busy && canAsk && draft.trim()) onSubmit();
           }}
         >
-          <label htmlFor={QUESTION_INPUT_ID} className="text-xs font-semibold text-slate-300">
+          <label htmlFor={QUESTION_INPUT_ID} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <span className="hud-sigil" aria-hidden="true" />
             Question for Zeno
           </label>
           <textarea
@@ -326,7 +328,7 @@ export function InvestigationPanel({
             placeholder="Ask about revenue, supply, trust, operations, finance or growth"
             aria-describedby="jarvis-question-hint"
             aria-busy={busy}
-            className="focus-ring w-full resize-y rounded-xl border border-white/12 bg-[#05060d]/80 px-4 py-3 text-sm leading-6 text-slate-100 placeholder:text-slate-600"
+            className="focus-ring w-full resize-y rounded-xl border border-white/12 bg-[#05060d]/80 px-4 py-3 text-sm leading-6 text-slate-100 transition placeholder:text-slate-600 focus:border-[#8b75ff]/50 focus:shadow-[0_0_0_1px_rgba(139,117,255,0.2),0_0_28px_rgba(139,117,255,0.14)]"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p id="jarvis-question-hint" className="text-[11px] leading-4 text-slate-500">
@@ -336,7 +338,7 @@ export function InvestigationPanel({
             <button
               type="submit"
               disabled={busy || !canAsk || draft.trim() === ""}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-4 py-2 text-sm! font-semibold text-white shadow-[0_8px_24px_rgba(139,117,255,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-4 py-2 text-sm! font-semibold text-white shadow-[0_8px_24px_rgba(139,117,255,0.25)] transition hover:-translate-y-px hover:brightness-110 hover:shadow-[0_12px_30px_rgba(139,117,255,0.35)] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
             >
               {busy ? "Investigating…" : "Ask Zeno"}
             </button>

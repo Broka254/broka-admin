@@ -35,7 +35,7 @@ function RiskRow({ tone, icon, title, detail, href, cta }: {
   cta: string;
 }) {
   return (
-    <li className={cn("flex flex-col gap-2.5 rounded-xl border p-3.5 sm:flex-row sm:items-center sm:justify-between", tone === "danger" ? "border-rose-400/20 bg-rose-400/[0.045]" : tone === "warning" ? "border-amber-300/18 bg-amber-300/[0.035]" : "border-cyan-300/15 bg-cyan-300/[0.03]")}>
+    <li className={cn("flex flex-col gap-2.5 rounded-xl border p-3.5 transition duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between", tone === "danger" ? "border-rose-400/20 bg-rose-400/[0.045] hover:border-rose-300/35" : tone === "warning" ? "border-amber-300/18 bg-amber-300/[0.035] hover:border-amber-300/35" : "border-cyan-300/15 bg-cyan-300/[0.03] hover:border-cyan-300/30")}>
       <div className="flex min-w-0 items-start gap-2.5">
         <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border", tone === "danger" ? "border-rose-300/25 bg-rose-400/10 text-rose-200" : tone === "warning" ? "border-amber-300/25 bg-amber-300/10 text-amber-200" : "border-cyan-300/20 bg-cyan-300/10 text-cyan-200")}>{icon}</span>
         <div className="min-w-0">
@@ -66,6 +66,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
 
   return (
     <Panel
+      tag="OPS/RK"
       eyebrow="Operations & risk"
       title="What needs attention now"
       description="Live queue counts, persisted alerts and complaint deadlines. Every warning below links to the surface that can act on it."
@@ -91,7 +92,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
               <span className="text-[10px] text-slate-600">window {snapshot.window_hours}h · no estimates</span>
             </div>
             {derived.length ? (
-              <ul className="space-y-2">
+              <ul className="deck-stagger space-y-2">
                 {derived.slice(0, 6).map((alert) => (
                   <RiskRow
                     key={alert.id}
@@ -114,7 +115,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
           </div>
 
           <div className="min-w-0 space-y-3">
-            <div className="inset-panel p-3.5">
+            <div className="deck-inset p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Persisted alerts</p>
                 <span className="inline-flex items-center gap-1 text-[10px] text-slate-500"><BellRing size={11} aria-hidden="true" />{persisted.data ? `${formatCount(persisted.data.unread)} unread` : "—"}</span>
@@ -126,7 +127,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
               ) : lifecycle.length ? (
                 <ul className="mt-2 space-y-1.5">
                   {lifecycle.map((alert) => (
-                    <li key={alert.id} className="flex items-start justify-between gap-2 rounded-lg border border-white/[0.055] bg-black/20 px-2.5 py-2">
+                    <li key={alert.id} className="flex items-start justify-between gap-2 rounded-lg border border-white/[0.055] bg-black/20 px-2.5 py-2 transition hover:border-[#8b75ff]/25">
                       <div className="min-w-0">
                         <p className="truncate text-[11px] font-semibold text-slate-200">{alert.title}</p>
                         <p className="mt-0.5 text-[10px] text-slate-600">{relativeTime(alert.created_at)} · {alert.status}</p>
@@ -139,7 +140,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
               <Link href="/alerts" className="focus-ring mt-2.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">Open Alert Centre <ArrowUpRight size={10} aria-hidden="true" /></Link>
             </div>
 
-            <div className="inset-panel p-3.5">
+            <div className="deck-inset p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Trust & service</p>
                 <HeartPulse size={12} className={unhealthy.length ? "text-rose-300" : "text-emerald-300"} aria-hidden="true" />

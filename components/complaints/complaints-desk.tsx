@@ -3,7 +3,7 @@
 import { ArrowUpDown, Inbox, ListFilter, RefreshCw, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
 import { ComplaintDrawer } from "@/components/complaints/complaint-drawer";
 import { Chip, DataFreshness, DeltaChip, PageHeader, Panel, StatTile } from "@/components/intelligence/visuals";
@@ -31,6 +31,16 @@ const QUEUES: Array<{ value: ComplaintQueue; label: string; hint: string }> = [
   { value: "open", label: "Open", hint: "New, acknowledged or in progress" },
   { value: "closed", label: "Closed", hint: "Resolved or closed" },
   { value: "all", label: "Everything", hint: "All submissions" },
+];
+
+// The first-reply deadlines the desk is judged by, with the metric each one
+// reads. Static policy, not a measurement: the counts beside them are the
+// figures the stats endpoint returned for open complaints.
+const SLA_BANDS: Array<{ key: string; label: string; deadline: string; rgb: string }> = [
+  { key: "urgent", label: "Urgent", deadline: "4h", rgb: "255 113 141" },
+  { key: "high", label: "High", deadline: "24h", rgb: "231 189 104" },
+  { key: "normal", label: "Normal", deadline: "72h", rgb: "148 123 255" },
+  { key: "low", label: "Low", deadline: "5d", rgb: "85 221 242" },
 ];
 
 /**
@@ -61,7 +71,7 @@ function SearchBox({ initial, onCommit }: { initial: string; onCommit: (value: s
     <label className="relative block min-w-0 flex-1">
       <span className="sr-only">Search subjects</span>
       <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" aria-hidden="true" />
-      <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Search subjects" className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 pl-9 pr-3 text-xs text-slate-200 placeholder:text-slate-600" />
+      <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Search subjects" className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/20 pl-9 pr-3 text-xs text-slate-200 transition placeholder:text-slate-600 hover:border-white/[0.14] focus:border-[#8b75ff]/45 focus:outline-none focus:ring-2 focus:ring-[#8b75ff]/15" />
     </label>
   );
 }
@@ -77,8 +87,8 @@ function Row({ item, onOpen, active }: { item: FeedbackAdminItem; onOpen: () => 
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "focus-ring group grid w-full gap-3 rounded-2xl border p-4 text-left transition sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center",
-          active ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.09]" : sla.overdue ? "border-rose-400/25 bg-rose-400/[0.04] hover:border-rose-400/45" : "border-white/[0.07] bg-[linear-gradient(140deg,rgba(19,24,43,0.7),rgba(8,10,20,0.9))] hover:border-[#8b75ff]/35",
+          "focus-ring hud-frame hud-frame--dim glint group relative grid w-full gap-3 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center",
+          active ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.09] shadow-[0_0_30px_rgba(139,117,255,0.14)]" : sla.overdue ? "border-rose-400/25 bg-rose-400/[0.04] hover:border-rose-400/45" : "border-white/[0.07] bg-[linear-gradient(140deg,rgba(19,24,43,0.7),rgba(8,10,20,0.9))] hover:border-[#8b75ff]/35",
         )}
         data-testid={`complaint-row-${item.id}`}
       >
@@ -107,11 +117,11 @@ function Sidebar({ stats }: { stats: FeedbackStats }) {
   const max = Math.max(1, ...categories.map(([, count]) => count));
   return (
     <div className="space-y-6">
-      <Panel eyebrow="Patterns" title="Most-reported accounts" description="Accounts named in two or more complaints in 90 days. Repeat reports are the earliest fraud signal BROKA has.">
+      <Panel eyebrow="Patterns" title="Most-reported accounts" tag="SYS/PATTERN" description="Accounts named in two or more complaints in 90 days. Repeat reports are the earliest fraud signal BROKA has.">
         {stats.repeat_reported_users.length ? (
-          <ul className="space-y-2.5">
+          <ul className="deck-stagger space-y-2.5">
             {stats.repeat_reported_users.map((user) => (
-              <li key={user.user_id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/20 px-3 py-2">
+              <li key={user.user_id} className="hud-frame hud-frame--dim glint relative flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/20 px-3 py-2 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
                 <Link href={`/users/${encodeURIComponent(user.user_id)}`} className="focus-ring min-w-0 truncate text-xs font-semibold text-slate-100 hover:text-[#ded8ff]">{user.name || `${user.user_id.slice(0, 8)}…`}</Link>
                 <Link href={`/complaints?about=${encodeURIComponent(user.user_id)}&queue=all`} className="focus-ring shrink-0"><Chip tone="danger">{user.complaints_90d} complaints</Chip></Link>
               </li>
@@ -119,13 +129,13 @@ function Sidebar({ stats }: { stats: FeedbackStats }) {
           </ul>
         ) : <p className="text-xs text-slate-500">No account has been complained about more than once in 90 days.</p>}
       </Panel>
-      <Panel eyebrow="Patterns" title="By category" description="All submissions, all time.">
-        <ul className="space-y-2">
+      <Panel eyebrow="Patterns" title="By category" tag="SYS/CATEGORY" description="All submissions, all time.">
+        <ul className="deck-stagger space-y-2.5">
           {categories.map(([key, count]) => (
             <li key={key}>
               <Link href={`/complaints?category=${encodeURIComponent(key)}&queue=all`} className="focus-ring block">
                 <span className="flex items-baseline justify-between text-xs"><span className="text-slate-300">{feedbackCategoryLabel(key)}</span><span className="font-semibold tabular-nums text-white">{formatCount(count)}</span></span>
-                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/[0.05]"><span className="block h-full rounded-full bg-gradient-to-r from-[#8b75ff] to-[#54d7e9]" style={{ width: `${(count / max) * 100}%` }} /></span>
+                <span className="micro-bar mt-1.5 block"><span className="micro-bar__fill block" style={{ width: `${(count / max) * 100}%` }} /></span>
               </Link>
             </li>
           ))}
@@ -170,6 +180,8 @@ export function ComplaintsDesk() {
   const filtersActive = Boolean(kind || severity || category || search || reporterId || aboutId);
   const s = stats.data;
   const filedChange = s && s.filed_previous_7d ? ((s.filed_last_7d - s.filed_previous_7d) / s.filed_previous_7d) * 100 : null;
+  const severityPeak = s ? Math.max(1, ...SLA_BANDS.map((band) => s.open_by_severity[band.key] ?? 0)) : 1;
+  const pageCount = Math.max(1, Math.ceil(total / COMPLAINT_PAGE_SIZE));
   const missing = isEndpointMissing(list.error) || isEndpointMissing(stats.error);
 
   return (
@@ -195,13 +207,13 @@ export function ComplaintsDesk() {
       {missing ? <ResourceState state="unavailable" message="The complaints desk needs the upgraded BROKA API (GET /admin/feedback with triage fields). It activates after the backend deploy." /> : null}
 
       {s ? (
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Complaint health">
+        <section className="deck-stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Complaint health">
           <StatTile label="Open complaints" value={formatCount(s.open_complaints)} caption={`${formatCount(s.open_by_severity.urgent ?? 0)} urgent`} accent="text-amber-200" />
           <StatTile label="Needs a reply" value={formatCount(s.unanswered)} caption="complaints, no reply yet" accent="text-cyan-200" />
           <StatTile label="Past deadline" value={formatCount(s.sla_breached)} caption={s.sla_breached_urgent ? `${s.sla_breached_urgent} urgent` : "none urgent"} accent={s.sla_breached ? "text-rose-300" : "text-emerald-300"} />
           <StatTile label="Oldest waiting" value={formatDuration(s.oldest_unanswered_hours)} caption="for a first reply" />
           <StatTile label="Median first reply" value={formatDuration(s.median_response_hours_90d)} caption="last 90 days" accent="text-[#a895ff]" />
-          <div className="stat-tile">
+          <div className="hud-frame hud-frame--dim stat-tile">
             <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">Filed this week</p>
             <p className="mt-3 font-display text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">{formatCount(s.filed_last_7d)}</p>
             <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500"><DeltaChip change={filedChange} good="down" label="vs the 7 days before" /><span>prev {formatCount(s.filed_previous_7d)}</span></div>
@@ -209,29 +221,59 @@ export function ComplaintsDesk() {
         </section>
       ) : null}
 
+      {s ? (
+        <section aria-label="First-reply deadlines" className="hud-frame hud-frame--dim deck-inset relative overflow-hidden px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="serial shrink-0">SLA / HEAT</span>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
+              {SLA_BANDS.map((band) => {
+                const count = s.open_by_severity[band.key] ?? 0;
+                return (
+                  <span key={band.key} className="flex items-center gap-2">
+                    <span className="heat-cell h-5 w-5 shrink-0" style={{ "--heat-rgb": band.rgb, "--heat-alpha": 0.18 + (count / severityPeak) * 0.62 } as CSSProperties} aria-hidden="true" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">{band.label} <span className="tabular-nums text-slate-200">{formatCount(count)}</span> <span className="text-slate-600">{band.deadline}</span></span>
+                  </span>
+                );
+              })}
+            </div>
+            <span className="serial hidden shrink-0 sm:inline">open · first reply</span>
+          </div>
+        </section>
+      ) : null}
+
+      <div className="spectrum-line" aria-hidden="true" />
+
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
-          <nav className="flex flex-wrap gap-2" aria-label="Queues">
-            {QUEUES.map((entry) => {
-              const count = queueCount(s, entry.value, queue, list.data?.total, filtersActive);
-              const active = queue === entry.value;
-              return (
-                <button
-                  key={entry.value}
-                  type="button"
-                  title={entry.hint}
-                  aria-pressed={active}
-                  onClick={() => update({ queue: entry.value === "unanswered" ? null : entry.value, id: null })}
-                  className={cn("focus-ring inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition", active ? "border-[#8b75ff]/50 bg-[#8b75ff]/15 text-[#ded8ff] shadow-[0_0_20px_rgba(139,117,255,0.18)]" : "border-white/[0.08] text-slate-400 hover:text-slate-100")}
-                >
-                  {entry.label}
-                  {count !== null ? <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] tabular-nums", entry.value === "overdue" && count > 0 ? "bg-rose-400/20 text-rose-200" : "bg-white/[0.06] text-slate-300")}>{count}</span> : null}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="hud-frame hud-frame--dim deck-surface relative px-3 py-2.5">
+            <div className="mb-2 flex items-center gap-3" aria-hidden="true">
+              <span className="serial shrink-0">TRIAGE QUEUE</span>
+              <span className="coord-ticks min-w-0 flex-1" />
+              <span className="serial hidden shrink-0 sm:inline">{QUEUES.find((entry) => entry.value === queue)?.label ?? queue}</span>
+            </div>
+            <nav className="flex flex-wrap gap-2" aria-label="Queues">
+              {QUEUES.map((entry) => {
+                const count = queueCount(s, entry.value, queue, list.data?.total, filtersActive);
+                const active = queue === entry.value;
+                return (
+                  <button
+                    key={entry.value}
+                    type="button"
+                    title={entry.hint}
+                    aria-pressed={active}
+                    onClick={() => update({ queue: entry.value === "unanswered" ? null : entry.value, id: null })}
+                    className={cn("focus-ring glint inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition duration-200 hover:-translate-y-0.5", active ? "border-[#8b75ff]/50 bg-[#8b75ff]/15 text-[#ded8ff] shadow-[0_0_20px_rgba(139,117,255,0.18)]" : "border-white/[0.08] text-slate-400 hover:border-white/[0.16] hover:text-slate-100")}
+                  >
+                    {entry.label}
+                    {count !== null ? <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] tabular-nums", entry.value === "overdue" && count > 0 ? "bg-rose-400/20 text-rose-200" : "bg-white/[0.06] text-slate-300")}>{count}</span> : null}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
-          <div className="holo-panel flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
+          <div className="holo-panel hud-frame hud-frame--spectrum scan-host relative flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
+            <span className="scan-pass" aria-hidden="true" />
             <SearchBox initial={search} onCommit={(value) => update({ search: value })} />
             <label className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-400">
               <ListFilter size={13} aria-hidden="true" /><span className="sr-only">Kind</span>
@@ -272,22 +314,26 @@ export function ComplaintsDesk() {
           {list.isLoading ? <ResourceState state="loading" message="Loading the queue…" /> : list.isError && !missing ? (
             <ResourceState state="error" message={list.error.message} action={<button type="button" onClick={() => void list.refetch()} className="focus-ring rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200">Retry</button>} />
           ) : list.data && items.length === 0 ? (
-            <div className="grid place-items-center rounded-2xl border border-dashed border-white/10 p-10 text-center">
-              <Inbox size={22} className="text-emerald-300" aria-hidden="true" />
-              <p className="mt-3 text-sm font-semibold text-slate-200">{queue === "unanswered" || queue === "overdue" ? "Nothing is waiting for a reply." : "No submissions match."}</p>
-              <p className="mt-1 text-xs text-slate-500">{filtersActive ? "Try clearing the filters." : "New complaints from the app land here and in the Alert Centre when urgent."}</p>
+            <div className="hud-frame hud-frame--dim deck-inset relative grid place-items-center overflow-hidden rounded-2xl border border-dashed border-white/10 p-10 text-center">
+              <span className="orbit-ring orbit-ring--slow" style={{ width: 220, height: 220, inset: "50% auto auto 50%", margin: "-110px 0 0 -110px" }} aria-hidden="true" />
+              <Inbox size={22} className="relative text-emerald-300" aria-hidden="true" />
+              <p className="relative mt-3 text-sm font-semibold text-slate-200">{queue === "unanswered" || queue === "overdue" ? "Nothing is waiting for a reply." : "No submissions match."}</p>
+              <p className="relative mt-1 text-xs text-slate-500">{filtersActive ? "Try clearing the filters." : "New complaints from the app land here and in the Alert Centre when urgent."}</p>
             </div>
           ) : items.length ? (
             <>
-              <ul className="space-y-2" aria-label="Submissions">
+              <ul className="deck-stagger space-y-2" aria-label="Submissions">
                 {items.map((item) => <Row key={item.id} item={item} active={item.id === openId} onOpen={() => update({ id: item.id }, true)} />)}
               </ul>
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>{formatCount(total)} matching · page {page} of {Math.max(1, Math.ceil(total / COMPLAINT_PAGE_SIZE))}</span>
-                <div className="flex gap-2">
-                  <button type="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) }, true)} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 disabled:opacity-40">Previous</button>
-                  <button type="button" disabled={page * COMPLAINT_PAGE_SIZE >= total} onClick={() => update({ page: String(page + 1) }, true)} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 disabled:opacity-40">Next</button>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span>{formatCount(total)} matching · page {page} of {pageCount}</span>
+                  <div className="flex gap-2">
+                    <button type="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) }, true)} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-white/[0.16] hover:text-white disabled:opacity-40">Previous</button>
+                    <button type="button" disabled={page * COMPLAINT_PAGE_SIZE >= total} onClick={() => update({ page: String(page + 1) }, true)} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-white/[0.16] hover:text-white disabled:opacity-40">Next</button>
+                  </div>
                 </div>
+                <div className="micro-bar" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${(page / pageCount) * 100}%` }} /></div>
               </div>
             </>
           ) : null}

@@ -133,7 +133,7 @@ export function TrendChart({
 
   return (
     <figure className="space-y-3">
-      <div className="relative">
+      <div className="chart-aura relative">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
@@ -148,6 +148,7 @@ export function TrendChart({
               <stop offset="100%" stopColor="#8b75ff" stopOpacity="0" />
             </linearGradient>
           </defs>
+          <line x1={PAD.left} x2={WIDTH - PAD.right} y1={BASELINE} y2={BASELINE} stroke="rgba(195,202,226,0.14)" />
           {[model.max, model.min].map((tick, index) => (
             <g key={index}>
               <line x1={PAD.left} x2={WIDTH - PAD.right} y1={model.y(tick)} y2={model.y(tick)} stroke="rgba(195,202,226,0.08)" />
@@ -214,7 +215,7 @@ export function TrendChart({
         {hover !== null && hoverTime ? (
           <div
             className={cn(
-              "pointer-events-none absolute top-2 rounded-lg border border-white/10 bg-[#080a14]/95 px-3 py-2 text-[11px] shadow-xl",
+              "pointer-events-none absolute top-2 rounded-lg border border-[#8b75ff]/25 bg-[#080a14]/95 px-3 py-2 text-[11px] shadow-[0_18px_40px_rgba(0,0,0,0.55)]",
               hover > model.times.length / 2 ? "right-2" : "left-14",
             )}
           >

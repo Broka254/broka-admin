@@ -92,12 +92,13 @@ export function NexusPlatformOverview({
     : "No measured series for this window.";
 
   return (
-    <section className="nx-panel p-4 sm:p-5" aria-labelledby="nexus-platform-title">
+    <section className="nx-panel deck-enter relative overflow-hidden p-4 sm:p-5" aria-labelledby="nexus-platform-title">
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="grid h-7 w-7 place-items-center rounded-lg border border-[#947bff]/35 bg-[#947bff]/12 text-[#c9beff]" aria-hidden="true"><Activity size={14} /></span>
             <h2 id="nexus-platform-title" className="font-display text-[15px] font-bold tracking-[-0.02em] text-white">Platform analytics</h2>
+            <span className="serial hidden sm:inline" aria-hidden="true">ANL-01</span>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
             {isLoading ? "Reading the server-computed series…" : "Per-day measured activity, sign-ups and supply. Missing days stay missing."}
@@ -173,7 +174,7 @@ export function NexusPlatformOverview({
               </div>
             </div>
           ) : (
-            <div className="h-[268px]" role="img" aria-label={summary} data-testid="nexus-platform-chart">
+            <div className="chart-aura h-[268px]" role="img" aria-label={summary} data-testid="nexus-platform-chart">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={rows} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
                   <defs>

@@ -32,11 +32,12 @@ export function EngagementTrends({ windowDays }: { windowDays: number }) {
   const coverage = query.data?.coverage?.active_users_started_on ?? null;
   return (
     <Panel
+      tag="GRW/TR"
       eyebrow="Growth and engagement"
       title={`Active accounts and sign-ups, last ${windowDays} days`}
       description={coverageNote(coverage)}
     >
-      <div className="space-y-3">
+      <div className="deck-enter space-y-3">
         <DataFreshness
           label="Server-computed series"
           state={query.isLoading ? "loading" : query.isError ? "error" : "ready"}

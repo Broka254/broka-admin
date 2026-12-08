@@ -26,13 +26,15 @@ const ACTIONS = [
 export function NexusQuickActions({ className }: { className?: string }) {
   return (
     <section className={className} aria-labelledby="nexus-quick-title">
-      <div className="nx-panel p-4">
+      <div className="nx-panel relative overflow-hidden p-4">
+        <span className="beam" aria-hidden="true" />
         <div className="relative flex items-center justify-between gap-2">
           <h2 id="nexus-quick-title" className="flex items-center gap-2 font-display text-[13px] font-bold text-white">
             <Zap size={13} className="text-amber-200" aria-hidden="true" /> Quick actions
           </h2>
+          <span className="serial" aria-hidden="true">NAV-06</span>
         </div>
-        <div className="relative mt-3 grid grid-cols-2 gap-2">
+        <div className="deck-stagger relative mt-3 grid grid-cols-2 gap-2">
           {ACTIONS.map((action) => {
             const Icon = action.icon;
             return (

@@ -72,8 +72,8 @@ function ListingTable({ rows, ranking, onOpen }: { rows: MarketListingRow[]; ran
   const sorted = SORT_COLUMN[ranking];
   const scored = isScoreRanking(ranking);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[960px] text-xs">
+    <div className="table-shell overflow-x-auto">
+      <table className="data-table min-w-[960px] text-xs">
         <caption className="sr-only">{`${RANKING_LABEL[ranking]}: listings ranked by distinct users`}</caption>
         <thead>
           <tr>
@@ -127,7 +127,7 @@ function ListingNotes({ title, rows, onOpen, empty, extra }: {
       {rows === undefined ? <p className="mt-2 text-sm text-slate-500">{UPGRADE}</p> : rows.length ? (
         <ul className="mt-2 space-y-2">
           {rows.map((row) => (
-            <li key={row.listing_id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+            <li key={row.listing_id} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 hover:bg-white/[0.035]">
               <button type="button" onClick={() => onOpen(row.listing_id)} className="focus-ring text-left text-sm font-semibold text-slate-100 hover:text-[#ded8ff]">{row.name}</button>
               <p className="mt-1 text-[11px] leading-4 text-slate-400">{row.note}</p>
               {extra ? extra(row) : null}
@@ -175,7 +175,7 @@ function ListingDrawer({ listingId, days, onClose }: { listingId: string | null;
 
 function AnomalyCard({ anomaly }: { anomaly: MarketAnomaly }) {
   return (
-    <li className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+    <li className="hud-frame hud-frame--amber rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/30">
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone={anomaly.severity === "high" ? "danger" : "warning"}>{anomaly.severity}</Chip>
         <p className="text-sm font-semibold text-slate-100">{anomaly.label} {anomaly.direction} on {anomaly.date}</p>
@@ -220,14 +220,14 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel eyebrow="Demand" title="By category" description="Demand = buyer threads + interests + Buying Agent requests. This API has no comparison with the window before.">
           {categories.isError ? <Unavailable error={categories.error} retry={() => void categories.refetch()} what="Category demand" /> : (
-            <table className="w-full text-xs"><caption className="sr-only">Demand by category</caption><thead><tr><Th>Category</Th><Th right>Demand</Th><Th right>Live listings</Th><Th>Signal</Th></tr></thead>
-              <tbody>{(categories.data?.categories ?? []).slice(0, 10).map((row) => <tr key={row.key} className="border-t border-white/[0.06]"><td className="px-2 py-2 text-slate-100">{row.label}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.demand)}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.supply_live)}</td><td className="px-2 py-2 text-slate-400">{signalMeta(row.signal).label}</td></tr>)}</tbody></table>
+            <div className="table-shell"><table className="data-table text-xs"><caption className="sr-only">Demand by category</caption><thead><tr><Th>Category</Th><Th right>Demand</Th><Th right>Live listings</Th><Th>Signal</Th></tr></thead>
+              <tbody>{(categories.data?.categories ?? []).slice(0, 10).map((row) => <tr key={row.key} className="border-t border-white/[0.06]"><td className="px-2 py-2 text-slate-100">{row.label}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.demand)}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.supply_live)}</td><td className="px-2 py-2 text-slate-400">{signalMeta(row.signal).label}</td></tr>)}</tbody></table></div>
           )}
         </Panel>
-        <Panel eyebrow="Demand" title="By county" description="Buyer threads against live listings.">
+        <Panel eyebrow="Demand" title="By county" description="Buyer threads against live listings." tag="MKT/DM2">
           {geography.isError ? <Unavailable error={geography.error} retry={() => void geography.refetch()} what="Geographic demand" /> : (
-            <table className="w-full text-xs"><caption className="sr-only">Demand by county</caption><thead><tr><Th>County</Th><Th right>Buyer threads</Th><Th right>Live listings</Th></tr></thead>
-              <tbody>{(geography.data?.counties ?? []).slice(0, 10).map((row) => <tr key={row.key} className="border-t border-white/[0.06]"><td className="px-2 py-2 text-slate-100">{row.label}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.buyer_threads)}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.supply_live)}</td></tr>)}</tbody></table>
+            <div className="table-shell"><table className="data-table text-xs"><caption className="sr-only">Demand by county</caption><thead><tr><Th>County</Th><Th right>Buyer threads</Th><Th right>Live listings</Th></tr></thead>
+              <tbody>{(geography.data?.counties ?? []).slice(0, 10).map((row) => <tr key={row.key} className="border-t border-white/[0.06]"><td className="px-2 py-2 text-slate-100">{row.label}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.buyer_threads)}</td><td className="px-2 py-2 text-right tabular-nums">{formatCount(row.supply_live)}</td></tr>)}</tbody></table></div>
           )}
         </Panel>
       </div>
@@ -237,7 +237,7 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
   const data = demand.data;
   return (
     <div className="grid gap-6 xl:grid-cols-2">
-      <Panel eyebrow="Demand" title="By category" description={`${data?.definitions.demand ?? "Buyer threads + interests + Buying Agent requests."} ${scope}`}>
+      <Panel eyebrow="Demand" title="By category" description={`${data?.definitions.demand ?? "Buyer threads + interests + Buying Agent requests."} ${scope}`} tag="MKT/DM1">
         {demand.isLoading ? <ResourceState state="loading" message="Measuring demand…" /> : demand.isError ? <Unavailable error={demand.error} retry={() => void demand.refetch()} what="Demand" /> : data ? (
           <>
             {data.growth.rising.length || data.growth.falling.length ? (
@@ -270,7 +270,7 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
           </>
         ) : null}
       </Panel>
-      <Panel eyebrow="Demand" title="By county" description={data?.definitions.county ?? "The listing's county. Buyers' own locations are not used."}>
+      <Panel eyebrow="Demand" title="By county" description={data?.definitions.county ?? "The listing's county. Buyers' own locations are not used."} tag="MKT/DM2">
         {demand.isLoading ? <ResourceState state="loading" message="Measuring demand…" /> : demand.isError ? <Unavailable error={demand.error} retry={() => void demand.refetch()} what="Geographic demand" /> : data ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-xs">
@@ -302,7 +302,7 @@ function PerformancePanel({ query }: { query: URLSearchParams | null }) {
   const performance = useAdminResource("marketPerformance", query ?? undefined, query !== null);
   const data = performance.data;
   return (
-    <Panel eyebrow="Performance" title="Sellers and buyers" description={data?.definitions.seller_contact_rate}>
+    <Panel eyebrow="Performance" title="Sellers and buyers" description={data?.definitions.seller_contact_rate} tag="MKT/PF">
       {query === null ? <p className="text-sm text-slate-500">Choose a valid date range.</p> : performance.isLoading ? <ResourceState state="loading" message="Measuring performance…" /> : performance.isError ? <Unavailable error={performance.error} retry={() => void performance.refetch()} what="Performance" /> : data ? (
         <div className="space-y-6">
           <div className="overflow-x-auto">
@@ -339,7 +339,7 @@ function PerformancePanel({ query }: { query: URLSearchParams | null }) {
                   {data.buyer_funnel.map((step) => (
                     <li key={step.key}>
                       <div className="flex items-baseline justify-between gap-2 text-xs"><span className="text-slate-300">{step.label}</span><span className="tabular-nums text-slate-100">{formatCount(step.buyers)} <span className="text-slate-500">{step.key === "viewed" ? "" : `· ${formatPctValue(step.pct_of_viewed)} of viewers`}</span></span></div>
-                      <div className="mt-1 h-1.5 rounded-full bg-white/[0.05]" aria-hidden="true"><div className="h-1.5 rounded-full bg-[#8b75ff]" style={{ width: `${Math.min(100, step.key === "viewed" ? (step.buyers ? 100 : 0) : step.pct_of_viewed ?? 0)}%` }} /></div>
+                      <div className="micro-bar mt-1" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${Math.min(100, step.key === "viewed" ? (step.buyers ? 100 : 0) : step.pct_of_viewed ?? 0)}%` }} /></div>
                     </li>
                   ))}
                 </ol>
@@ -420,7 +420,8 @@ export function MarketView() {
       />
 
       {isCustom ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-xs text-slate-400" role="group" aria-label="Custom date range">
+        <div className="hud-frame hud-frame--dim flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-xs text-slate-400" role="group" aria-label="Custom date range">
+          <span className="serial inline-flex items-center gap-2"><span className="hud-sigil" aria-hidden="true" />Range</span>
           <label className="flex items-center gap-1.5">From<input type="date" aria-label="From date" value={custom.from} max={custom.to} onChange={(event) => { if (event.target.value) setCustom({ ...custom, from: event.target.value }); }} className={dateClass} /></label>
           <label className="flex items-center gap-1.5">Through<input type="date" aria-label="Through date" value={custom.to} min={custom.from} onChange={(event) => { if (event.target.value) setCustom({ ...custom, to: event.target.value }); }} className={dateClass} /></label>
           <span className="text-[11px] text-slate-500">UTC days, both included; up to {MAX_CUSTOM_RANGE_DAYS} days. Trending compares with the same number of days just before.</span>
@@ -429,6 +430,7 @@ export function MarketView() {
       ) : null}
 
       <Panel
+        tag="MKT/RK"
         eyebrow="Rankings"
         title="Listings by distinct users"
         description={data?.formula ?? data?.definitions.views}
@@ -458,6 +460,7 @@ export function MarketView() {
           </label>
           {category || county ? <button type="button" onClick={() => { setCategory(""); setCounty(""); }} className="focus-ring rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Clear filters</button> : null}
           {data?.weights ? <span className="text-[11px] text-slate-500">Weights: {Object.entries(data.weights).map(([stage, weight]) => `${stage} ${weight}`).join(" · ")}</span> : null}
+          <span className="serial ml-auto hidden items-center gap-2 sm:inline-flex"><span className="coord-ticks w-20" aria-hidden="true" />Distinct users</span>
         </div>
         {rankingsQuery === null ? <p className="text-sm text-slate-500">Choose a valid date range.</p> : rankings.isLoading ? <ResourceState state="loading" message="Ranking listings…" /> : rankings.isError ? <Unavailable error={rankings.error} retry={() => void rankings.refetch()} what="Rankings" /> : data ? (
           <>
@@ -469,12 +472,13 @@ export function MarketView() {
       </Panel>
 
       <Panel
+        tag="MKT/CV"
         eyebrow="Conversion vs popularity"
         title="Seen is not the same as wanted"
         description={data?.conversion.benchmark ? `Median contact rate ${formatPctValue(data.conversion.benchmark.median_contact_rate_pct)} across ${data.conversion.benchmark.listings_compared} listings with enough viewers. ${data.definitions.deal_rate ?? ""}` : data?.conversion.note ?? undefined}
       >
         {data ? (
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="deck-stagger grid gap-6 lg:grid-cols-2">
             <ListingNotes title="Popular, not converting" rows={data.conversion.popular_not_converting} onOpen={setOpenListing} empty={data.conversion.benchmark ? "No widely seen listing converts at under half the median." : "Not enough listings with viewers to compare yet."} />
             <ListingNotes title="Hidden gems" rows={data.conversion.hidden_gems} onOpen={setOpenListing} empty={data.conversion.benchmark ? "No less-seen listing converts at twice the median." : "Not enough listings with viewers to compare yet."} />
             <ListingNotes title="Contacted, no deal" rows={data.conversion.engaged_not_converting} onOpen={setOpenListing} empty="No listing with 3 or more buyers in contact went without a deal." />
@@ -483,9 +487,9 @@ export function MarketView() {
         ) : rankings.isError || rankingsQuery === null ? <p className="text-sm text-slate-500">Shown with the rankings.</p> : <ResourceState state="loading" message="Comparing conversion…" />}
       </Panel>
 
-      <Panel eyebrow="Attention" title="What needs a nudge" description={data ? `${data.definitions.losing_attention ?? ""} ${data.definitions.needs_seller ?? ""}`.trim() || undefined : undefined}>
+      <Panel tag="MKT/AT" eyebrow="Attention" title="What needs a nudge" description={data ? `${data.definitions.losing_attention ?? ""} ${data.definitions.needs_seller ?? ""}`.trim() || undefined : undefined}>
         {data ? (
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="deck-stagger grid gap-6 lg:grid-cols-2">
             <ListingNotes title="Losing attention" rows={data.attention?.losing_attention} onOpen={setOpenListing} empty="No listing that scored 10 or more in the window before has fallen to half of that." />
             <ListingNotes
               title="Buyers waiting for the seller"
@@ -507,7 +511,7 @@ export function MarketView() {
 
       <PerformancePanel query={performanceQuery} />
 
-      <Panel eyebrow="Anomalies" title="What moved against its normal"
+      <Panel tag="MKT/AN" eyebrow="Anomalies" title="What moved against its normal"
         description={anomalies.data ? `Day ${anomalies.data.evaluated_day} against the same weekday over ${anomalies.data.baseline_weeks} weeks (median and MAD). Alerts never suspend or change an account.` : undefined}
         actions={<button type="button" onClick={() => scan.mutate()} disabled={scan.isPending} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#8b75ff]/35 bg-[#8b75ff]/10 px-3 py-1.5 text-xs font-semibold text-[#ded8ff] disabled:opacity-50"><ScanSearch size={13} aria-hidden="true" />{scan.isPending ? "Scanning…" : "Raise alerts"}</button>}>
         {scan.data ? <p role="status" className="mb-3 text-xs text-emerald-200">{scan.data.alerts_created} new alert{scan.data.alerts_created === 1 ? "" : "s"}, {scan.data.alerts_existing} already open.</p> : null}
@@ -520,27 +524,27 @@ export function MarketView() {
         ) : null}
       </Panel>
 
-      <Panel eyebrow="Models" title="Forecasts, risk and recommendations" description={models.data?.definitions.validated}>
+      <Panel tag="MKT/MD" eyebrow="Models" title="Forecasts, risk and recommendations" description={models.data?.definitions.validated}>
         {models.isLoading ? <ResourceState state="loading" message="Running models…" /> : models.isError ? <Unavailable error={models.error} retry={() => void models.refetch()} what="Models" /> : models.data ? (
           <div className="space-y-6">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {models.data.forecasts.map((forecast) => (
-                <div key={forecast.metric} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs">
+                <div key={forecast.metric} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
                   <div className="flex items-center justify-between gap-2"><p className="font-semibold text-slate-100">{forecast.label}</p><Chip tone={forecast.validated ? "success" : "neutral"}>{forecast.validated ? "Validated" : "Withheld"}</Chip></div>
                   {forecast.validated ? <p className="mt-2 text-slate-300">Next 7 days: {formatCount(forecast.forecast.reduce((sum, day) => sum + day.expected, 0))} expected (backtest error {formatPctValue((forecast.backtest.wape ?? 0) * 100)}).</p> : <p className="mt-2 text-slate-500">{forecast.withheld_reason}</p>}
                 </div>
               ))}
             </div>
-            <div className="grid gap-4 lg:grid-cols-3 text-xs text-slate-300">
-              <div className="rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Churn risk <Chip tone={models.data.churn.validated ? "success" : "neutral"}>{models.data.churn.validated ? "Validated" : "Unvalidated"}</Chip></p><p className="mt-2">{formatCount(models.data.churn.at_risk_total)} previously active users are going quiet.</p><p className="mt-1 text-slate-500">{models.data.churn.rule}</p></div>
-              <div className="rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Supply gaps</p>{models.data.supply.gaps.length ? <ul className="mt-2 space-y-1">{models.data.supply.gaps.slice(0, 4).map((gap) => <li key={gap.category}>{gap.category}: about {gap.suggested_new_listings} more listings ({gap.live_listings} live, {gap.weekly_demand}/week demand)</li>)}</ul> : <p className="mt-2 text-slate-500">No category lacks supply.</p>}</div>
-              <div className="rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Payments <Chip tone={models.data.payments.status === "rising" ? "danger" : "neutral"}>{models.data.payments.status.replace("_", " ")}</Chip></p><p className="mt-2">Failure rate {formatPctValue((models.data.payments.recent_failure_rate ?? 0) * 100)} this week, {formatPctValue((models.data.payments.prior_failure_rate ?? 0) * 100)} before.</p><p className="mt-1 text-slate-500">{models.data.payments.projection}</p></div>
+            <div className="deck-stagger grid gap-4 lg:grid-cols-3 text-xs text-slate-300">
+              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Churn risk <Chip tone={models.data.churn.validated ? "success" : "neutral"}>{models.data.churn.validated ? "Validated" : "Unvalidated"}</Chip></p><p className="mt-2">{formatCount(models.data.churn.at_risk_total)} previously active users are going quiet.</p><p className="mt-1 text-slate-500">{models.data.churn.rule}</p></div>
+              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Supply gaps</p>{models.data.supply.gaps.length ? <ul className="mt-2 space-y-1">{models.data.supply.gaps.slice(0, 4).map((gap) => <li key={gap.category}>{gap.category}: about {gap.suggested_new_listings} more listings ({gap.live_listings} live, {gap.weekly_demand}/week demand)</li>)}</ul> : <p className="mt-2 text-slate-500">No category lacks supply.</p>}</div>
+              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Payments <Chip tone={models.data.payments.status === "rising" ? "danger" : "neutral"}>{models.data.payments.status.replace("_", " ")}</Chip></p><p className="mt-2">Failure rate {formatPctValue((models.data.payments.recent_failure_rate ?? 0) * 100)} this week, {formatPctValue((models.data.payments.prior_failure_rate ?? 0) * 100)} before.</p><p className="mt-1 text-slate-500">{models.data.payments.projection}</p></div>
             </div>
             <div>
               <Eyebrow>Recommendations</Eyebrow>
               {models.data.recommendations.length ? (
                 <ul className="mt-2 space-y-3">{models.data.recommendations.map((rec) => (
-                  <li key={rec.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+                  <li key={rec.id} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
                     <p className="text-sm font-semibold text-slate-100">{rec.title} <Chip tone={rec.priority === "high" || rec.priority === "critical" ? "danger" : "neutral"}>{rec.priority}</Chip></p>
                     <p className="mt-1 text-xs text-slate-300">{rec.action}</p>
                     <p className="mt-2 text-[10px] text-slate-500">Based on: {rec.evidence.map((e) => `${e.label} ${e.value ?? "—"} (${e.source})`).join(" · ")}</p>

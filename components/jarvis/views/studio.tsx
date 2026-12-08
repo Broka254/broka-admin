@@ -17,12 +17,13 @@ import { describeEvidence } from "@/lib/jarvis/presentation";
  */
 function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; checks: string[] | null }) {
   return (
-    <GlassPanel as="aside" labelledBy="studio-inspector" className="space-y-5 p-5">
+    <GlassPanel as="aside" framed labelledBy="studio-inspector" className="space-y-5 p-5">
       <SectionHeader
         id="studio-inspector"
         eyebrow="Inspector"
         title="Evidence for this answer"
         description="The figures Zeno read, with their period and source, and the checks it ran. Nothing here is inferred beyond the figures themselves."
+        meta={<span className="serial">{`EVIDENCE / ${evidence === null ? "STANDBY" : String(evidence.length).padStart(2, "0")}`}</span>}
       />
       {evidence === null ? (
         <EmptyNote>Ask a question, or open an investigation, to inspect its evidence here.</EmptyNote>
@@ -39,7 +40,7 @@ function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; chec
                 {evidence.map((item) => {
                   const view = describeEvidence(item);
                   return (
-                    <li key={view.id} className="space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs">
+                    <li key={view.id} className="hud-frame hud-frame--dim relative space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs transition hover:border-white/15">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-slate-200">{view.label}</span>
                         <ConfidenceChip confidence={view.confidence} />
@@ -70,7 +71,7 @@ function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; chec
             ) : (
               <ul className="flex flex-wrap gap-1.5">
                 {checks.map((tool) => (
-                  <li key={tool} className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-slate-300">
+                  <li key={tool} className="rounded-md border border-white/[0.08] bg-gradient-to-r from-[#8b75ff]/10 to-[#54d7e9]/[0.06] px-2 py-1 font-mono text-[11px] text-slate-300">
                     {tool}
                   </li>
                 ))}
@@ -163,7 +164,7 @@ export function InvestigationStudioView() {
   const checks = investigation.latest ? investigation.latest.investigation.tools_used : null;
 
   return (
-    <div className="space-y-6">
+    <div className="deck-stagger space-y-6">
       {header}
 
       <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_20rem]">

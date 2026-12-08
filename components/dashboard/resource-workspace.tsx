@@ -158,7 +158,7 @@ function DebouncedSearchInput({ placeholder, initialValue, onCommit }: { placeho
     if ((initialValue ?? "") !== (committed ?? "")) onCommit(committed);
   }, [committed]);
   useEffect(() => { setValue(initialValue); }, [initialValue]);
-  return <div className="relative min-w-0 flex-1 basis-[220px]"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" aria-hidden="true" /><input value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/15 pl-9 pr-3 text-xs text-slate-200 placeholder:text-slate-600" /></div>;
+  return <div className="relative min-w-0 flex-1 basis-[220px]"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" aria-hidden="true" /><input value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/25 pl-9 pr-3 text-xs text-slate-200 placeholder:text-slate-600 transition focus:border-[#8b75ff]/60 focus:bg-black/40" /></div>;
 }
 
 function FilterToolbar({ definition, params, onSet, onSetMany }: { definition: WorkspaceDefinition; params: URLSearchParams; onSet: (param: string, value: string | null) => void; onSetMany: (updates: Record<string, string | null>) => void }) {
@@ -170,7 +170,12 @@ function FilterToolbar({ definition, params, onSet, onSetMany }: { definition: W
   // whole query string remounted the form on every debounced keystroke and
   // threw the cursor out of the search box mid-word.
   const formKey = Array.from(params.entries()).filter(([param]) => param !== "search" && param !== "page").map(([param, value]) => `${param}=${value}`).join("&");
-  return <section className="data-panel p-4">
+  return <section className="data-panel hud-frame hud-frame--spectrum relative p-4">
+    <div className="mb-3 flex items-center gap-3" aria-hidden="true">
+      <span className="serial shrink-0">QUERY · {definition.resource?.toUpperCase() ?? "SCOPE"}</span>
+      <span className="coord-ticks min-w-0 flex-1" />
+      <span className="serial hidden shrink-0 sm:inline">{active.length ? `${active.length} FILTER${active.length === 1 ? "" : "S"} BOUND` : "URL-BOUND"}</span>
+    </div>
     <form key={formKey} className="flex flex-wrap items-center gap-3" onSubmit={(event) => event.preventDefault()}>
       {(definition.filters ?? []).map((filter) => {
         if (filter.kind === "search" && filter.param === "search") {
@@ -178,14 +183,14 @@ function FilterToolbar({ definition, params, onSet, onSetMany }: { definition: W
         }
         return null;
       })}
-      {(definition.filters ?? []).filter((filter): filter is Extract<WsFilter, { kind: "search" }> => filter.kind === "search" && filter.param !== "search").map((filter) => <input key={filter.param} defaultValue={params.get(filter.param) ?? ""} placeholder={filter.placeholder} aria-label={filter.placeholder} onBlur={(event) => onSet(filter.param, event.target.value.trim() || null)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); onSet(filter.param, event.currentTarget.value.trim() || null); } }} className="h-10 w-full min-w-0 rounded-lg border border-white/[0.08] bg-black/15 px-3 text-xs text-slate-200 placeholder:text-slate-600 sm:w-auto sm:min-w-[180px]" />)}
+      {(definition.filters ?? []).filter((filter): filter is Extract<WsFilter, { kind: "search" }> => filter.kind === "search" && filter.param !== "search").map((filter) => <input key={filter.param} defaultValue={params.get(filter.param) ?? ""} placeholder={filter.placeholder} aria-label={filter.placeholder} onBlur={(event) => onSet(filter.param, event.target.value.trim() || null)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); onSet(filter.param, event.currentTarget.value.trim() || null); } }} className="h-10 w-full min-w-0 rounded-lg border border-white/[0.08] bg-black/25 px-3 text-xs text-slate-200 placeholder:text-slate-600 transition focus:border-[#8b75ff]/60 focus:bg-black/40 sm:w-auto sm:min-w-[180px]" />)}
       {(definition.filters ?? []).filter((filter) => filter.kind === "select").map((filter) => {
         const dynamicOptions = filter.param === "status" && definition.resource === "payments" ? (source === "mpesa" ? options(MPESA_STATUSES) : source === "zetupay" ? options(ZETUPAY_STATUSES) : []) : filter.options;
         if (!dynamicOptions.length) return null;
-        return <label key={filter.param} className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/15 px-3 py-2 text-xs text-slate-400"><SlidersHorizontal size={14} aria-hidden="true" /><span className="text-slate-500">{filter.label}</span><select defaultValue={params.get(filter.param) ?? definition.defaults?.[filter.param] ?? "all"} onChange={(event) => { if (filter.param === "source") onSetMany({ status: null, [filter.param]: event.target.value }); else onSet(filter.param, event.target.value); }} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]">{dynamicOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={13} aria-hidden="true" /></label>;
+        return <label key={filter.param} className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-slate-400 transition hover:border-[#8b75ff]/30"><SlidersHorizontal size={14} aria-hidden="true" /><span className="text-slate-500">{filter.label}</span><select defaultValue={params.get(filter.param) ?? definition.defaults?.[filter.param] ?? "all"} onChange={(event) => { if (filter.param === "source") onSetMany({ status: null, [filter.param]: event.target.value }); else onSet(filter.param, event.target.value); }} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]">{dynamicOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={13} aria-hidden="true" /></label>;
       })}
-      <button type="submit" className="focus-ring h-10 shrink-0 rounded-lg border border-[#8b75ff]/35 bg-[#8b75ff]/10 px-4 text-xs font-semibold text-[#ded8ff] transition hover:bg-[#8b75ff]/20">Apply search</button>
-      {active.length ? <button type="button" onClick={() => onSetMany(Object.fromEntries(active.map((filter) => [filter.param, null])))} className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-xs font-semibold text-slate-400 transition hover:text-slate-200"><X size={13} aria-hidden="true" />Clear</button> : null}
+      <button type="submit" className="deck-button focus-ring h-10 shrink-0 px-4 text-xs">Apply search</button>
+      {active.length ? <button type="button" onClick={() => onSetMany(Object.fromEntries(active.map((filter) => [filter.param, null])))} className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-xs font-semibold text-slate-400 transition hover:border-rose-300/30 hover:text-slate-200"><X size={13} aria-hidden="true" />Clear</button> : null}
     </form>
   </section>;
 }
@@ -286,9 +291,10 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
 
     <FilterToolbar definition={definition} params={params} onSet={setParam} onSetMany={setParams} />
 
-    <section className="data-panel overflow-hidden">
-      {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <Skeleton key={row} className="h-12" />)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
-      {paginated && state === "ready" ? <div className="flex items-center justify-between border-t border-white/[0.07] px-4 py-3 text-xs text-slate-500"><span>Page {page}{typeof total === "number" ? ` · ${total.toLocaleString()} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
+    <section className="data-panel hud-frame hud-frame--spectrum scan-host relative overflow-hidden">
+      <span className="scan-pass" aria-hidden="true" />
+      {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="flex items-center gap-3"><Skeleton className="h-12 flex-1" /><Skeleton className="hidden h-12 w-28 sm:block" /><Skeleton className="hidden h-12 w-16 md:block" /></div>)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
+      {paginated && state === "ready" ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><span className="freshness-dot" data-state="ready" aria-hidden="true" />Page {page}{typeof total === "number" ? ` · ${total.toLocaleString()} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
     </section>
   </div>;
 }

@@ -83,7 +83,7 @@ export function IntelligenceView() {
       />
 
       {categories.data ? (
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Window totals">
+        <section className="deck-stagger grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Window totals">
           <StatTile label="Demand signals" value={formatCount(totals.demand)} caption="chats, interests, agent asks" hint={categories.data.definitions.demand ?? "Buyer conversations, interests and Buying Agent requests in the selected window."} />
           <StatTile label="Live listings" value={formatCount(totals.supply_live)} caption="right now" />
           <StatTile label="Buyers waiting" value={formatCount(sellers.data?.waiting_total)} caption={sellers.data ? `on ${formatCount(sellers.data.sellers_with_waiting_buyers)} sellers` : undefined} href="/intelligence#sellers" accent="text-amber-200" />
@@ -92,6 +92,7 @@ export function IntelligenceView() {
       ) : null}
 
       <Panel
+        tag="INT/IN"
         id="insights"
         eyebrow="Decision intelligence"
         title="Insights"
@@ -102,6 +103,7 @@ export function IntelligenceView() {
       </Panel>
 
       <Panel
+        tag="INT/CT"
         id="categories"
         eyebrow="Category intelligence"
         title="Demand against supply"
@@ -114,27 +116,27 @@ export function IntelligenceView() {
             <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
               <InfoTip label="Above the diagonal">Points above the diagonal have more buyer demand signals than live listings. Those are the clearest signals to recruit sellers.</InfoTip>
               <span>Above the dashed diagonal: demand exceeds live supply.</span>
-              {highlight ? <span className="rounded-full border border-[#8b75ff]/35 bg-[#8b75ff]/10 px-2 py-0.5 font-semibold text-[#ded8ff]">Selected: {highlight}</span> : null}
+              {highlight ? <span className="deck-chip">Selected: {highlight}</span> : null}
             </div>
             <CategoryTable data={categories.data} highlight={highlight} onSelect={selectCategory} />
           </div>
         ) : null}
       </Panel>
 
-      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel id="sellers" eyebrow="Responsiveness" title="Buyers waiting on sellers" description="Buyers whose first message has had no human seller reply for over 24 hours. Zeno answering does not count. Call these sellers first.">
+      <div className="deck-stagger grid gap-6 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Panel id="sellers" tag="INT/SL" eyebrow="Responsiveness" title="Buyers waiting on sellers" description="Buyers whose first message has had no human seller reply for over 24 hours. Zeno answering does not count. Call these sellers first.">
           {sellers.isLoading ? <ResourceState state="loading" message="Finding waiting buyers…" /> : sellers.isError ? <Failure error={sellers.error} onRetry={() => void sellers.refetch()} what="Seller responsiveness" /> : sellers.data ? <WaitingSellers data={sellers.data} /> : null}
         </Panel>
-        <Panel eyebrow="Responsiveness" title="Busiest sellers" description="Most buyer conversations in the lookback window, with the share they answered themselves.">
+        <Panel tag="INT/BS" eyebrow="Responsiveness" title="Busiest sellers" description="Most buyer conversations in the lookback window, with the share they answered themselves.">
           {sellers.data ? <BusiestSellers data={sellers.data} /> : sellers.isLoading ? <ResourceState state="loading" message="Loading…" /> : null}
         </Panel>
       </div>
 
-      <Panel id="geography" eyebrow="Geography" title="Counties" description="Live supply and buyer conversations by county. A county with chats but few listings is where to recruit next. Reorder by the dimension you are investigating.">
+      <Panel id="geography" tag="INT/GD" eyebrow="Geography" title="Counties" description="Live supply and buyer conversations by county. A county with chats but few listings is where to recruit next. Reorder by the dimension you are investigating.">
         {geography.isLoading ? <ResourceState state="loading" message="Reading counties…" /> : geography.isError ? <Failure error={geography.error} onRetry={() => void geography.refetch()} what="County intelligence" /> : geography.data ? <GeographyTable data={geography.data} /> : null}
       </Panel>
 
-      <Panel id="stale" eyebrow="Supply quality" title="Stale listings" description="Live for two weeks or more without a buyer message or interest. Ask the seller to re-price, add photos or mark it sold.">
+      <Panel id="stale" tag="INT/ST" eyebrow="Supply quality" title="Stale listings" description="Live for two weeks or more without a buyer message or interest. Ask the seller to re-price, add photos or mark it sold.">
         {sellers.isLoading ? <ResourceState state="loading" message="Loading…" /> : sellers.data ? <StaleListings data={sellers.data} /> : null}
       </Panel>
 

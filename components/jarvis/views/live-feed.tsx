@@ -62,11 +62,25 @@ const SEVERITY_FILTERS = [
 
 type SeverityFilter = (typeof SEVERITY_FILTERS)[number]["value"];
 
+const SEVERITY_RAIL: Record<string, string> = {
+  danger: "bg-rose-400/80",
+  warning: "bg-amber-300/80",
+  info: "bg-cyan-300/70",
+  success: "bg-emerald-400/80",
+  neutral: "bg-slate-500/70",
+};
+
 export function AlertRow({ alert, live }: { alert: AdminAlert; live: boolean }) {
   const href = alert.href && isInternalHref(alert.href) ? alert.href : null;
   const tone = severityTone(alert.severity);
   return (
-    <li className={cn("jv-glass flex flex-col gap-2 p-4", live && "border-cyan-300/30")}>
+    <li
+      className={cn(
+        "jv-glass hud-frame hud-frame--dim relative flex flex-col gap-2 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/20",
+        live && "border-cyan-300/30 shadow-[0_0_30px_-10px_rgba(84,215,233,0.4)]",
+      )}
+    >
+      <span aria-hidden="true" className={cn("absolute inset-y-4 left-0 w-px rounded-full", SEVERITY_RAIL[tone])} />
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
@@ -112,9 +126,10 @@ export function LiveFeedView() {
   const stream = STREAM_TAG[streamStatus];
   const updatedIso = alerts.dataUpdatedAt > 0 ? new Date(alerts.dataUpdatedAt).toISOString() : null;
   const snapshotSignals = attentionInsights(centre.data).slice(0, 4);
+  const visibility = `${visible.length} SHOWN / ${items.length} RECORDED`;
 
   return (
-    <div className="space-y-6">
+    <div className="deck-stagger space-y-6">
       <PageHeading
         eyebrow="Jarvis Mode · Live"
         title="Live Intelligence Feed"
@@ -126,6 +141,12 @@ export function LiveFeedView() {
           </>
         }
       />
+
+      <div aria-hidden="true" className="flex items-center gap-3 px-1">
+        <span className="serial shrink-0">FEED / ALERTS</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+        <span className="serial shrink-0">{visibility}</span>
+      </div>
 
       {/* A narrow screen scrolls the filter inside its own box, so the page itself never overflows. */}
       <div className="max-w-full overflow-x-auto pb-1">
@@ -145,14 +166,14 @@ export function LiveFeedView() {
           {items.length === 0 ? "The backend has no alerts recorded." : `No alerts at ${severity} severity.`}
         </EmptyNote>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2" aria-label="Alerts">
+        <ul className="deck-stagger grid gap-3 lg:grid-cols-2" aria-label="Alerts">
           {visible.map((alert) => (
             <AlertRow key={alert.id} alert={alert} live={liveIds.has(alert.id)} />
           ))}
         </ul>
       )}
 
-      <GlassPanel labelledBy="snapshot-signals-title" className="space-y-4">
+      <GlassPanel labelledBy="snapshot-signals-title" framed className="space-y-4">
         <SectionHeader
           id="snapshot-signals-title"
           eyebrow="Snapshot"
@@ -167,7 +188,7 @@ export function LiveFeedView() {
         ) : snapshotSignals.length === 0 ? (
           <EmptyNote>No critical or warning signal is raised in the current snapshot.</EmptyNote>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
+          <div className="deck-stagger grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
             {snapshotSignals.map((insight) => (
               <SignalCard key={insight.id} insight={insight} />
             ))}

@@ -56,8 +56,12 @@ function telHref(phone: string | null | undefined): string | null {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-black/20 p-4">
-      <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{title}</h3>
+    <section className="hud-frame hud-frame--dim deck-inset relative overflow-hidden p-4">
+      <div className="flex items-center gap-3">
+        <span className="hud-sigil" aria-hidden="true" />
+        <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{title}</h3>
+        <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+      </div>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -142,10 +146,11 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-[#8b75ff]/25 bg-[#8b75ff]/[0.05] p-4" aria-label="Reply and update status">
+    <form onSubmit={submit} className="hud-frame hud-frame--spectrum relative overflow-hidden rounded-2xl border border-[#8b75ff]/25 bg-[#8b75ff]/[0.05] p-4" aria-label="Reply and update status">
+      <div className="spectrum-line mb-3" aria-hidden="true" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={replyId} className="text-xs font-semibold text-slate-100">Reply to the reporter</label>
-        <span className={cn("text-[10px] tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString()} / {REPLY_LIMIT.toLocaleString()}</span>
+        <span className={cn("serial tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString()} / {REPLY_LIMIT.toLocaleString()}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Reply templates">
         {REPLY_TEMPLATES.map((template) => (
@@ -153,7 +158,7 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
             key={template.key}
             type="button"
             onClick={() => { setReply(template.text); if (template.status) setStatus(template.status); }}
-            className="focus-ring rounded-full border border-white/[0.09] bg-black/20 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-[#8b75ff]/40 hover:text-white"
+            className="focus-ring glint rounded-full border border-white/[0.09] bg-black/20 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/40 hover:text-white"
           >
             {template.label}
           </button>
@@ -165,11 +170,12 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
         onChange={(event) => setReply(event.target.value)}
         rows={5}
         placeholder="Write what you did or what you need from them. They get a push and see it in the app."
-        className="mt-3 w-full resize-y rounded-xl border border-white/10 bg-[#080a14] px-3 py-2.5 text-sm leading-6 text-slate-100 placeholder:text-slate-600 focus:border-[#8b75ff]/50 focus:outline-none"
+        className="mt-3 w-full resize-y rounded-xl border border-white/10 bg-[#080a14] px-3 py-2.5 text-sm leading-6 text-slate-100 transition placeholder:text-slate-600 hover:border-white/[0.16] focus:border-[#8b75ff]/50 focus:outline-none focus:ring-2 focus:ring-[#8b75ff]/12"
       />
+      <div className="micro-bar mt-2" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${Math.min(100, (reply.length / REPLY_LIMIT) * 100)}%` }} /></div>
       {preview ? (
-        <div className="mt-3 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/30 p-3" aria-label="Push notification preview">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#8b75ff]/20 text-[#ded8ff]" aria-hidden="true"><Smartphone size={14} /></span>
+        <div className="hud-frame hud-frame--dim deck-inset mt-3 flex items-start gap-3 p-3" aria-label="Push notification preview">
+          <span className="hologram grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#8b75ff]/20 text-[#ded8ff]" aria-hidden="true"><Smartphone size={14} /></span>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-white">{preview.title}</p>
             <p className="mt-0.5 text-[11px] leading-4 text-slate-400">{preview.body}</p>
@@ -242,9 +248,10 @@ export function ComplaintDrawer({ id, preview, onClose }: { id: string; preview?
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onKeyDown={onKeyDown}>
       <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" aria-label="Close complaint" tabIndex={-1} onClick={onClose} />
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="drawer-panel relative flex h-full w-full max-w-[640px] flex-col border-l border-white/[0.08] bg-[#080a14] shadow-2xl">
-        <header className="flex items-start gap-3 border-b border-white/[0.07] p-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/25 bg-amber-300/10 text-amber-200" aria-hidden="true"><MessageSquareWarning size={18} /></span>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="drawer-panel hud-frame hud-frame--spectrum relative flex h-full w-full max-w-[640px] flex-col border-l border-white/[0.08] bg-[#080a14] shadow-2xl">
+        <header className="scan-host relative flex items-start gap-3 border-b border-white/[0.07] p-5">
+          <span className="scan-pass" aria-hidden="true" />
+          <span className="hologram grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/25 bg-amber-300/10 text-amber-200" aria-hidden="true"><MessageSquareWarning size={18} /></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               {item ? <Chip tone={item.kind === "complaint" ? "warning" : "info"}>{item.kind}</Chip> : null}
@@ -255,9 +262,10 @@ export function ComplaintDrawer({ id, preview, onClose }: { id: string; preview?
             <h2 id={titleId} className="mt-2 text-lg font-semibold leading-snug text-white">{item?.subject ?? "Loading…"}</h2>
             {item && sla ? <p className="mt-1 text-xs text-slate-400">Filed {relativeTime(item.created_at)} · <span className={sla.overdue ? "font-semibold text-rose-300" : sla.tone === "warning" ? "text-amber-200" : "text-slate-300"}>{sla.label}</span> · {feedbackStatusMeta(item.status).label}</p> : null}
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} className="focus-ring rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close"><X size={18} aria-hidden="true" /></button>
+          <button ref={closeRef} type="button" onClick={onClose} className="focus-ring rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-white" aria-label="Close"><X size={18} aria-hidden="true" /></button>
+          <div className="spectrum-line absolute inset-x-0 bottom-0" aria-hidden="true" />
         </header>
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="deck-stagger scroll-thin flex-1 space-y-4 overflow-y-auto p-5">
           {!item && detail.isLoading ? <ResourceState state="loading" message="Opening the case…" /> : null}
           {!item && detail.isError ? <ResourceState state="error" message={detail.error.message} /> : null}
           {item ? (

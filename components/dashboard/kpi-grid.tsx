@@ -41,16 +41,21 @@ const stateText: Record<KpiState, string> = {
 
 export function KpiGrid({ state, summary }: { state: KpiState; summary?: Summary }) {
   return (
-    <section aria-labelledby="kpi-heading">
+    <section aria-labelledby="kpi-heading" className="deck-enter">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">Verified totals</p>
+          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]"><span className="hud-sigil" aria-hidden="true" />Verified totals</p>
           <h2 id="kpi-heading" className="mt-1 font-display text-lg font-bold tracking-[-0.03em] text-slate-100">Platform signal</h2>
           <p className="mt-1 text-xs text-slate-500">Documented fields from the BROKA admin summary. No number is inferred from page length.</p>
         </div>
-        <span className="rounded-full border border-cyan-300/15 bg-cyan-300/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-200/70">Source-derived only</span>
+        <span className="deck-chip">Source-derived only</span>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-3 flex items-center gap-3" aria-hidden="true">
+        <span className="serial shrink-0">SIG/PLT</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+        <span className="serial hidden shrink-0 sm:inline">SUMMARY · CONTRACT</span>
+      </div>
+      <div className="deck-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {metrics.map((metric) => {
           const Icon = metric.icon;
           const value = summary && metric.value ? metric.value(summary) : undefined;

@@ -100,21 +100,34 @@ function WindowSelect({ value, onChange }: { value: number; onChange: (days: num
 
 function Hero({ centre }: { centre: CommandCentre | undefined }) {
   return (
-    <GlassPanel raised as="div" className="relative overflow-hidden">
-      <span aria-hidden="true" className="jv-rule absolute inset-x-0 top-0" />
-      <PageHeading
-        eyebrow="Jarvis Mode · Business command centre"
-        title="Command Centre"
-        description="What changed, what needs attention and where to look next. Figures are a snapshot from BROKA's command centre, and every signal names the figures it was drawn from."
-        meta={
-          centre ? (
-            <>
-              <FreshnessTag kind="snapshot" label="Snapshot" at={centre.generated_at} />
-              <span className="text-[11px] text-slate-500">Window: last {formatCount(centre.window.days)} days</span>
-            </>
-          ) : null
-        }
+    <GlassPanel raised framed as="div" className="relative overflow-hidden">
+      <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-70" />
+      <span
+        aria-hidden="true"
+        className="orbit-ring pointer-events-none"
+        style={{ width: 320, height: 320, right: -80, top: -150, borderColor: "rgba(84,215,233,0.16)" }}
       />
+      <span
+        aria-hidden="true"
+        className="orbit-ring orbit-ring--slow orbit-ring--reverse pointer-events-none"
+        style={{ width: 210, height: 210, right: 10, top: -95, borderColor: "rgba(139,117,255,0.15)" }}
+      />
+      <span aria-hidden="true" className="deck-floor opacity-40" />
+      <div className="relative">
+        <PageHeading
+          eyebrow="Jarvis Mode · Business command centre"
+          title="Command Centre"
+          description="What changed, what needs attention and where to look next. Figures are a snapshot from BROKA's command centre, and every signal names the figures it was drawn from."
+          meta={
+            centre ? (
+              <>
+                <FreshnessTag kind="snapshot" label="Snapshot" at={centre.generated_at} />
+                <span className="text-[11px] text-slate-500">Window: last {formatCount(centre.window.days)} days</span>
+              </>
+            ) : null
+          }
+        />
+      </div>
     </GlassPanel>
   );
 }
@@ -151,7 +164,7 @@ function HeadlineFigures({
     );
   }
   return (
-    <section aria-label="Headline figures" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+    <section aria-label="Headline figures" className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
       {HEADLINE_METRICS.map((item) => {
         const row: MetricRow = { group: item.group, key: item.key, metric: findMetric(centre, item.group, item.key) };
         return <MetricTile key={`${item.group}.${item.key}`} label={item.label} row={row} />;
@@ -191,7 +204,7 @@ function TrendPanel() {
   }
 
   return (
-    <GlassPanel labelledBy="cc-trend" className="space-y-5">
+    <GlassPanel labelledBy="cc-trend" framed className="space-y-5">
       <SectionHeader
         id="cc-trend"
         eyebrow="Last 30 days"
@@ -209,7 +222,7 @@ function TrendPanel() {
           </>
         }
       />
-      {body}
+      <div className="chart-aura relative">{body}</div>
     </GlassPanel>
   );
 }
@@ -224,7 +237,7 @@ function BriefingCard() {
   const counts = data ? severityCounts(data.priority_findings) : [];
 
   return (
-    <GlassPanel raised labelledBy="cc-briefing" className="flex flex-col gap-5">
+    <GlassPanel raised framed labelledBy="cc-briefing" className="flex flex-col gap-5">
       <SectionHeader
         id="cc-briefing"
         eyebrow="Zeno briefing"
@@ -260,9 +273,9 @@ function BriefingCard() {
           {findings.length === 0 ? (
             <EmptyNote>No priority signals were raised for this window.</EmptyNote>
           ) : (
-            <ul className="space-y-3">
+            <ul className="deck-stagger space-y-3">
               {findings.slice(0, 3).map((finding) => (
-                <li key={finding.id} className="space-y-2 rounded-xl border border-white/[0.06] bg-black/15 p-3.5">
+                <li key={finding.id} className="space-y-2 rounded-xl border border-white/[0.06] bg-black/15 p-3.5 transition hover:border-[#8b75ff]/25 hover:bg-white/[0.02]">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={cn(
@@ -321,7 +334,7 @@ function SignalsPanel({ centre, pending, error }: { centre: CommandCentre | unde
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
-      <GlassPanel labelledBy="cc-attention" className="space-y-4">
+      <GlassPanel labelledBy="cc-attention" framed className="space-y-4">
         <SectionHeader
           id="cc-attention"
           eyebrow="Needs attention"
@@ -332,7 +345,7 @@ function SignalsPanel({ centre, pending, error }: { centre: CommandCentre | unde
         {attention.length === 0 ? (
           <EmptyNote>No critical or warning signal is raised in the current snapshot.</EmptyNote>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="deck-stagger grid gap-3 lg:grid-cols-2">
             {attention.slice(0, 4).map((insight) => (
               <SignalCard key={insight.id} insight={insight} onInvestigate={onInvestigate} investigateDisabled={investigateDisabled} />
             ))}
@@ -340,7 +353,7 @@ function SignalsPanel({ centre, pending, error }: { centre: CommandCentre | unde
         )}
       </GlassPanel>
 
-      <GlassPanel labelledBy="cc-working" className="space-y-4">
+      <GlassPanel labelledBy="cc-working" framed className="space-y-4">
         <SectionHeader
           id="cc-working"
           eyebrow="Opportunities"
@@ -351,7 +364,7 @@ function SignalsPanel({ centre, pending, error }: { centre: CommandCentre | unde
         {working.length === 0 ? (
           <EmptyNote>No opportunity or positive result is raised in the current snapshot.</EmptyNote>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="deck-stagger grid gap-3 lg:grid-cols-2">
             {working.slice(0, 4).map((insight) => (
               <SignalCard key={insight.id} insight={insight} onInvestigate={onInvestigate} investigateDisabled={investigateDisabled} />
             ))}
@@ -366,11 +379,18 @@ function DomainCard({ domain, count }: { domain: DomainDefinition; count: number
   return (
     <Link
       href={domain.href}
-      className="jv-glass focus-ring group flex min-h-[9rem] flex-col gap-3 p-5 transition hover:border-[#8b75ff]/35"
+      className="jv-glass hud-frame hud-frame--dim focus-ring group relative flex min-h-[9rem] flex-col gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:shadow-[0_22px_48px_-20px_rgba(139,117,255,0.45)]"
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#54d7e9]/45 to-transparent"
+      />
       <div className="flex items-start justify-between gap-3">
         <span className="font-display text-base font-semibold text-white">{domain.title}</span>
-        <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-slate-500 transition group-hover:text-[#ded8ff]" />
+        <span className="flex shrink-0 items-center gap-2">
+          <span aria-hidden="true" className="serial hidden group-hover:inline">{domain.key.toUpperCase()}</span>
+          <ArrowUpRight size={15} aria-hidden="true" className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#ded8ff]" />
+        </span>
       </div>
       <p className="text-sm leading-6 text-slate-400">{domain.summary}</p>
       <p className="mt-auto text-xs font-semibold text-slate-500">{attentionText(count)}</p>
@@ -387,7 +407,7 @@ function DomainGrid({ centre, operationsAnomalies }: { centre: CommandCentre | u
         title="Explore by domain"
         description="Each domain has its own page with its figures, trend, signals and suggested investigations."
       />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {DOMAIN_ORDER.map((key) => {
           const domain = DOMAINS[key];
           const count = key === "operations" ? operationsAnomalies : domainAttention(centre, domain);
@@ -403,7 +423,7 @@ function LiveStrip() {
   const stream = STREAM_TAG[streamStatus];
   const items = alerts.data?.items.slice(0, 4) ?? [];
   return (
-    <GlassPanel labelledBy="cc-live" className="space-y-4">
+    <GlassPanel labelledBy="cc-live" framed className="space-y-4">
       <SectionHeader
         id="cc-live"
         eyebrow="Live intelligence"
@@ -423,7 +443,7 @@ function LiveStrip() {
       ) : items.length === 0 ? (
         <EmptyNote>The backend has no alerts recorded.</EmptyNote>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4" aria-label="Latest alerts">
+        <ul className="deck-stagger grid gap-3 lg:grid-cols-2 xl:grid-cols-4" aria-label="Latest alerts">
           {items.map((alert) => (
             <AlertRow key={alert.id} alert={alert} live={liveIds.has(alert.id)} />
           ))}
@@ -440,7 +460,7 @@ export function CommandCentreView() {
   const operationsAnomalies = anomalies.data ? anomalies.data.anomalies.length : null;
 
   return (
-    <div className="space-y-6">
+    <div className="deck-stagger space-y-6">
       <Hero centre={centre.data} />
       <HeadlineFigures
         centre={centre.data}

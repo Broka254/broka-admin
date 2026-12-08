@@ -24,7 +24,8 @@ export function ProfitChart({ data }: { data: RevenueResponse | undefined }) {
   const rows = data.series.map((bucket) => ({ ...bucket, label: bucket.bucket_start }));
   const totalProfit = data.series.reduce((sum, bucket) => sum + bucket.profit_minor, 0);
   return (
-    <div className="data-panel p-4 sm:p-5">
+    <div className="data-panel hud-frame hud-frame--spectrum relative p-4 sm:p-5">
+      <div className="mb-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">SERIES · P/L</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">{data.bucket.toUpperCase()} BUCKETS</span></div>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Performance by period</p>
@@ -32,8 +33,8 @@ export function ProfitChart({ data }: { data: RevenueResponse | undefined }) {
           <p className="mt-1 text-xs text-slate-500">The reported profit line includes estimated cost rows where present. Hover a bucket for exact figures.</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{data.bucket} buckets</span>
-          <span className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-2.5 py-1 text-[10px] font-semibold tabular-nums text-cyan-100">Range profit {formatKES(totalProfit, data.currency)}</span>
+          <span className="deck-chip">{data.bucket} buckets</span>
+          <span className="rounded-full border border-cyan-300/25 bg-cyan-300/[0.08] px-2.5 py-1 text-[10px] font-semibold tabular-nums text-cyan-100 shadow-[0_0_22px_rgba(84,215,233,0.12)]">Range profit {formatKES(totalProfit, data.currency)}</span>
         </div>
       </div>
       <div className="h-72" data-testid="profit-chart">
@@ -43,7 +44,7 @@ export function ProfitChart({ data }: { data: RevenueResponse | undefined }) {
               <linearGradient id="incomeBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={INK.violet} stopOpacity={0.95} /><stop offset="100%" stopColor={INK.violet} stopOpacity={0.45} /></linearGradient>
               <linearGradient id="costBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={INK.amber} stopOpacity={0.9} /><stop offset="100%" stopColor={INK.amber} stopOpacity={0.35} /></linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
+            <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} strokeDasharray="2 6" />
             <XAxis dataKey="label" tickFormatter={(value: string) => formatShortDate(value)} tick={{ fill: "#98a2ba", fontSize: 11 }} axisLine={{ stroke: "rgba(195,202,226,0.2)" }} tickLine={false} minTickGap={24} />
             <YAxis tickFormatter={(value: number) => formatCompact(value, data.currency)} tick={{ fill: "#98a2ba", fontSize: 11 }} axisLine={false} tickLine={false} width={84} />
             <Tooltip content={<ChartTooltip currency={data.currency} />} cursor={{ fill: "rgba(139,117,255,0.05)" }} />

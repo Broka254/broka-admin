@@ -18,7 +18,7 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: Array<{
   if (!active || !point) return null;
   const meta = signalMeta(point.signal);
   return (
-    <div className="w-64 rounded-xl border border-[#8b75ff]/25 bg-[#0c1020]/98 px-3 py-2.5 text-xs shadow-[0_18px_50px_rgba(0,0,0,0.55)] backdrop-blur">
+    <div className="w-64 rounded-xl border border-[#8b75ff]/25 bg-[#0d1424]/98 px-3 py-2.5 text-xs shadow-[0_18px_50px_rgba(0,0,0,0.55)] backdrop-blur">
       <div className="flex items-center justify-between gap-2">
         <p className="font-semibold text-white">{point.label}</p>
         <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
@@ -47,15 +47,15 @@ export function CategoryScatter({ rows, selected, onSelect }: { rows: CategoryRo
     liquidity: row.liquidity.rate_pct, median: row.median_price_kes,
   })), [rows]);
   const max = Math.max(1, ...points.flatMap((point) => [point.x, point.y]));
-  if (!points.length) return <p className="rounded-xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">No category has listings or buyer demand in this window yet.</p>;
+  if (!points.length) return <p className="deck-inset p-6 text-center text-sm text-slate-500">No category has listings or buyer demand in this window yet.</p>;
   return (
     <div>
-      <div className="h-80 w-full" role="img" aria-label="Scatter chart of buyer demand against live listings by category. Above the diagonal means demand exceeds live supply. Select a category to synchronise the chart and table.">
+      <div className="chart-aura deck-inset relative h-80 w-full p-2" role="img" aria-label="Scatter chart of buyer demand against live listings by category. Above the diagonal means demand exceeds live supply. Select a category to synchronise the chart and table.">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 12, right: 16, bottom: 26, left: 0 }}>
-            <CartesianGrid stroke="rgba(195,202,226,0.08)" />
-            <XAxis type="number" dataKey="x" name="Live listings" domain={[0, Math.ceil(max * 1.1)]} tick={{ fill: "#98a2ba", fontSize: 11 }} axisLine={{ stroke: "rgba(195,202,226,0.2)" }} tickLine={false} label={{ value: "Live listings (supply)", position: "insideBottom", offset: -14, fill: "#7d87a0", fontSize: 11 }} allowDecimals={false} />
-            <YAxis type="number" dataKey="y" name="Demand" domain={[0, Math.ceil(max * 1.1)]} tick={{ fill: "#98a2ba", fontSize: 11 }} axisLine={false} tickLine={false} width={46} allowDecimals={false} label={{ value: "Demand", angle: -90, position: "insideLeft", fill: "#7d87a0", fontSize: 11 }} />
+            <CartesianGrid stroke="rgba(190,203,232,0.08)" />
+            <XAxis type="number" dataKey="x" name="Live listings" domain={[0, Math.ceil(max * 1.1)]} tick={{ fill: "#8491ac", fontSize: 11 }} axisLine={{ stroke: "rgba(190,203,232,0.16)" }} tickLine={false} label={{ value: "Live listings (supply)", position: "insideBottom", offset: -14, fill: "#8491ac", fontSize: 11 }} allowDecimals={false} />
+            <YAxis type="number" dataKey="y" name="Demand" domain={[0, Math.ceil(max * 1.1)]} tick={{ fill: "#8491ac", fontSize: 11 }} axisLine={false} tickLine={false} width={46} allowDecimals={false} label={{ value: "Demand", angle: -90, position: "insideLeft", fill: "#8491ac", fontSize: 11 }} />
             <ZAxis type="number" dataKey="z" range={[70, 560]} />
             <ReferenceLine segment={[{ x: 0, y: 0 }, { x: Math.ceil(max * 1.1), y: Math.ceil(max * 1.1) }]} stroke="rgba(219,183,93,0.5)" strokeDasharray="5 5" ifOverflow="extendDomain" />
             <Tooltip content={<PointTooltip />} cursor={{ stroke: "rgba(139,117,255,0.35)" }} />
@@ -99,7 +99,7 @@ export function SignalLegend({ counts }: { counts: Record<string, number> }) {
   return (
     <ul className="flex flex-wrap gap-2 text-[11px]" aria-label="Category signals">
       {Object.entries(SIGNAL_META).map(([key, meta]) => (
-        <li key={key} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-black/20 px-2.5 py-1 text-slate-300">
+        <li key={key} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-black/20 px-2.5 py-1 text-slate-300 transition hover:border-[#8b75ff]/30">
           <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
           {meta.label}
           <span className="font-semibold text-white tabular-nums">{counts[key] ?? 0}</span>
@@ -123,8 +123,8 @@ export function CategoryTable({ data, highlight, onSelect }: { data: CategoriesR
   if (!rows.length) return <p className="rounded-xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">No categories yet.</p>;
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-xl border border-white/[0.07] md:block">
-        <table className="w-full min-w-[980px] text-left text-xs">
+      <div className="table-shell hidden overflow-x-auto md:block">
+        <table className="data-table min-w-[980px] text-left text-xs">
           <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.12em] text-slate-500">
             <tr>
               <th scope="col" className="px-3 py-3">Category</th>
@@ -166,7 +166,7 @@ export function CategoryTable({ data, highlight, onSelect }: { data: CategoriesR
         </table>
       </div>
 
-      <ul className="space-y-2 md:hidden" aria-label="Categories">
+      <ul className="deck-stagger space-y-2 md:hidden" aria-label="Categories">
         {rows.map((row) => {
           const meta = signalMeta(row.signal);
           const isHighlighted = highlight === row.key;
@@ -199,7 +199,7 @@ export function CategoryDetail({ row, definitions, onClose }: { row: CategoryRow
         <InfoTip label="How category demand and supply are calculated">{definitions.demand ?? "Demand counts buyer conversations, interests and Buying Agent requests in the window. Supply is live listings right now."}</InfoTip>
         <button type="button" onClick={onClose} className="focus-ring ml-auto rounded-lg border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-slate-400 hover:text-white">Clear selection</button>
       </div>
-      <dl className="grid grid-cols-2 gap-2">
+      <dl className="deck-stagger grid grid-cols-2 gap-2">
         {[
           ["Demand signals", formatCount(row.demand)],
           ["Live supply", formatCount(row.supply_live)],
@@ -214,13 +214,13 @@ export function CategoryDetail({ row, definitions, onClose }: { row: CategoryRow
           ["Demand / listing", row.demand_per_listing === null ? "—" : row.demand_per_listing.toFixed(2)],
           ["Median price", row.median_price_kes === null ? "—" : `KES ${formatCount(row.median_price_kes)}`],
         ].map(([label, value]) => (
-          <div key={label} className="inset-panel p-2.5">
+          <div key={label} className="deck-inset p-2.5">
             <dt className="text-[9px] uppercase tracking-[0.1em] text-slate-600">{label}</dt>
             <dd className="mt-1 text-sm font-semibold tabular-nums text-slate-100">{value}</dd>
           </div>
         ))}
       </dl>
-      <div className="inset-panel p-3">
+      <div className="deck-inset p-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Liquidity cohort</p>
         <p className="mt-1 text-sm font-semibold text-white">{formatPctValue(row.liquidity.rate_pct)} <span className="text-[11px] font-normal text-slate-500">{row.liquidity.eligible ? `${row.liquidity.with_buyer_contact} of ${row.liquidity.eligible} listings contacted` : "no eligible cohort"}</span></p>
       </div>

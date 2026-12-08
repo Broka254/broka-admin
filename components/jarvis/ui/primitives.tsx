@@ -17,23 +17,38 @@ import {
 } from "@/lib/jarvis/command-centre";
 import { cn } from "@/lib/utils";
 
-/** A surface with the Jarvis glass treatment. Raised surfaces blur what sits behind them, so use them sparingly. */
+/**
+ * A surface with the Jarvis glass treatment. Raised surfaces blur what sits
+ * behind them, so use them sparingly. `framed` adds the HUD corner brackets
+ * (never combine it with another `::after` utility on the same element).
+ */
 export function GlassPanel({
   children,
   className,
   raised = false,
+  framed = false,
   labelledBy,
   as = "section",
 }: {
   children: ReactNode;
   className?: string;
   raised?: boolean;
+  framed?: boolean;
   labelledBy?: string;
   as?: "section" | "div" | "article" | "aside";
 }) {
   const Tag = as;
   return (
-    <Tag aria-labelledby={labelledBy} className={cn("jv-glass p-5 sm:p-6", raised && "jv-glass-raised", className)}>
+    <Tag
+      aria-labelledby={labelledBy}
+      className={cn(
+        "jv-glass relative",
+        raised && "jv-glass-raised",
+        framed && "hud-frame hud-frame--spectrum",
+        "p-5 sm:p-6",
+        className,
+      )}
+    >
       {children}
     </Tag>
   );
@@ -57,10 +72,16 @@ export function SectionHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">{eyebrow}</p>
-        <h2 id={id} className="font-display text-lg font-bold tracking-[-0.03em] text-white sm:text-xl">
-          {title}
-        </h2>
+        <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
+          <span className="hud-sigil" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        <div className="flex items-center gap-3">
+          <h2 id={id} className="min-w-0 font-display text-lg font-bold tracking-[-0.03em] text-white sm:text-xl">
+            {title}
+          </h2>
+          <span className="coord-ticks hidden min-w-0 flex-1 sm:block" aria-hidden="true" />
+        </div>
         {description ? <p className="max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
         {meta ? <div className="flex flex-wrap items-center gap-2 pt-1">{meta}</div> : null}
       </div>
@@ -84,12 +105,20 @@ export function PageHeading({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="deck-enter relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">{eyebrow}</p>
+        <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
+          <span className="hud-sigil" aria-hidden="true" />
+          {eyebrow}
+        </p>
         <h1 className="font-display text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">{title}</h1>
         {description ? <p className="max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
         {meta ? <div className="flex flex-wrap items-center gap-2 pt-1">{meta}</div> : null}
+        <div className="flex items-center gap-3 pt-2" aria-hidden="true">
+          <span className="serial shrink-0">ZENO / JARVIS</span>
+          <span className="coord-ticks min-w-0 flex-1" />
+          <span className="serial hidden shrink-0 sm:inline">AURORA DECK</span>
+        </div>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -162,7 +191,11 @@ export function MetricTile({ label, row, href }: { label: string; row: MetricRow
   }
 
   return (
-    <article className="jv-glass relative flex min-h-[9.5rem] flex-col gap-3 p-4">
+    <article className="jv-glass hud-frame hud-frame--dim relative flex min-h-[9.5rem] flex-col gap-3 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:shadow-[0_20px_44px_-18px_rgba(139,117,255,0.4)]">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/55 to-transparent"
+      />
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
         {metric?.definition ? (
@@ -191,6 +224,14 @@ export function MetricTile({ label, row, href }: { label: string; row: MetricRow
   );
 }
 
+const SIGNAL_RAIL: Record<string, string> = {
+  danger: "bg-rose-400/80",
+  warning: "bg-amber-300/80",
+  info: "bg-cyan-300/70",
+  success: "bg-emerald-400/80",
+  neutral: "bg-slate-500/70",
+};
+
 /**
  * A deterministic signal from the command centre, with the figures it was
  * drawn from. The investigate button hands the signal to Zeno, which answers
@@ -209,7 +250,8 @@ export function SignalCard({
   const entries = evidenceEntries(insight.evidence, 3);
   const action = insight.action && isInternalHref(insight.action.href) ? insight.action : null;
   return (
-    <article className="jv-glass flex flex-col gap-3 p-4">
+    <article className="jv-glass hud-frame hud-frame--dim relative flex flex-col gap-3 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 hover:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.7)]">
+      <span aria-hidden="true" className={cn("absolute inset-y-4 left-0 w-px rounded-full", SIGNAL_RAIL[tone])} />
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]", toneChip(tone))}>
           {severityLabel(insight.severity)}
@@ -263,7 +305,8 @@ export function CountChip({ label, count, tone = "neutral" }: { label: string; c
 
 export function EmptyNote({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm leading-6 text-slate-500", className)}>
+    <p className={cn("relative rounded-xl border border-dashed border-white/10 bg-black/10 px-4 py-6 text-center text-sm leading-6 text-slate-500", className)}>
+      <span aria-hidden="true" className="mr-2 inline-block h-1 w-1 rounded-full bg-[#54d7e9]/70 align-middle" />
       {children}
     </p>
   );

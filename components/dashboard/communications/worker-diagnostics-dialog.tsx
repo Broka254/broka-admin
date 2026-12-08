@@ -20,16 +20,16 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="diagnostics-title">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#080a14] p-6 shadow-2xl">
+      <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+          className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.07]">
+        <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#8b75ff]/10 text-[#a895ff]">
               <Cpu size={20} />
@@ -57,7 +57,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
             <p className="mt-3 text-xs text-slate-400">Reading live worker diagnostics...</p>
           </div>
         ) : isError ? (
-          <div className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-xs text-rose-200">
+          <div className="hud-frame hud-frame--amber relative mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-xs text-rose-200">
             <div className="flex items-center gap-2 font-semibold">
               <AlertCircle size={16} />
               Worker Diagnostics Unavailable
@@ -68,25 +68,26 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
           </div>
         ) : (
           <div className="mt-5 space-y-6 text-xs">
+            <div className="flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">WORKER · COMMS ENGINE</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">LIVE READ</span></div>
             {/* Engine configuration */}
             <section>
               <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-3">
                 Engine Runtime Profile
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+              <div className="deck-stagger grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Mode</span>
                   <span className="font-mono text-xs font-semibold text-slate-200">{worker?.mode ?? "n/a"}</span>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Sweep Interval</span>
                   <span className="font-mono text-xs font-semibold text-slate-200">{worker?.sweep_seconds ?? "n/a"}s</span>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Claim Lease</span>
                   <span className="font-mono text-xs font-semibold text-slate-200">{worker?.claim_seconds ?? "n/a"}s</span>
                 </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <div className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">Provider Concurrency</span>
                   <span className="font-mono text-xs font-semibold text-slate-200">{worker?.provider_concurrency ?? "n/a"}</span>
                 </div>
@@ -104,7 +105,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
                 </StatusBadge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 space-y-2">
+                <div className="deck-inset relative p-3.5 space-y-2">
                   <span className="text-[11px] font-semibold text-slate-300 block">Communications Backlog</span>
                   <div className="space-y-1">
                     {Object.entries(backlog?.communications ?? {}).map(([st, cnt]) => (
@@ -116,7 +117,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 space-y-2">
+                <div className="deck-inset relative p-3.5 space-y-2">
                   <span className="text-[11px] font-semibold text-slate-300 block">Recipients Backlog</span>
                   <div className="space-y-1">
                     {Object.entries(backlog?.recipients ?? {}).map(([st, cnt]) => (
@@ -131,7 +132,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
             </section>
 
             {/* Last Sweep Pass */}
-            <section className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+            <section className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
               <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-3 flex items-center gap-2">
                 <Activity size={14} className="text-cyan-300" />
                 Last Sweep Pass Statistics (Process-Local)

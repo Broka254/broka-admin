@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 function MoneyCell({ label, value, detail, tone = "text-white", hint }: { label: string; value: string; detail?: string; tone?: string; hint?: string }) {
   return (
-    <div className="inset-panel p-3.5">
+    <div className="hud-frame hud-frame--dim inset-panel p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25">
       <div className="flex items-center gap-1.5">
         <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
         {hint ? <InfoTip label={`${label} definition`}>{hint}</InfoTip> : null}
@@ -43,12 +43,13 @@ export function FinancialIntelligence({ pulse }: { pulse: Pulse }) {
 
   return (
     <Panel
+      tag="FIN/EC"
       eyebrow="Financial intelligence"
       title="Platform economics"
       description="Income, recorded platform costs and reported contribution. Platform income is not marketplace GMV, and external escrow is not BROKA cash."
       actions={<Link href="/revenue" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Open revenue <ArrowUpRight size={12} aria-hidden="true" /></Link>}
     >
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="deck-stagger grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MoneyCell label="Platform income" value={formatKES(current.income_minor)} detail={`previous ${formatKES(previous.income_minor)}`} hint="Recognised platform income from the revenue endpoint. This excludes buyer/seller escrow principal and is not GMV." />
         <MoneyCell label="Platform costs" value={formatKES(current.costs_minor)} detail={`${formatKES(estimated)} estimated`} tone="text-amber-100" hint="Recorded platform cost ledger. Estimated rows are included and split out below." />
         <MoneyCell label="Reported profit" value={formatKES(current.profit_minor)} tone={current.profit_minor >= 0 ? "text-emerald-300" : "text-rose-300"} detail={`${profitDelta >= 0 ? "+" : ""}${formatKES(profitDelta)} vs previous`} hint="Income less costs recorded or derived by the backend. An operating indicator, not an audited net-profit statement." />
@@ -62,7 +63,7 @@ export function FinancialIntelligence({ pulse }: { pulse: Pulse }) {
             <span className="text-[10px] tabular-nums text-slate-500">{formatPctValue(estimatedShare)} estimated</span>
           </div>
           <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/[0.06]" role="img" aria-label={`${formatKES(recorded)} not flagged estimated and ${formatKES(estimated)} estimated costs`}>
-            <div className="h-full bg-cyan-300/80" style={{ width: `${100 - estimatedShare}%` }} />
+            <div className="progress-shimmer h-full bg-cyan-300/80" style={{ width: `${100 - estimatedShare}%` }} />
             <div className="h-full bg-amber-300/90" style={{ width: `${estimatedShare}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500">
@@ -82,8 +83,8 @@ export function FinancialIntelligence({ pulse }: { pulse: Pulse }) {
                     <span className="truncate text-slate-300">{stream.label}</span>
                     <span className="font-semibold tabular-nums text-white">{formatKES(stream.amount_minor)}</span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#8b75ff] to-[#54d7e9]" style={{ width: `${current.income_minor > 0 ? Math.min(100, (stream.amount_minor / current.income_minor) * 100) : 0}%` }} />
+                  <div className="micro-bar mt-1">
+                    <div className="micro-bar__fill" style={{ width: `${current.income_minor > 0 ? Math.min(100, (stream.amount_minor / current.income_minor) * 100) : 0}%` }} />
                   </div>
                 </li>
               ))}
@@ -92,7 +93,8 @@ export function FinancialIntelligence({ pulse }: { pulse: Pulse }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
+      <div className="spectrum-line mt-4" aria-hidden="true" />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link href="/revenue" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#8b75ff]/30 bg-[#8b75ff]/10 px-3 py-1.5 text-[11px] font-semibold text-[#ded8ff] hover:bg-[#8b75ff]/20"><Banknote size={12} aria-hidden="true" />Revenue</Link>
         <Link href="/production-costs" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"><Receipt size={12} aria-hidden="true" />Production costs</Link>
         <Link href="/finance-integrity" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"><Scale size={12} aria-hidden="true" />Finance integrity</Link>

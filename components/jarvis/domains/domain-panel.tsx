@@ -89,7 +89,7 @@ export function DomainPanel({
   const investigateDisabled = !jarvis.canAsk || jarvis.activity.pendingQuestion !== null;
 
   return (
-    <GlassPanel labelledBy={headingId} className="space-y-6">
+    <GlassPanel labelledBy={headingId} framed className="space-y-6">
       <SectionHeader id={headingId} eyebrow={domain.title} title={domain.title} description={domain.summary} />
 
       {state.pending && !centre ? (
@@ -102,7 +102,7 @@ export function DomainPanel({
         <ResourceState state="error" message="The figures for this domain could not be loaded." action={<RetryButton onRetry={state.onRetry} />} />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((row) => (
               <MetricTile key={`${row.group}.${row.key}`} label={row.metric?.label ?? humanizeKey(row.key)} row={row} />
             ))}
@@ -113,7 +113,7 @@ export function DomainPanel({
           {signals.length > 0 ? (
             <div className="space-y-3">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Zeno&apos;s signals for {domain.title}</p>
-              <div className="grid gap-3 lg:grid-cols-3">
+              <div className="deck-stagger grid gap-3 lg:grid-cols-3">
                 {signals.map((insight) => (
                   <SignalCard
                     key={insight.id}
@@ -139,7 +139,7 @@ export function DomainPanel({
                   jarvis.setDraft(question);
                   document.getElementById(COMMAND_INPUT_ID)?.focus();
                 }}
-                className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 hover:border-[#8b75ff]/35 hover:text-white disabled:opacity-45"
+                className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 transition hover:-translate-y-px hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.07] hover:text-white disabled:opacity-45"
               >
                 {question}
               </button>
@@ -176,7 +176,8 @@ export function OperationsAnomalies() {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {data.anomalies.map((item) => (
-            <li key={`${item.key}-${item.date}`} className="jv-glass space-y-2 p-4">
+            <li key={`${item.key}-${item.date}`} className="jv-glass hud-frame hud-frame--amber relative space-y-2 p-4 transition hover:border-amber-300/25">
+              <span aria-hidden="true" className="absolute inset-y-4 left-0 w-px rounded-full bg-amber-300/70" />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-100">
                   {item.severity === "high" ? "High" : "Medium"}
@@ -234,7 +235,7 @@ export function TargetsList({ centre }: { centre: CommandCentre | undefined }) {
       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Targets for this window</p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {targets.map((target) => (
-          <li key={target.key} className="jv-glass space-y-2 p-4">
+          <li key={target.key} className="jv-glass hud-frame hud-frame--dim relative space-y-2 p-4 transition hover:border-white/20">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-slate-100">{target.label}</span>
               <span className={target.met ? "text-xs font-semibold text-emerald-200" : "text-xs font-semibold text-amber-100"}>
@@ -273,7 +274,7 @@ export function ComplaintsQueue() {
   return (
     <dl className="grid gap-3 sm:grid-cols-3">
       {items.map((item) => (
-        <div key={item.label} className="jv-glass p-4">
+        <div key={item.label} className="jv-glass hud-frame hud-frame--dim relative p-4">
           <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{item.label}</dt>
           <dd className="mt-2 font-display text-2xl font-bold tabular-nums text-white">{item.value === null ? "—" : formatCount(item.value)}</dd>
         </div>

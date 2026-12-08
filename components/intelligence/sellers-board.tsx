@@ -22,11 +22,11 @@ export function WaitingSellers({ data }: { data: SellersResponse }) {
     return <p className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-5 text-sm text-emerald-100">No buyer has waited more than a day for a seller in the last {data.lookback_days} days.</p>;
   }
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
+    <ul className="deck-stagger grid gap-3 lg:grid-cols-2">
       {data.waiting.map((seller) => {
         const tel = telHref(seller.phone);
         return (
-          <li key={seller.seller_id} className="group rounded-2xl border border-white/[0.07] bg-black/20 p-4 transition hover:border-[#8b75ff]/25">
+          <li key={seller.seller_id} className="hud-frame hud-frame--dim group rounded-2xl border border-white/[0.07] bg-black/20 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <Link href={`/users/${encodeURIComponent(seller.seller_id)}`} className="focus-ring truncate text-sm font-semibold text-white hover:text-[#ded8ff]">{seller.name || "Unnamed seller"}</Link>
@@ -51,7 +51,7 @@ export function WaitingSellers({ data }: { data: SellersResponse }) {
 export function BusiestSellers({ data }: { data: SellersResponse }) {
   if (!data.busiest.length) return <p className="text-sm text-slate-500">No seller had buyer conversations in the last {data.lookback_days} days.</p>;
   return (
-    <ol className="space-y-3">
+    <ol className="deck-stagger space-y-3">
       {data.busiest.map((seller, index) => (
         <li key={seller.seller_id} className="flex items-center gap-3">
           <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[11px] font-bold tabular-nums", index < 3 ? "border-[#8b75ff]/30 bg-[#8b75ff]/10 text-[#ded8ff]" : "border-white/[0.08] bg-white/[0.03] text-slate-400")}>{index + 1}</span>
@@ -73,8 +73,8 @@ export function StaleListings({ data }: { data: SellersResponse }) {
   if (!data.stale_listings.length) return <p className="text-sm text-slate-500">No live listing has gone two weeks without buyer contact.</p>;
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-xl border border-white/[0.07] md:block">
-        <table className="w-full min-w-[640px] text-left text-xs">
+      <div className="table-shell hidden overflow-x-auto md:block">
+        <table className="data-table min-w-[640px] text-left text-xs">
           <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.12em] text-slate-500">
             <tr><th scope="col" className="px-3 py-3">Listing</th><th scope="col" className="px-3 py-3">Category</th><th scope="col" className="px-3 py-3 text-right">Age</th><th scope="col" className="px-3 py-3 text-right">Views</th><th scope="col" className="px-3 py-3 text-right">Price</th><th scope="col" className="px-3 py-3"><span className="sr-only">Open</span></th></tr>
           </thead>
@@ -92,7 +92,7 @@ export function StaleListings({ data }: { data: SellersResponse }) {
           </tbody>
         </table>
       </div>
-      <ul className="space-y-2 md:hidden">
+      <ul className="deck-stagger space-y-2 md:hidden">
         {data.stale_listings.map((listing) => (
           <li key={listing.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
             <div className="flex items-start justify-between gap-2"><Link href={`/listings/${encodeURIComponent(listing.id)}`} className="focus-ring text-sm font-semibold text-slate-100">{listing.name}</Link><span className="text-[10px] text-amber-200">{listing.age_days === null ? "—" : `${Math.round(listing.age_days)}d old`}</span></div>
@@ -125,8 +125,8 @@ export function GeographyTable({ data }: { data: GeographyResponse }) {
         </div>
         <p className="inline-flex items-center gap-1.5 text-[10px] text-slate-600"><MapPin size={11} className="text-[#a895ff]" aria-hidden="true" />Bars compare counties within this window only.</p>
       </div>
-      <div className="hidden overflow-x-auto rounded-xl border border-white/[0.07] md:block">
-        <table className="w-full min-w-[780px] text-left text-xs">
+      <div className="table-shell hidden overflow-x-auto md:block">
+        <table className="data-table min-w-[780px] text-left text-xs">
           <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.12em] text-slate-500">
             <tr><th scope="col" className="px-3 py-3">County</th><th scope="col" className="px-3 py-3">Live listings</th><th scope="col" className="px-3 py-3">Buyer chats</th><th scope="col" className="px-3 py-3 text-right">New</th><th scope="col" className="px-3 py-3 text-right">Stores</th><th scope="col" className="px-3 py-3 text-right">Chats / listing</th><th scope="col" className="px-3 py-3 text-right" title={data.definitions.liquidity}>Liquidity</th></tr>
           </thead>
@@ -134,8 +134,8 @@ export function GeographyTable({ data }: { data: GeographyResponse }) {
             {rows.map((row) => (
               <tr key={row.key} className="border-t border-white/[0.05] transition hover:bg-white/[0.02]">
                 <th scope="row" className="px-3 py-2.5 font-semibold text-slate-100"><span className="inline-flex items-center gap-1.5"><MapPin size={12} className="text-[#a895ff]" aria-hidden="true" />{row.label}</span></th>
-                <td className="w-48 px-3 py-2.5"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]"><div className="h-full rounded-full bg-gradient-to-r from-[#8b75ff] to-[#8b75ff]/60" style={{ width: `${(row.supply_live / maxSupply) * 100}%` }} /></div><span className="w-8 text-right tabular-nums text-slate-300">{formatCount(row.supply_live)}</span></div></td>
-                <td className="w-48 px-3 py-2.5"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]"><div className="h-full rounded-full bg-gradient-to-r from-[#54d7e9] to-[#54d7e9]/60" style={{ width: `${(row.buyer_threads / maxThreads) * 100}%` }} /></div><span className="w-8 text-right tabular-nums text-slate-300">{formatCount(row.buyer_threads)}</span></div></td>
+                <td className="w-48 px-3 py-2.5"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]"><div className="progress-shimmer h-full rounded-full bg-gradient-to-r from-[#8b75ff] to-[#8b75ff]/60" style={{ width: `${(row.supply_live / maxSupply) * 100}%` }} /></div><span className="w-8 text-right tabular-nums text-slate-300">{formatCount(row.supply_live)}</span></div></td>
+                <td className="w-48 px-3 py-2.5"><div className="flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]"><div className="progress-shimmer h-full rounded-full bg-gradient-to-r from-[#54d7e9] to-[#54d7e9]/60" style={{ width: `${(row.buyer_threads / maxThreads) * 100}%` }} /></div><span className="w-8 text-right tabular-nums text-slate-300">{formatCount(row.buyer_threads)}</span></div></td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{formatCount(row.new_listings)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{formatCount(row.stores)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{row.threads_per_listing === null ? "—" : row.threads_per_listing.toFixed(2)}</td>
@@ -145,7 +145,7 @@ export function GeographyTable({ data }: { data: GeographyResponse }) {
           </tbody>
         </table>
       </div>
-      <ul className="space-y-2 md:hidden">
+      <ul className="deck-stagger space-y-2 md:hidden">
         {rows.map((row) => (
           <li key={row.key} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
             <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100"><MapPin size={12} className="text-[#a895ff]" aria-hidden="true" />{row.label}</span><span className={cn("text-[11px] font-semibold", row.liquidity.rate_pct !== null && row.liquidity.rate_pct >= 50 ? "text-emerald-300" : "text-amber-200")}>{formatPctValue(row.liquidity.rate_pct)} liquidity</span></div>

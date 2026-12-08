@@ -1338,3 +1338,477 @@ body {
   .nx-spark-line { stroke-dashoffset: 0; }
   .nx-spark-fill, .nx-spark-dot { opacity: 1; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AURORA DECK layer
+   The third pass over the command UI: deeper surfaces, an instrument motion
+   language and a per-page entrance cadence. It is additive to the NEXUS layer
+   above; nothing here changes layout, hides data or invents state. Motion is
+   limited to transform, opacity and background-position, and the
+   reduced-motion block at the end of this section turns every new animation
+   off.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --aurora-violet-rgb: var(--nexus-violet-rgb);
+  --aurora-cyan-rgb: var(--nexus-cyan-rgb);
+  --aurora-emerald-rgb: 56 217 165;
+  --aurora-amber-rgb: 231 189 104;
+  --aurora-rose-rgb: 255 113 141;
+  --aurora-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --aurora-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --aurora-ink: #04060e;
+  --aurora-surface: #0a0f1e;
+  --aurora-raised: #121a30;
+  --aurora-line: rgb(190 203 232 / 0.11);
+  --aurora-line-strong: rgb(190 203 232 / 0.2);
+  --aurora-radius: 1.3rem;
+  --aurora-glow: 0 0 46px rgb(var(--aurora-violet-rgb) / 0.14);
+}
+
+/* ── Ambient canvas: film grain, vignette and the drifting floor ─────────── */
+.deck-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+.deck-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 62% at 50% 38%, transparent 55%, rgb(0 0 0 / 0.4) 100%);
+}
+/* A perspective grid that reads as the deck floor under a hero. */
+.deck-floor {
+  position: absolute;
+  inset: auto -30% -40% -30%;
+  height: 70%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(var(--aurora-violet-rgb) / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--aurora-violet-rgb) / 0.13) 1px, transparent 1px);
+  background-size: 54px 54px;
+  transform: perspective(460px) rotateX(64deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 62%, transparent 96%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 62%, transparent 96%);
+  animation: aurora-floor 24s linear infinite;
+}
+@keyframes aurora-floor {
+  to { background-position: 0 54px, 0 0; }
+}
+
+/* ── Deck surfaces ──────────────────────────────────────────────────────── */
+.deck-surface {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--aurora-line);
+  border-radius: var(--aurora-radius);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(var(--aurora-violet-rgb) / 0.08), transparent 58%),
+    linear-gradient(158deg, rgb(18 24 44 / 0.92), rgb(6 8 17 / 0.98));
+  box-shadow: 0 30px 90px -24px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.deck-surface--raised {
+  background: linear-gradient(158deg, rgb(24 31 55 / 0.95), rgb(8 11 22 / 0.98));
+  box-shadow:
+    0 36px 110px -24px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px rgb(255 255 255 / 0.02),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    var(--aurora-glow);
+}
+.deck-inset {
+  border: 1px solid rgb(190 203 232 / 0.07);
+  border-radius: 0.95rem;
+  background: rgb(3 5 12 / 0.52);
+  box-shadow: inset 0 2px 14px rgb(0 0 0 / 0.4);
+}
+
+/* ── Motion language ────────────────────────────────────────────────────── */
+.deck-enter { animation: aurora-deck-in 520ms var(--aurora-ease) both; }
+@keyframes aurora-deck-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* Children of .deck-stagger enter in sequence; past eight they share the last
+   delay, so a long page never feels like it is still loading at the bottom. */
+.deck-stagger > * { animation: aurora-deck-in 560ms var(--aurora-ease) both; }
+.deck-stagger > *:nth-child(1) { animation-delay: 20ms; }
+.deck-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.deck-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.deck-stagger > *:nth-child(4) { animation-delay: 140ms; }
+.deck-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.deck-stagger > *:nth-child(6) { animation-delay: 220ms; }
+.deck-stagger > *:nth-child(7) { animation-delay: 260ms; }
+.deck-stagger > *:nth-child(8) { animation-delay: 300ms; }
+.deck-stagger > *:nth-child(n + 9) { animation-delay: 340ms; }
+
+/* A light pass that crosses a surface and rests between sweeps. It is an
+   element (<span className="beam" aria-hidden="true" />), never a pseudo of
+   the surface itself, so it can sit inside any relative container. */
+.beam {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.beam::before {
+  content: "";
+  position: absolute;
+  inset: -30% -50%;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.075) 48%, rgb(var(--aurora-cyan-rgb) / 0.1) 52%, transparent 60%);
+  transform: translateX(-60%);
+  animation: aurora-beam 9s var(--aurora-ease) infinite;
+}
+@keyframes aurora-beam {
+  0%, 66% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgb(var(--aurora-cyan-rgb) / 0.2);
+  pointer-events: none;
+  animation: aurora-orbit 42s linear infinite;
+}
+.orbit-ring--slow { animation-duration: 84s; }
+.orbit-ring--reverse { animation-direction: reverse; }
+@keyframes aurora-orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* A scanning band inside a framed panel; pairs with .scan-host. */
+.scan-host { position: relative; overflow: hidden; }
+.scan-pass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.scan-pass::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, rgb(var(--aurora-cyan-rgb) / 0.05) 65%, rgb(var(--aurora-cyan-rgb) / 0.1));
+  animation: aurora-scan 12s linear infinite;
+}
+@keyframes aurora-scan {
+  0% { transform: translateY(-130%); }
+  100% { transform: translateY(500%); }
+}
+
+/* Marquee for one-line live readouts. Duplicate the track content once; the
+   keyframe shifts exactly half the track width. */
+.ticker {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: aurora-ticker 44s linear infinite;
+}
+.ticker:hover .ticker__track { animation-play-state: paused; }
+@keyframes aurora-ticker {
+  to { transform: translateX(-50%); }
+}
+
+.soft-float { animation: aurora-float 14s ease-in-out infinite; }
+@keyframes aurora-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.hologram { animation: aurora-hologram 9s ease-in-out infinite; }
+@keyframes aurora-hologram {
+  0%, 100% { opacity: 1; }
+  43% { opacity: 0.88; }
+  46% { opacity: 1; }
+  74% { opacity: 0.93; }
+  77% { opacity: 1; }
+}
+
+/* A sheen that only crosses on hover or focus: the whole of the motion is a
+   transition, so it costs nothing while the surface is at rest. */
+.glint { position: relative; overflow: hidden; }
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.1) 50%, transparent 60%);
+  transform: translateX(-140%);
+  transition: transform 720ms var(--aurora-ease);
+}
+.glint:hover::after, .glint:focus-visible::after { transform: translateX(140%); }
+
+/* ── Instrument details ─────────────────────────────────────────────────── */
+.serial {
+  font-family: var(--hud-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(190 203 232 / 0.42);
+  font-variant-numeric: tabular-nums;
+}
+.coord-ticks {
+  height: 4px;
+  background-image: repeating-linear-gradient(90deg, rgb(190 203 232 / 0.32) 0 1px, transparent 1px 11px);
+  mask-image: linear-gradient(90deg, #000, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000, #000 55%, transparent);
+}
+.deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--aurora-violet-rgb) / 0.28);
+  background: linear-gradient(120deg, rgb(var(--aurora-violet-rgb) / 0.14), rgb(var(--aurora-cyan-rgb) / 0.06));
+  padding: 0.24rem 0.6rem;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d8d2ff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+.deck-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  border: 1px solid rgb(var(--aurora-violet-rgb) / 0.4);
+  background: linear-gradient(120deg, rgb(var(--aurora-violet-rgb) / 0.22), rgb(var(--aurora-cyan-rgb) / 0.08));
+  padding: 0.45rem 0.8rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: #efeaff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 22px rgb(var(--aurora-violet-rgb) / 0.16);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.deck-button:hover { border-color: rgb(var(--aurora-violet-rgb) / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 30px rgb(var(--aurora-violet-rgb) / 0.3); transform: translateY(-1px); }
+.deck-button:focus-visible { outline: 2px solid var(--nexus-violet); outline-offset: 2px; }
+.spectrum-line {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--aurora-violet-rgb) / 0.7), rgb(var(--aurora-cyan-rgb) / 0.55), transparent);
+  background-size: 200% 100%;
+  animation: spectrum-flow 13s linear infinite;
+}
+.micro-bar {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(190 203 232 / 0.08);
+}
+.micro-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--nexus-violet), var(--nexus-cyan));
+  background-size: 200% 100%;
+  animation: spectrum-flow 6s linear infinite;
+}
+/* One cell of a heat grid. Set --heat-rgb and --heat-alpha per cell. */
+.heat-cell {
+  border-radius: 0.35rem;
+  background: linear-gradient(145deg, rgb(var(--heat-rgb, var(--aurora-violet-rgb)) / var(--heat-alpha, 0.35)), rgb(var(--heat-rgb, var(--aurora-violet-rgb)) / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(var(--heat-rgb, var(--aurora-violet-rgb)) / 0.25);
+}
+
+/* ── Elevation overrides for shared surfaces ─────────────────────────────── */
+/* These restate the NEXUS surfaces with more depth; later in the sheet wins,
+   and every consumer inherits them without a component change. */
+.nx-panel {
+  border-radius: var(--aurora-radius);
+  border-color: rgb(var(--aurora-violet-rgb) / 0.16);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(var(--aurora-violet-rgb) / 0.09), transparent 58%),
+    radial-gradient(80% 70% at 100% 100%, rgb(var(--aurora-cyan-rgb) / 0.05), transparent 60%),
+    linear-gradient(158deg, rgb(18 24 44 / 0.93), rgb(6 8 17 / 0.98));
+  box-shadow:
+    0 30px 90px -24px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.055),
+    var(--aurora-glow);
+}
+/* Corner brackets: eight background-drawn segments, no extra markup. */
+.nx-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  --seg: rgb(var(--aurora-violet-rgb) / 0.38);
+  background-image:
+    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
+    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
+    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
+    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg));
+  background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-repeat: no-repeat;
+}
+.nx-metric {
+  border-radius: 1.15rem;
+  border-color: rgb(190 203 232 / 0.12);
+  box-shadow: 0 20px 50px -18px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.nx-metric:hover { transform: translateY(-3px); }
+.nx-hero { border-radius: 1.45rem; }
+.nx-page-header { border-radius: 1.4rem; }
+/* A slow orbit arc behind the workspace banner's copy. */
+.nx-page-header::before {
+  content: "";
+  position: absolute;
+  right: -10%;
+  top: -70%;
+  width: min(440px, 52%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgb(var(--nx-page-accent-rgb) / 0.18);
+  box-shadow: 0 0 80px rgb(var(--nx-page-accent-rgb) / 0.1), inset 0 0 60px rgb(var(--nx-page-accent-rgb) / 0.07);
+  pointer-events: none;
+  animation: aurora-orbit 56s linear infinite;
+}
+/* The command header's bottom hairline flows like the rail edge. */
+.nx-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--aurora-violet-rgb) / 0.45), rgb(var(--aurora-cyan-rgb) / 0.35), transparent);
+  background-size: 200% 100%;
+  animation: spectrum-flow 16s linear infinite;
+}
+/* Nav rows get one sheen pass on hover, over the existing glow. */
+.nx-nav-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.06) 50%, transparent 70%);
+  opacity: 0;
+  transform: translateX(-40%);
+  transition: opacity 200ms ease, transform 420ms var(--aurora-ease);
+}
+.nx-nav-item:hover::after { opacity: 1; transform: none; }
+.jv-glass {
+  border-radius: 1.2rem;
+  border-color: rgb(190 203 232 / 0.11);
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(var(--aurora-violet-rgb) / 0.07), transparent 55%),
+    linear-gradient(155deg, rgb(20 26 47 / 0.82), rgb(7 9 18 / 0.95));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 22px 60px -18px rgb(0 0 0 / 0.55);
+}
+/* Tables: a lit header and a violet rail on the hovered row. */
+.data-table thead th {
+  background: linear-gradient(180deg, rgb(15 20 38 / 0.98), rgb(9 13 26 / 0.96));
+  letter-spacing: 0.16em;
+}
+.data-table tbody tr:hover {
+  background: linear-gradient(90deg, rgb(var(--aurora-violet-rgb) / 0.1), rgb(var(--aurora-violet-rgb) / 0.02) 60%, transparent);
+}
+.data-table tbody tr:hover td:first-child,
+.data-table tbody tr:hover th:first-child { box-shadow: inset 2px 0 0 rgb(var(--aurora-violet-rgb) / 0.6); }
+.table-shell { border-color: rgb(190 203 232 / 0.12); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03); }
+
+/* ── Reduced motion: every new animation is decoration ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .deck-enter, .deck-stagger > *, .beam::before, .orbit-ring, .scan-pass::before,
+  .ticker__track, .soft-float, .hologram, .deck-floor, .spectrum-line,
+  .micro-bar__fill, .nx-header::after, .nx-page-header::before {
+    animation: none !important;
+  }
+  .glint::after { display: none !important; }
+  .nx-metric:hover { transform: none !important; }
+}
+
+/* ── Print: decoration never reaches paper ───────────────────────────────── */
+@media print {
+  .deck-grain, .deck-vignette, .deck-floor, .beam, .orbit-ring, .scan-pass { display: none !important; }
+  .nx-panel::after, .nx-header::after, .nx-page-header::before { content: none !important; }
+}
+
+/* ── Instrument glyphs and micro-fills ───────────────────────────────────── */
+.hud-sigil {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--nexus-violet), var(--nexus-cyan));
+  box-shadow: 0 0 10px rgb(var(--aurora-violet-rgb) / 0.8);
+}
+.hud-frame--spectrum { --hud-frame-color: rgb(var(--aurora-cyan-rgb) / 0.42); }
+.progress-shimmer { position: relative; overflow: hidden; }
+.progress-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-shimmer::after { animation: none !important; }
+}
+
+/* A soft bloom behind a chart plot area; the chart itself stays crisp above it. */
+.chart-aura { position: relative; }
+.chart-aura::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4% 10% 4%;
+  border-radius: 1rem;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 60% at 38% 50%, rgb(var(--aurora-violet-rgb) / 0.1), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 82% 38%, rgb(var(--aurora-cyan-rgb) / 0.06), transparent 72%);
+}
+
+/* ── One surface family ────────────────────────────────────────────────────
+   The legacy BROKA surfaces are retuned to the AURORA depth so pages that
+   still use data-panel / holo-panel / instrument-panel read as the same deck
+   as the NEXUS pages. Nothing structural changes; only colour, radius and
+   elevation. */
+.data-panel, .instrument-panel {
+  border-radius: 1.15rem;
+  border-color: rgb(190 203 232 / 0.12);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(var(--aurora-violet-rgb) / 0.07), transparent 58%),
+    linear-gradient(155deg, rgb(17 23 42 / 0.92), rgb(7 9 18 / 0.97));
+  box-shadow: 0 24px 70px -20px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.holo-panel {
+  border-radius: 1.2rem;
+  box-shadow: 0 24px 70px -20px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.045);
+}
+.inset-panel {
+  background: rgb(3 5 12 / 0.5);
+  box-shadow: inset 0 2px 12px rgb(0 0 0 / 0.35);
+}
+.contract-panel { border-radius: 1rem; }
+.priority-row, .insight-card, .gauge-card { border-radius: 1rem; }
+
+/* Hover node on the Jarvis trend chart; the class is asserted by its test. */
+.jv-point {
+  fill: var(--nexus-cyan);
+  stroke: #070916;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgb(var(--aurora-cyan-rgb) / 0.75));
+}

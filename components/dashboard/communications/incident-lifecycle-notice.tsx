@@ -8,7 +8,8 @@ export function IncidentLifecycleNotice({
   completedAt?: string | null;
 }) {
   return (
-    <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3.5 text-xs text-amber-200">
+    <div className="hud-frame hud-frame--amber relative rounded-xl border border-amber-400/20 bg-amber-400/5 p-3.5 text-xs text-amber-200">
+      <div className="mb-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0 text-amber-300/70">LIFECYCLE · INCIDENT</span><span className="coord-ticks min-w-0 flex-1" /></div>
       <div className="flex items-center gap-2 font-semibold">
         <AlertTriangle size={15} />
         Delivery Campaign vs. Incident Resolution

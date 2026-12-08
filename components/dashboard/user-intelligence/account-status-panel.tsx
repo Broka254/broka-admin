@@ -110,7 +110,7 @@ export function AccountStatusPanel({ userId }: { userId: string }) {
   };
 
   return (
-    <section aria-label="Account status" className="data-panel space-y-4 p-5">
+    <section aria-label="Account status" className="data-panel hud-frame hud-frame--spectrum relative space-y-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-slate-200">Account status</p>
@@ -146,9 +146,9 @@ export function AccountStatusPanel({ userId }: { userId: string }) {
 
       <div>
         <p className="text-xs font-semibold text-slate-400">History</p>
-        <ul className="mt-2 divide-y divide-white/[0.05] rounded-lg border border-white/[0.06]">
+        <ul className="deck-inset mt-2 divide-y divide-white/[0.05] overflow-hidden">
           {state.history.length ? state.history.map((event) => (
-            <li key={event.id} className="space-y-1 px-3 py-2 text-xs">
+            <li key={event.id} className="space-y-1 px-3 py-2 text-xs transition hover:bg-white/[0.02]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-slate-200">{ACTION_LABELS[event.action] ?? event.action}</span>
                 <span className="tabular-nums text-slate-500">{formatDateTime(event.created_at)}</span>
@@ -166,8 +166,9 @@ export function AccountStatusPanel({ userId }: { userId: string }) {
 
       {change ? (
         <div role="dialog" aria-modal="true" aria-label={CHANGE_LABELS[change]} className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onKeyDown={(event) => { if (event.key === "Escape") closeDialog(); }}>
-          <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#0a0d18] p-5 shadow-2xl">
+          <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-md p-5 shadow-2xl">
             <p className="font-display text-base font-semibold text-slate-100">{CHANGE_LABELS[change]}</p>
+            <div className="mt-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">ACCOUNT · CHANGE</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">v{state.status_version}</span></div>
             <p className="mt-1 text-xs text-slate-500">
               Applied against version {state.status_version}. The backend refuses it if the account has changed since.
             </p>

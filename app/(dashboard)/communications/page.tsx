@@ -157,14 +157,14 @@ export default function CommunicationsPage() {
         actions={<>
           <button
             onClick={() => setIsDiagnosticsOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/5 transition"
+            className="deck-button focus-ring gap-1.5 px-3.5 py-2 text-xs"
           >
             <Cpu size={15} className="text-[#a895ff]" />
             Worker Diagnostics
           </button>
           <button
             onClick={handleCreateDraft}
-            className="flex items-center gap-1.5 rounded-xl bg-[#8b75ff] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-[#8b75ff]/20 hover:bg-[#7a64ee] transition"
+            className="deck-button focus-ring gap-1.5 px-4 py-2 text-xs"
           >
             <Plus size={15} />
             New Communication
@@ -173,7 +173,9 @@ export default function CommunicationsPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.015] p-3 text-xs">
+      <div className="hud-frame hud-frame--spectrum relative rounded-2xl border border-white/[0.07] bg-[linear-gradient(150deg,rgba(19,24,43,0.8),rgba(8,10,20,0.94))] p-3 text-xs">
+        <div className="mb-2.5 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">FILTER · COMMS</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial hidden shrink-0 sm:inline">{hasActiveFilters ? "SCOPED" : "ALL RECORDS"}</span></div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           {/* Search */}
           <div className="relative min-w-[200px] flex-1 max-w-xs">
@@ -188,7 +190,7 @@ export default function CommunicationsPage() {
                 setSearchQuery(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-xl border border-white/10 bg-[#080a14] pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-[#8b75ff]"
+              className="w-full rounded-xl border border-white/10 bg-[#080a14] pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition focus:border-[#8b75ff] focus:bg-[#0b0e1a]"
             />
           </div>
 
@@ -264,16 +266,20 @@ export default function CommunicationsPage() {
             <span>Refresh</span>
           </button>
         </div>
+        </div>
       </div>
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] py-24 text-center">
-          <RefreshCw size={24} className="mx-auto animate-spin text-[#8b75ff]" />
-          <p className="mt-3 text-xs text-slate-400">Loading communications ledger from the BROKA API...</p>
+        <div className="data-panel hud-frame hud-frame--spectrum scan-host relative overflow-hidden py-24 text-center" aria-busy="true">
+          <span className="scan-pass" aria-hidden="true" />
+          <span className="orbit-ring orbit-ring--slow" style={{ width: 220, height: 220, left: "50%", top: "50%", margin: "-110px 0 0 -110px" }} aria-hidden="true" />
+          <RefreshCw size={24} className="relative mx-auto animate-spin text-[#8b75ff]" />
+          <p className="relative mt-3 text-xs text-slate-400">Loading communications ledger from the BROKA API...</p>
+          <p className="serial relative mt-2">SYNC · LEDGER · RECIPIENTS</p>
         </div>
       ) : isError ? (
-        <div className="rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center text-xs">
+        <div className="hud-frame hud-frame--amber relative rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center text-xs deck-enter">
           <AlertCircle size={28} className="mx-auto text-rose-400 mb-2" />
           <h3 className="font-semibold text-rose-200">Failed to load communications</h3>
           <p className="mt-1 text-slate-400">
@@ -287,8 +293,9 @@ export default function CommunicationsPage() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-12 text-center text-xs">
-          <Megaphone size={32} className="mx-auto text-slate-600 mb-3" />
+        <div className="data-panel hud-frame hud-frame--spectrum relative p-12 text-center text-xs deck-enter">
+          <span className="orbit-ring orbit-ring--slow" style={{ width: 200, height: 200, left: "50%", top: "28%", margin: "-100px 0 0 -100px" }} aria-hidden="true" />
+          <Megaphone size={32} className="relative mx-auto text-slate-600 mb-3" />
           <h3 className="font-semibold text-slate-200 text-sm">No communications found</h3>
           <p className="mt-1 text-slate-400 max-w-sm mx-auto">
             {hasActiveFilters
@@ -313,13 +320,14 @@ export default function CommunicationsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-3">
+          <div className="deck-stagger grid gap-3">
             {items.map((item) => (
               <div
                 key={item.id}
                 onClick={() => setSelectedCommId(item.id)}
-                className="group relative cursor-pointer rounded-2xl border border-white/[0.07] bg-[#080a14] p-4 sm:p-5 transition hover:border-[#8b75ff]/40 hover:bg-[#0c0f1e]"
+                className="group hud-frame hud-frame--dim relative cursor-pointer overflow-hidden rounded-2xl border border-white/[0.07] bg-[#080a14] p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/40 hover:bg-[#0c0f1e] hover:shadow-[0_22px_50px_rgba(0,0,0,0.35)] sm:p-5"
               >
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/45 to-transparent" aria-hidden="true" />
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   {/* Left Column: Badges & Content */}
                   <div className="space-y-2 flex-1">
@@ -402,7 +410,7 @@ export default function CommunicationsPage() {
           </div>
 
           {/* Pagination Controls */}
-          <div className="flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-xs text-slate-400">
             <span>
               Showing {items.length} of {data?.total ?? 0} communications
             </span>
@@ -410,7 +418,7 @@ export default function CommunicationsPage() {
               <button
                 onClick={() => setPage(Math.max(0, page - 1))}
                 disabled={page === 0 || isLoading}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 hover:bg-white/5 disabled:opacity-30"
+                className="focus-ring flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 transition hover:border-[#8b75ff]/35 hover:bg-white/5 disabled:opacity-30"
               >
                 <ChevronLeft size={14} />
                 Previous
@@ -421,7 +429,7 @@ export default function CommunicationsPage() {
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={(page + 1) * pageSize >= (data?.total ?? 0) || isLoading}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 hover:bg-white/5 disabled:opacity-30"
+                className="focus-ring flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 transition hover:border-[#8b75ff]/35 hover:bg-white/5 disabled:opacity-30"
               >
                 Next
                 <ChevronRight size={14} />

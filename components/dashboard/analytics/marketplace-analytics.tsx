@@ -163,16 +163,17 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
   const additive = def.additive !== false;
   const summary = `${def.title}: ${points.length} ${points.length === 1 ? "bucket" : "buckets"} from ${formatShortDate(first.t)} to ${formatShortDate(last.t)}.${additive ? ` Total ${formatValue(total)}.` : ""} Highest ${formatValue(highest)}.`;
   return (
-    <figure className="data-panel flex flex-col p-4 transition-colors hover:border-[#8b75ff]/30">
+    <figure className="data-panel hud-frame hud-frame--dim group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
       <figcaption className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a895ff]">{def.title}</p>
           <h3 className="mt-1 font-display text-[15px] font-bold tracking-[-0.02em] text-white">{def.subtitle}</h3>
         </div>
-        <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/25 px-2 py-0.5 text-[10px] tabular-nums text-slate-500">{points.length} pts</span>
+        <span className="serial shrink-0 rounded-full border border-white/[0.08] bg-black/25 px-2 py-0.5 tabular-nums">{points.length} pts</span>
       </figcaption>
+      <div className="spectrum-line mt-2.5" aria-hidden="true" />
       <div
-        className="mt-3 h-52"
+        className="chart-aura relative mt-3 h-52"
         data-testid={`timeseries-chart-${def.key}`}
         role="img"
         aria-label={summary}
@@ -181,22 +182,27 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
           <AreaChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={`fill-${def.key}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#54d7e9" stopOpacity={0.32} />
-                <stop offset="100%" stopColor="#54d7e9" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="#8b75ff" stopOpacity={0.26} />
+                <stop offset="48%" stopColor="#54d7e9" stopOpacity={0.2} />
+                <stop offset="100%" stopColor="#54d7e9" stopOpacity={0.015} />
+              </linearGradient>
+              <linearGradient id={`stroke-${def.key}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#8b75ff" />
+                <stop offset="100%" stopColor="#54d7e9" />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
+            <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} />
             <XAxis
               dataKey="t"
               tickFormatter={(value: string) => formatShortDate(value)}
-              tick={{ fill: "#9ba4bc", fontSize: 11 }}
-              axisLine={{ stroke: "rgba(195,202,226,0.2)" }}
+              tick={{ fill: "#8491ac", fontSize: 11 }}
+              axisLine={{ stroke: "rgba(190,203,232,0.16)" }}
               tickLine={false}
               minTickGap={28}
             />
             <YAxis
               tickFormatter={formatValue}
-              tick={{ fill: "#9ba4bc", fontSize: 11 }}
+              tick={{ fill: "#8491ac", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               width={72}
@@ -208,18 +214,19 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
                 def.title,
               ]}
               contentStyle={{
-                background: "#13182b",
+                background: "#0d1424",
                 border: "1px solid rgba(255,255,255,0.1)",
                 borderRadius: 8,
                 fontSize: 12,
                 color: "#f7f7fc",
               }}
+              cursor={{ stroke: "rgba(139,117,255,0.35)", strokeDasharray: "3 3" }}
             />
             <Area
               type="monotone"
               dataKey="v"
               name={def.title}
-              stroke="#54d7e9"
+              stroke={`url(#stroke-${def.key})`}
               fill={`url(#fill-${def.key})`}
               strokeWidth={2}
               dot={false}

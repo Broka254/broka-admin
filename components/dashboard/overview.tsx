@@ -90,7 +90,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
   // Marketplace lens: supply, demand and the deals they become.
   const marketplaceLens = (
     <>
-      <section aria-labelledby="marketplace-title" className="space-y-4">
+      <section aria-labelledby="marketplace-title" className="deck-enter space-y-4">
         <SectionHeading
           id="marketplace-title"
           eyebrow="Marketplace intelligence"
@@ -98,6 +98,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
           description="Counts the pulse measured in this window; a missing figure stays missing."
           actions={<Link href="/market" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Marketplace <ArrowRight size={12} aria-hidden="true" /></Link>}
         />
+        <div className="spectrum-line" aria-hidden="true" />
         {pulseLoading ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-busy="true">{Array.from({ length: 10 }, (_, index) => <div key={index} className="skeleton h-[148px]" />)}</div> : null}
         {!pulseLoading && !pulseData && pulseError ? (intelligenceMissing
           ? <UnavailablePanel title="Founder intelligence needs the upgraded BROKA API" detail="GET /admin/intelligence/pulse is not served by the connected backend yet. The verified platform totals still work; the pulse, North Star indicators and targets appear after the backend deploy." />
@@ -107,7 +108,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
         <MarketplaceActivity windowDays={windowDays} />
       </section>
 
-      <section aria-labelledby="engagement-title" className="space-y-3">
+      <section aria-labelledby="engagement-title" className="deck-enter space-y-3">
         <SectionHeading id="engagement-title" eyebrow="Growth and engagement" title="How use and sign-ups are moving" />
         <EngagementTrends windowDays={windowDays} />
       </section>
@@ -117,7 +118,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
   // Money lens: earned, spent, and progress against the founder's targets.
   const moneyLens = (
     <>
-      <section aria-labelledby="money-title" className="space-y-3">
+      <section aria-labelledby="money-title" className="deck-enter space-y-3">
         <SectionHeading
           id="money-title"
           eyebrow="Revenue and financial performance"
@@ -137,7 +138,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
   // Trust and operations lens: complaints deadlines, dependency probes and queues.
   const trustLens = (
     <>
-      <section aria-labelledby="trust-title" className="space-y-3">
+      <section aria-labelledby="trust-title" className="deck-enter space-y-3">
         <SectionHeading id="trust-title" eyebrow="Trust and safety" title="Complaints and their deadlines" description="Flagged, suspended and restricted accounts, disputes and fraud are in the verified totals lens." />
         {pulseData ? (
           <Panel
@@ -154,7 +155,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
           </Panel>
         )}
       </section>
-      <section aria-labelledby="health-title" className="space-y-3">
+      <section aria-labelledby="health-title" className="deck-enter space-y-3">
         <SectionHeading id="health-title" eyebrow="System health" title="Services, queues and risk" />
         <OperationsAndRisk snapshot={snapshot.data} health={serviceHealth.data} pulse={pulseData} snapshotState={snapshotState} healthState={healthState} />
       </section>
@@ -174,7 +175,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
         <ExecutiveOverview data={command.data} isLoading={command.isLoading} error={command.error} onRetry={() => void command.refetch()} />
       )}
 
-      <section aria-labelledby="live-activity-title" className="space-y-3">
+      <section aria-labelledby="live-activity-title" className="deck-enter space-y-3">
         <SectionHeading
           id="live-activity-title"
           eyebrow="Real-time activity"
@@ -191,7 +192,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_344px]">
+      <div className="deck-enter grid gap-4 xl:grid-cols-[minmax(0,1fr)_344px]">
         <div className="min-w-0 space-y-4">
           <PulseHero
             pulse={pulseData}
@@ -233,13 +234,14 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
         generatedAt={trendSeries.data?.to ?? command.data?.generated_at}
       />
 
-      <section id="decisions" aria-labelledby="decisions-title" className="scroll-mt-24 space-y-3">
+      <section id="decisions" aria-labelledby="decisions-title" className="deck-enter scroll-mt-24 space-y-3">
         <SectionHeading
           id="decisions-title"
           eyebrow="Priority decisions"
           title="What needs a decision"
           description="Ranked by severity from backend signals and live queues. Each item names its evidence; none acts on an account by itself."
         />
+        <div className="spectrum-line" aria-hidden="true" />
         <PriorityQueue
           insights={insightsData}
           insightsLoading={insightsLoading}

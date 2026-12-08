@@ -33,12 +33,14 @@ export function JarvisFrame({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const activeIndex = JARVIS_SECTIONS.findIndex((section) => section.key === active.key);
+
   return (
-    <div className="mx-auto w-full max-w-[1480px] space-y-6 pb-12">
+    <div className="mx-auto w-full max-w-[1720px] space-y-6 pb-12">
       <ZenoCommandBar />
 
       <nav aria-label="Jarvis sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
-        {JARVIS_SECTIONS.map((section) => {
+        {JARVIS_SECTIONS.map((section, index) => {
           const current = section.key === active.key;
           return (
             <Link
@@ -48,17 +50,26 @@ export function JarvisFrame({ children }: { children: ReactNode }) {
               className={cn(
                 "focus-ring shrink-0 rounded-full border px-3 py-1.5 text-xs! font-semibold transition",
                 current
-                  ? "border-[#8b75ff]/45 bg-[#8b75ff]/15 text-[#ded8ff]"
-                  : "border-white/10 text-slate-400 hover:text-slate-100",
+                  ? "border-[#8b75ff]/45 bg-gradient-to-r from-[#8b75ff]/20 to-[#54d7e9]/10 text-[#ded8ff] shadow-[0_0_20px_rgba(139,117,255,0.22)]"
+                  : "border-white/10 text-slate-400 hover:-translate-y-px hover:border-white/20 hover:text-slate-100",
               )}
             >
+              <span aria-hidden="true" className="mr-1.5 font-mono text-[9px] opacity-60">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               {section.label}
             </Link>
           );
         })}
       </nav>
 
-      <div key={pathname} className="jv-rise">
+      <div aria-hidden="true" className="flex items-center gap-3 px-1">
+        <span className="serial shrink-0">{`SECTOR ${String(activeIndex + 1).padStart(2, "0")}/${String(JARVIS_SECTIONS.length).padStart(2, "0")} · ${active.key.toUpperCase()}`}</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+        <span className="serial hidden shrink-0 sm:inline">AURORA DECK</span>
+      </div>
+
+      <div key={pathname} className="deck-enter">
         {children}
       </div>
     </div>

@@ -193,10 +193,10 @@ export function CommunicationDetailDialog({
   return (
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm" role="dialog" aria-modal="true">
-        <div className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#080a14] p-5 sm:p-7 shadow-2xl">
+        <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl sm:p-7">
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+            className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -218,7 +218,7 @@ export function CommunicationDetailDialog({
           ) : (
             <div className="space-y-6">
               {/* Header */}
-              <div className="border-b border-white/[0.07] pb-5">
+              <div className="relative border-b border-white/[0.07] pb-5">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-slate-300">
                     {getTypeIcon(comm.communication_type)}
@@ -239,6 +239,7 @@ export function CommunicationDetailDialog({
                   <div>
                     <h2 className="font-display text-xl font-bold text-white">{comm.title}</h2>
                     <p className="text-xs text-slate-400 mt-1 font-mono">{comm.id}</p>
+                    <div className="mt-2 flex max-w-sm items-center gap-3" aria-hidden="true"><span className="serial shrink-0">COMM · RECORD</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">v{comm.version}</span></div>
                   </div>
 
                   {/* Consequential action buttons */}
@@ -312,11 +313,11 @@ export function CommunicationDetailDialog({
 
               {/* Message Content & Metadata Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div className="md:col-span-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
+                <div className="deck-inset relative md:col-span-2 p-4 space-y-3">
                   <h3 className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
                     Message Content
                   </h3>
-                  <div className="rounded-lg bg-black/40 p-3.5 text-slate-200 leading-relaxed font-sans whitespace-pre-wrap">
+                  <div className="rounded-lg border border-white/[0.05] bg-black/40 p-3.5 text-slate-200 leading-relaxed font-sans whitespace-pre-wrap">
                     {comm.body}
                   </div>
                   {comm.deep_link && (
@@ -335,7 +336,7 @@ export function CommunicationDetailDialog({
                   )}
                 </div>
 
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
+                <div className="deck-inset relative p-4 space-y-3">
                   <h3 className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
                     Audience &amp; Routing
                   </h3>
@@ -420,13 +421,13 @@ export function CommunicationDetailDialog({
                 <DeliveryEvidenceGrid delivery={delivery} />
 
                 {retryNotice && (
-                  <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-3 text-xs text-cyan-200">
+                  <div className="hud-frame hud-frame--spectrum relative rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-3 text-xs text-cyan-200">
                     {retryNotice}
                   </div>
                 )}
 
                 {/* Recipient Ledger Table */}
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
+                <div className="deck-inset relative p-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <h4 className="font-semibold text-slate-200 text-xs uppercase tracking-wider">
@@ -475,8 +476,8 @@ export function CommunicationDetailDialog({
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                  <div className="table-shell">
+                    <table className="data-table text-left text-xs">
                       <thead>
                         <tr className="border-b border-white/[0.07] text-[10px] text-slate-400 uppercase tracking-wider">
                           <th className="py-2.5 px-3">Select</th>
@@ -493,7 +494,7 @@ export function CommunicationDetailDialog({
                         {recipientsLoading ? (
                           <tr>
                             <td colSpan={8} className="py-8 text-center text-slate-500">
-                              <RefreshCw size={16} className="mx-auto animate-spin mb-1 text-[#8b75ff]" />
+                              <RefreshCw size={16} className="mx-auto animate-spin mb-1 text-[#8b75ff]" aria-hidden="true" />
                               Loading recipient ledger...
                             </td>
                           </tr>
@@ -505,7 +506,7 @@ export function CommunicationDetailDialog({
                           </tr>
                         ) : (
                           recipientsData?.items.map((r: RecipientOut) => (
-                            <tr key={r.id} className="hover:bg-white/[0.01]">
+                            <tr key={r.id} className="transition hover:bg-white/[0.02]">
                               <td className="py-2.5 px-3">
                                 <input
                                   type="checkbox"

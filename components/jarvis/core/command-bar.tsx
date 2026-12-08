@@ -83,11 +83,23 @@ export function ZenoCommandBar() {
 
   return (
     <section aria-label="Zeno command bar" className="jv-glass-raised sticky top-[4.25rem] z-20 overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.4)]">
-      <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/55 to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="orbit-ring pointer-events-none"
+        style={{ width: 200, height: 200, right: -70, top: -130, borderColor: "rgba(139,117,255,0.15)" }}
+      />
+      <div className="relative flex items-center gap-3 px-3 py-2.5 sm:px-4">
         <ZenoCore state={core} size="sm" />
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a895ff]">Zeno · {section.label}</p>
-          <p className="truncate text-xs text-slate-400" aria-live="polite">
+          <div className="flex items-center gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a895ff]">Zeno · {section.label}</p>
+            <span className="serial hidden md:inline">{`CMD/${section.key.toUpperCase()}`}</span>
+          </div>
+          <p className="truncate font-mono text-[11px] text-slate-400" aria-live="polite">
             {statusLine}
           </p>
         </div>
@@ -102,25 +114,25 @@ export function ZenoCommandBar() {
             disabled={inputDisabled}
             maxLength={2000}
             placeholder={placeholder}
-            className="focus-ring min-w-0 flex-1 rounded-xl border border-white/12 bg-[#05060d]/80 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-600 disabled:opacity-50"
+            className="focus-ring min-w-0 flex-1 rounded-xl border border-white/12 bg-[#05060d]/80 px-3.5 py-2 text-sm text-slate-100 transition placeholder:text-slate-600 focus:border-[#8b75ff]/50 focus:shadow-[0_0_0_1px_rgba(139,117,255,0.2),0_0_24px_rgba(139,117,255,0.14)] disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={inputDisabled || jarvis.draft.trim() === ""}
-            className="focus-ring shrink-0 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-3.5 py-2 text-sm! font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="focus-ring shrink-0 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-3.5 py-2 text-sm! font-semibold text-white shadow-[0_8px_22px_rgba(139,117,255,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
           >
             {analysing ? "Working" : "Ask"}
           </button>
         </form>
         {section.key === "studio" ? null : (
-          <Link href="/assistant/studio" className="focus-ring hidden shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-300 hover:text-white md:inline-flex">
+          <Link href="/assistant/studio" className="focus-ring hidden shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white md:inline-flex">
             Studio
           </Link>
         )}
       </div>
 
       {section.suggestions.length > 0 && !analysing && jarvis.canAsk ? (
-        <div className="hidden flex-wrap gap-2 border-t border-white/[0.06] px-4 py-2 md:flex">
+        <div className="relative hidden flex-wrap gap-2 border-t border-white/[0.06] px-4 py-2 md:flex">
           {section.suggestions.map((question) => (
             <button
               key={question}
@@ -129,7 +141,7 @@ export function ZenoCommandBar() {
                 jarvis.setDraft(question);
                 document.getElementById(COMMAND_INPUT_ID)?.focus();
               }}
-              className="focus-ring rounded-full border border-white/10 px-2.5 py-1 text-left text-xs! text-slate-400 hover:border-[#8b75ff]/35 hover:text-slate-100"
+              className="focus-ring rounded-full border border-white/10 px-2.5 py-1 text-left text-xs! text-slate-400 transition hover:-translate-y-px hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.08] hover:text-slate-100"
             >
               {question}
             </button>
@@ -138,7 +150,7 @@ export function ZenoCommandBar() {
       ) : null}
 
       {jarvis.notice ? (
-        <p role="alert" className="border-t border-rose-400/20 bg-rose-400/[0.06] px-4 py-2 text-xs text-rose-100">
+        <p role="alert" className="relative border-t border-rose-400/20 bg-rose-400/[0.06] px-4 py-2 text-xs text-rose-100">
           {ERROR_COPY[jarvis.notice.kind].title}.
           <button type="button" onClick={jarvis.dismissNotice} className="focus-ring ml-2 rounded-md font-semibold underline-offset-2 hover:underline">
             Dismiss
@@ -150,7 +162,9 @@ export function ZenoCommandBar() {
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden">
           <span className={cn("block h-full w-1/3 bg-gradient-to-r from-transparent via-[#8b75ff] to-[#54d7e9]", reduced ? "w-full opacity-30" : "jv-sweep")} />
         </span>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" className="spectrum-line pointer-events-none absolute inset-x-0 bottom-0 opacity-50" />
+      )}
     </section>
   );
 }

@@ -38,7 +38,7 @@ function Th({ children, right = false }: { children: ReactNode; right?: boolean 
 export function ListingFunnelTiles({ data }: { data: MarketListingDetail }) {
   const { funnel, totals } = data;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="listing-funnel">
+    <div className="deck-stagger grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="listing-funnel">
       <StatTile label="Viewers" value={formatCount(funnel.viewers)} caption="First views in the window" />
       <StatTile label="Saved or liked" value={formatCount(funnel.savers_or_likers)} caption={`${formatPctValue(totals.view_to_save_pct)} of viewers saved`} />
       <StatTile label="Contacted" value={formatCount(funnel.contacters)} caption={`${formatPctValue(totals.view_to_contact_pct)} of viewers`} />
@@ -58,26 +58,36 @@ export function ListingDailyChart({ data }: { data: MarketListingDetail }) {
       <figcaption className="text-[11px] leading-5 text-slate-500">
         New distinct users per UTC day: a person is counted on the first day they reached a stage in the window. {formatCount(total)} first views over {data.daily.length} days.
       </figcaption>
-      <div className="h-56" role="img" aria-label={`Viewers, savers, contacts and negotiations per day over ${data.daily.length} days`}>
+      <div className="chart-aura deck-inset relative h-56 p-2" role="img" aria-label={`Viewers, savers, contacts and negotiations per day over ${data.daily.length} days`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="rgba(195,202,226,0.1)" vertical={false} />
+            <defs>
+              {SERIES.map((entry) => (
+                <linearGradient key={entry.key} id={`listing-line-${entry.key}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor={entry.color} stopOpacity={0.35} />
+                  <stop offset="50%" stopColor={entry.color} stopOpacity={1} />
+                  <stop offset="100%" stopColor={entry.color} stopOpacity={0.45} />
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid stroke="rgba(190,203,232,0.08)" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={(value: string) => formatShortDate(value)}
-              tick={{ fill: "#9ba4bc", fontSize: 11 }}
-              axisLine={{ stroke: "rgba(195,202,226,0.2)" }}
+              tick={{ fill: "#8491ac", fontSize: 11 }}
+              axisLine={{ stroke: "rgba(190,203,232,0.16)" }}
               tickLine={false}
               minTickGap={28}
             />
-            <YAxis allowDecimals={false} tick={{ fill: "#9ba4bc", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+            <YAxis allowDecimals={false} tick={{ fill: "#8491ac", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
             <Tooltip
               labelFormatter={(value: string) => formatShortDate(String(value))}
-              contentStyle={{ background: "#13182b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12, color: "#f7f7fc" }}
+              contentStyle={{ background: "#0d1424", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12, color: "#f7f7fc" }}
+              cursor={{ stroke: "rgba(139,117,255,0.35)", strokeDasharray: "3 3" }}
             />
             <Legend wrapperStyle={{ fontSize: 11, color: "#9ba4bc" }} />
             {series.map((entry) => (
-              <Line key={entry.key} type="monotone" dataKey={entry.key} name={entry.label} stroke={entry.color} strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line key={entry.key} type="monotone" dataKey={entry.key} name={entry.label} stroke={`url(#listing-line-${entry.key})`} strokeWidth={2} dot={false} activeDot={{ r: 3, fill: entry.color, stroke: "rgba(255,255,255,0.65)" }} isAnimationActive={false} />
             ))}
           </LineChart>
         </ResponsiveContainer>
@@ -92,8 +102,8 @@ export function ListingSnapshots({ data }: { data: MarketListingDetail }) {
   if (!data.snapshots.length) return <p className="text-[11px] leading-5 text-slate-500">No nightly snapshot in this window.{note ? ` ${note}` : ""}</p>;
   const recent = data.snapshots.slice(-10).reverse();
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[460px] text-[11px]">
+    <div className="table-shell overflow-x-auto">
+      <table className="data-table min-w-[460px] text-[11px]">
         <caption className="sr-only">Nightly listing snapshots, latest first</caption>
         <thead><tr><Th>Night</Th><Th right>View counter</Th><Th right>Likes</Th><Th right>Interested buyers</Th><Th right>Sell score</Th></tr></thead>
         <tbody>
@@ -136,6 +146,7 @@ export function ListingAnalyticsPanel({ listingId }: { listingId: string }) {
       title="From first view to completed deal"
       description="Distinct users at each stage in the window. Staff and the listing's own seller are never counted, and a negotiation is not a sale."
       actions={<Segmented label="Analytics window" value={windowValue} options={[...WINDOWS]} onChange={setWindowValue} />}
+      tag="LST/AN"
     >
       {detail.isLoading ? <ResourceState state="loading" message="Loading listing analytics…" /> : detail.isError ? (
         isEndpointMissing(detail.error)

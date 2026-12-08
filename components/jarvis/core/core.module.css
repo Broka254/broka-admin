@@ -1,0 +1,40 @@
+/* Ambient motion for Zeno's core that the shared foundation does not carry.
+   Everything is transform/opacity only, and the reduced-motion query below
+   turns it off even though the component also drops the classes. */
+
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-halo 9s ease-in-out infinite;
+}
+
+.tickRing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-ticks 96s linear infinite;
+}
+
+@keyframes core-halo {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes core-ticks {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .tickRing {
+    animation: none !important;
+  }
+}

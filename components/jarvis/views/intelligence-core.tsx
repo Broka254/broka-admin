@@ -26,7 +26,8 @@ const STATE_DESCRIPTION: Record<string, string> = {
 
 function Diagnostic({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "good" | "bad" | "neutral" }) {
   return (
-    <div className="inset-panel min-w-0 space-y-1.5 p-3">
+    <div className="inset-panel hud-frame hud-frame--dim relative min-w-0 space-y-1.5 overflow-hidden p-3">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-[#54d7e9]/40 to-transparent" />
       <dt className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-slate-500">
         <span
           className={cn(
@@ -75,7 +76,7 @@ export function IntelligenceCoreView() {
   } else {
     const providers = status.providers_configured;
     readiness = (
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <dl className="deck-stagger grid gap-3 sm:grid-cols-2">
         <Diagnostic label="Jarvis Mode" value={status.enabled ? "Enabled" : "Disabled"} tone={status.enabled ? "good" : "bad"} />
         <Diagnostic
           label="Model gateway"
@@ -102,16 +103,27 @@ export function IntelligenceCoreView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="deck-stagger space-y-6">
       <PageHeading
         eyebrow="Jarvis Mode · Zeno"
         title="Intelligence Core"
         description="Zeno's readiness, what it reads, and the investigations it can run now. Zeno answers from BROKA's verified figures and shows the evidence for each claim. It never changes marketplace records."
       />
 
-      <GlassPanel raised labelledBy="core-state" className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
-        <div className="flex justify-center md:justify-start">
-          <ZenoCore state={state} size="lg" />
+      <GlassPanel raised framed labelledBy="core-state" className="relative grid gap-6 overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+        <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-70" />
+        <div className="relative flex justify-center md:justify-start">
+          <span
+            aria-hidden="true"
+            className="orbit-ring pointer-events-none"
+            style={{ width: 230, height: 230, left: "50%", top: "50%", margin: "-115px 0 0 -115px", borderColor: "rgba(84,215,233,0.18)" }}
+          />
+          <span
+            aria-hidden="true"
+            className="orbit-ring orbit-ring--slow orbit-ring--reverse pointer-events-none"
+            style={{ width: 190, height: 190, left: "50%", top: "50%", margin: "-95px 0 0 -95px", borderColor: "rgba(139,117,255,0.16)" }}
+          />
+          <ZenoCore state={state} size="lg" className="relative" />
         </div>
         <div className="space-y-4">
           <SectionHeader
@@ -123,7 +135,7 @@ export function IntelligenceCoreView() {
           />
           <Link
             href="/assistant/studio"
-            className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#8b75ff]/35 bg-[#8b75ff]/10 px-3.5 py-2 text-sm! font-semibold text-[#ded8ff] hover:border-[#8b75ff]/60"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#8b75ff]/35 bg-gradient-to-r from-[#8b75ff]/15 to-[#54d7e9]/10 px-3.5 py-2 text-sm! font-semibold text-[#ded8ff] shadow-[0_10px_28px_-14px_rgba(139,117,255,0.6)] transition hover:-translate-y-px hover:border-[#8b75ff]/60"
           >
             Open the Investigation Studio <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
@@ -148,9 +160,13 @@ export function IntelligenceCoreView() {
             title="Saved investigations"
             description="Each investigation is kept by BROKA and listed in the Studio, where you can continue it."
           />
-          <p className="font-display text-3xl font-bold tabular-nums text-white">
-            {savedKnown === null ? "—" : formatCount(savedKnown)}
-          </p>
+          <div className="flex items-end gap-3">
+            <p className="font-display text-3xl font-bold tabular-nums text-white">
+              {savedKnown === null ? "—" : formatCount(savedKnown)}
+            </p>
+            <span aria-hidden="true" className="serial pb-1.5">SAVED / HISTORY</span>
+          </div>
+          <span aria-hidden="true" className="spectrum-line block opacity-60" />
         </GlassPanel>
       </div>
 
@@ -171,7 +187,7 @@ export function IntelligenceCoreView() {
                   type="button"
                   disabled={!jarvis.canAsk}
                   onClick={() => prefill(item)}
-                  className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 hover:border-[#8b75ff]/35 hover:text-white disabled:opacity-45"
+                  className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 transition hover:-translate-y-px hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.07] hover:text-white disabled:opacity-45"
                 >
                   {item}
                 </button>
@@ -189,7 +205,7 @@ export function IntelligenceCoreView() {
                   type="button"
                   disabled={!jarvis.canAsk}
                   onClick={() => prefill(question)}
-                  className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 hover:border-[#8b75ff]/35 hover:text-white disabled:opacity-45"
+                  className="focus-ring rounded-full border border-white/10 px-3 py-1.5 text-left text-xs! text-slate-300 transition hover:-translate-y-px hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.07] hover:text-white disabled:opacity-45"
                 >
                   {question}
                 </button>

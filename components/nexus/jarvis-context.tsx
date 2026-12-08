@@ -108,8 +108,9 @@ export function JarvisContextPanel({
   }
 
   return (
-    <aside className={cn("nx-jarvis flex flex-col", className)} aria-labelledby="jarvis-context-title">
-      <div className="flex items-start justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
+    <aside className={cn("nx-jarvis hud-frame hud-frame--spectrum flex flex-col", className)} aria-labelledby="jarvis-context-title">
+      <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-60" />
+      <div className="relative flex items-start justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="nx-jarvis-orb" aria-hidden="true">
             <Bot size={19} className="text-white/90" />
@@ -161,7 +162,7 @@ export function JarvisContextPanel({
         ) : null}
 
         {ranked.length ? (
-          <ul className="space-y-2" aria-label="Rule signals from the backend">
+          <ul className="deck-stagger space-y-2" aria-label="Rule signals from the backend">
             {ranked.slice(0, 4).map((insight) => <InsightRow key={insight.id} insight={insight} />)}
           </ul>
         ) : null}
@@ -169,7 +170,7 @@ export function JarvisContextPanel({
         {prompts.length ? (
           <div className="space-y-1.5">
             <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-600">Ask about {contextLabel}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="deck-stagger flex flex-wrap gap-1.5">
               {prompts.slice(0, 3).map((prompt) => (
                 <button
                   key={prompt}
@@ -186,24 +187,26 @@ export function JarvisContextPanel({
 
         <div className="space-y-1.5 pt-1">
           <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-600">Go deeper</p>
-          <Link href="/intelligence#insights" className="nx-jarvis-chip focus-ring">
-            <Sparkles size={13} className="text-[#c9beff]" aria-hidden="true" /> All founder insights <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
-          </Link>
-          <Link href="/complaints" className="nx-jarvis-chip focus-ring">
-            <MessageSquareWarning size={13} className="text-amber-200" aria-hidden="true" /> Trust desk and complaints <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
-          </Link>
-          <Link href="/market" className="nx-jarvis-chip focus-ring">
-            <Store size={13} className="text-[#8fe6f5]" aria-hidden="true" /> Marketplace intelligence <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
-          </Link>
-          <Link href="/assistant" className="nx-jarvis-chip focus-ring">
-            <Bot size={13} className="text-[#c9beff]" aria-hidden="true" /> Open the Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
-          </Link>
+          <div className="deck-stagger space-y-1.5">
+            <Link href="/intelligence#insights" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
+              <Sparkles size={13} className="text-[#c9beff]" aria-hidden="true" /> All founder insights <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+            </Link>
+            <Link href="/complaints" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
+              <MessageSquareWarning size={13} className="text-amber-200" aria-hidden="true" /> Trust desk and complaints <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+            </Link>
+            <Link href="/market" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
+              <Store size={13} className="text-[#8fe6f5]" aria-hidden="true" /> Marketplace intelligence <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+            </Link>
+            <Link href="/assistant" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
+              <Bot size={13} className="text-[#c9beff]" aria-hidden="true" /> Open the Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
 
       <form onSubmit={ask} className="border-t border-white/[0.07] px-4 py-3">
         <label htmlFor="jarvis-context-question" className="sr-only">Ask Jarvis a question</label>
-        <div className="nx-jarvis-input">
+        <div className="nx-jarvis-input transition focus-within:border-[#947bff]/50 focus-within:shadow-[0_0_26px_rgba(139,117,255,0.2)]">
           <input
             id="jarvis-context-question"
             value={question}

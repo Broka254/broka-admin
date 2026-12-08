@@ -27,7 +27,7 @@ export function InsightCard({ insight, compact = false }: { insight: Insight; co
   const Icon = AREA_ICONS[insight.area] ?? Sparkles;
   const evidence = evidenceEntries(insight.evidence, compact ? 2 : 4);
   return (
-    <article className="insight-card group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[linear-gradient(140deg,rgba(19,24,43,0.85),rgba(8,10,20,0.92))] p-4 pl-5" data-severity={insight.severity} data-testid={`insight-${insight.id}`}>
+    <article className="insight-card hud-frame hud-frame--dim group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[linear-gradient(140deg,rgba(19,24,43,0.85),rgba(8,10,20,0.92))] p-4 pl-5" data-severity={insight.severity} data-testid={`insight-${insight.id}`}>
       <span className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", meta.bar, meta.glow)} aria-hidden="true" />
       <div className="flex flex-wrap items-center gap-2">
         <span className="grid h-7 w-7 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-slate-300" aria-hidden="true"><Icon size={14} /></span>
@@ -103,12 +103,12 @@ export function InsightFeed({ data, isLoading, error, onRetry, limit, compact = 
         </div>
       ) : null}
       {total === 0 ? (
-        <div className="rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.05] p-5 text-sm text-emerald-100">
+        <div className="hud-frame hud-frame--spectrum rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.05] p-5 text-sm text-emerald-100">
           <p className="font-semibold">Nothing needs you right now.</p>
           <p className="mt-1 text-xs leading-5 text-emerald-100/70">No rule fired for the last {data.window_days} days: complaints are inside their deadlines and no metric moved past its threshold.</p>
         </div>
       ) : (
-        <div className={cn("grid gap-3", columns === 2 && "lg:grid-cols-2", columns === 3 && "lg:grid-cols-2 2xl:grid-cols-3")}>
+        <div className={cn("deck-stagger grid gap-3", columns === 2 && "lg:grid-cols-2", columns === 3 && "lg:grid-cols-2 2xl:grid-cols-3")}>
           {insights.map((insight) => <InsightCard key={insight.id} insight={insight} compact={compact} />)}
         </div>
       )}
@@ -130,7 +130,7 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
       aria-pressed={active}
       className={cn(
         "focus-ring inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition",
-        active ? "border-[#8b75ff]/45 bg-[#8b75ff]/15 text-[#ded8ff]" : "border-white/[0.08] text-slate-400 hover:text-slate-100",
+        active ? "border-[#8b75ff]/45 bg-[#8b75ff]/15 text-[#ded8ff] shadow-[0_0_18px_rgba(139,117,255,0.18)]" : "border-white/[0.08] text-slate-400 hover:border-[#8b75ff]/30 hover:text-slate-100",
       )}
     >
       {children}

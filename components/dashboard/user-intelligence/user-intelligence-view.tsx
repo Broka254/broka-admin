@@ -74,7 +74,7 @@ export function LiveActivityStrip() {
         windowLabel={`presence window ${Math.round(data.presence_window_seconds / 60)} min`}
         source="Active = an open session whose last foreground heartbeat is inside the presence window. Background activity is not counted."
       />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label="Active accounts now"
           value={formatCount(data.active_users_now)}
@@ -121,7 +121,7 @@ function EngagementPanel({ from, to }: { from: string; to: string }) {
         Figures for the selected window. Day, week and month counts end on the window&apos;s last UTC day.
         {" "}{coverageNote(e.coverage_started_on)}
       </p>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="DAU" value={formatCount(e.dau)} hint="Accounts with foreground activity on the last UTC day of the window." />
         <StatTile label="WAU" value={formatCount(e.wau)} hint="Accounts active on any of the 7 UTC days ending on the last day." />
         <StatTile label="MAU" value={formatCount(e.mau)} hint="Accounts active on any of the 30 UTC days ending on the last day." />
@@ -169,12 +169,12 @@ function ActiveUsersTrend({ from, to }: { from: string; to: string }) {
   const rows = points.map((point) => ({ t: point.t, v: point.v }));
   const measured = points.filter((point) => point.v !== null).length;
   return (
-    <figure className="space-y-2" data-testid="active-users-trend">
+    <figure className="deck-inset hud-frame hud-frame--dim relative space-y-2 p-3" data-testid="active-users-trend">
       <figcaption className="text-[11px] leading-5 text-slate-500">
         Distinct active accounts per UTC day. {coverageNote(trend.data.coverage?.active_users_started_on ?? null)}
         {" "}{measured} of {points.length} days measured.
       </figcaption>
-      <div className="h-64" role="img" aria-label={`Active accounts per day, ${measured} measured days in the window`}>
+      <div className="h-64 rounded-lg border border-white/[0.05] bg-black/20 p-2" role="img" aria-label={`Active accounts per day, ${measured} measured days in the window`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>
@@ -312,12 +312,12 @@ function ActivityTable() {
             value={draft}
             onChange={(event) => { setDraft(event.target.value); setPage(1); }}
             placeholder="Search name, nickname, phone or email"
-            className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/15 pl-9 pr-3 text-xs text-slate-200 placeholder:text-slate-600"
+            className="h-10 w-full rounded-lg border border-white/[0.08] bg-black/25 pl-9 pr-3 text-xs text-slate-200 placeholder:text-slate-600 transition focus:border-[#8b75ff]/60 focus:bg-black/40"
           />
         </label>
         <p className="text-[11px] text-slate-500">Searched on the server. Phone and email are matched but never shown here.</p>
       </div>
-      <section className="data-panel overflow-hidden">
+      <section className="data-panel hud-frame hud-frame--spectrum relative overflow-hidden">
         {state === "loading" ? (
           <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-12" />)}</div>
         ) : state === "error" ? (
@@ -332,7 +332,7 @@ function ActivityTable() {
           />
         )}
         {state === "ready" ? (
-          <div className="flex items-center justify-between border-t border-white/[0.07] px-4 py-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500">
             <span>Page {page}{total !== null ? ` · ${formatCount(total)} matching accounts` : " · filtered total unavailable"}</span>
             <div className="flex gap-2">
               <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button>

@@ -75,7 +75,7 @@ function NorthStarPercent({ label, href, rate, target, numerator, denominator, p
 }) {
   const met = rate !== null && rate !== undefined && rate >= target;
   return (
-    <article className="gauge-card relative !items-stretch text-left">
+    <article className={accent === "violet" ? "gauge-card hud-frame hud-frame--spectrum relative !items-stretch text-left" : "gauge-card hud-frame hud-frame--cyan relative !items-stretch text-left"}>
       <div className="pointer-events-none relative z-10">
         <div className="flex items-start justify-between gap-2">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
@@ -124,7 +124,9 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
   const replyRate = reply?.current.rate_pct ?? null;
   const replyTarget = reply?.target_pct ?? 50;
   return (
-    <section className="nx-hero px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="pulse-hero-title">
+    <section className="nx-hero scan-host px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="pulse-hero-title">
+      <span className="beam" aria-hidden="true" />
+      <span className="scan-pass" aria-hidden="true" />
       <div className="nx-hero-grid" aria-hidden="true" />
       <div className="nx-planet" aria-hidden="true" />
       <div className="nx-planet-ring hidden sm:block" aria-hidden="true" />
@@ -137,7 +139,9 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
               BROKA NEXUS · Founder command center
             </span>
             {pulse ? <span className="text-[10px] text-slate-500">figures generated {relativeTime(pulse.generated_at)}</span> : null}
+            <span className="serial ml-auto hidden items-center gap-2 sm:inline-flex"><span className="coord-ticks w-16" aria-hidden="true" />CMD/PL</span>
           </div>
+          <div className="spectrum-line mt-3" aria-hidden="true" />
           <h1 id="pulse-hero-title" className="mt-3 font-display text-3xl font-bold tracking-[-0.055em] text-white sm:text-[2.35rem]">
             {now ? greetingFor(now) : "Welcome back"}, {adminName}
           </h1>
@@ -211,7 +215,7 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
             definition={pulse?.definitions.seller_reply ?? "The share of buyer conversations that received a human seller reply within 24 hours. Zeno replies do not count. Target 50%."}
             accent="cyan"
           />
-          <article className="gauge-card relative !items-stretch text-left">
+          <article className="gauge-card hud-frame hud-frame--amber relative !items-stretch text-left">
             <div className="pointer-events-none relative z-10">
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Buyer ↔ seller balance</p>
@@ -258,7 +262,7 @@ export function PulseTiles({ pulse }: { pulse: Pulse }) {
           ) : null}
         </div>
       </div>
-      <div className="metric-rail">
+      <div className="metric-rail deck-stagger">
         {shown.map((tile) => {
           const metric = metrics[tile.key];
           const Icon = tile.icon;
@@ -303,9 +307,9 @@ export function TargetsPanel({ pulse }: { pulse: Pulse }) {
   const breakEven = pulse.break_even;
   const coverage = breakEven.coverage_pct;
   return (
-    <Panel id="targets" eyebrow="Day-30 plan" title="Targets and break-even" description={pulse.definitions.targets}>
+    <Panel id="targets" eyebrow="Day-30 plan" title="Targets and break-even" description={pulse.definitions.targets} tag="CMD/TG">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <ul className="space-y-4">
+        <ul className="deck-stagger space-y-4">
           {pulse.targets.map((target) => (
             <li key={target.key}>
               <div className="flex items-baseline justify-between gap-3">
@@ -319,7 +323,8 @@ export function TargetsPanel({ pulse }: { pulse: Pulse }) {
             </li>
           ))}
         </ul>
-        <div className="inset-panel p-4">
+        <div className="deck-inset scan-host p-4">
+          <span className="scan-pass" aria-hidden="true" />
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-200"><Gauge size={14} className="text-[#dbb75d]" aria-hidden="true" />Break-even (trailing 30 days)</div>
           <p className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-white tabular-nums">{coverage === null ? "—" : formatPctValue(Math.max(-999, coverage), 0)}</p>
           <p className="mt-1 text-xs text-slate-400">of the {formatKES(breakEven.fixed_monthly_cost_minor)} monthly running cost covered</p>
@@ -345,7 +350,7 @@ export function TargetsPanel({ pulse }: { pulse: Pulse }) {
 export function TrustStrip({ pulse }: { pulse: Pulse }) {
   const complaints = pulse.complaints;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <StatTile label="Open complaints" value={formatCount(complaints.open)} caption={`${formatCount(complaints.unanswered)} without a reply`} icon={<MessageSquareWarning size={14} />} href="/complaints?queue=open" accent="text-amber-200" />
       <StatTile label="Past deadline" value={formatCount(complaints.sla_breached)} caption={complaints.sla_breached_urgent ? `${complaints.sla_breached_urgent} urgent` : "none urgent"} icon={<ShieldAlert size={14} />} href="/complaints?queue=overdue" accent={complaints.sla_breached ? "text-rose-300" : "text-emerald-300"} />
       <StatTile label="Oldest unanswered" value={formatDuration(complaints.oldest_unanswered_hours)} caption="waiting for a first reply" icon={<MessageCircle size={14} />} href="/complaints?queue=unanswered" accent="text-cyan-200" />

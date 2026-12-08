@@ -49,9 +49,19 @@ export function EvidenceCard({ evidence }: { evidence: ZenoEvidence }) {
   const unavailable = view.state === "unavailable";
   return (
     <article
-      className={cn("inset-panel flex min-w-0 flex-col gap-3 p-4", unavailable && "border-dashed opacity-90")}
+      className={cn(
+        "inset-panel hud-frame hud-frame--dim relative flex min-w-0 flex-col gap-3 p-4 transition hover:border-white/15",
+        unavailable && "border-dashed opacity-90",
+      )}
       aria-label={`${view.label}, ${view.confidenceMeta.label.toLowerCase()}`}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent to-transparent",
+          unavailable ? "via-slate-500/40" : "via-[#54d7e9]/45",
+        )}
+      />
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-sm font-semibold leading-5 text-slate-100">{view.label}</p>
         <ConfidenceChip confidence={view.confidence} />
@@ -130,7 +140,7 @@ export function EvidenceList({
   defaultOpen?: boolean;
 }) {
   return (
-    <details className="group rounded-xl border border-white/[0.07] bg-black/15" open={defaultOpen || undefined}>
+    <details className="group hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-black/15" open={defaultOpen || undefined}>
       <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold text-slate-200 [&::-webkit-details-marker]:hidden">
         <span>
           {title} <span className="tabular-nums text-slate-500">({evidence.length})</span>
@@ -138,7 +148,8 @@ export function EvidenceList({
         <span className="text-[#a895ff] group-open:hidden">Expand</span>
         <span className="hidden text-[#a895ff] group-open:inline">Collapse</span>
       </summary>
-      <div className="border-t border-white/[0.06] p-4">
+      <span aria-hidden="true" className="spectrum-line mx-4 block opacity-50" />
+      <div className="p-4">
         {evidence.length === 0 ? (
           <p className="text-sm text-slate-500">{emptyText}</p>
         ) : (

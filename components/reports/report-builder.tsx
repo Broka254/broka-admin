@@ -18,10 +18,10 @@ import { SCHEDULES } from "@/lib/api/report-builder-schemas";
 import { relativeTime } from "@/lib/intelligence";
 import { WEEKDAYS, defaultForm, formError, formToSpec, scheduleText, specToForm, type BuilderForm } from "@/lib/report-builder";
 
-const input = "focus-ring w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-slate-100";
+const input = "focus-ring w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-slate-100 transition hover:border-white/[0.16] focus:border-[#8b75ff]/45";
 const select = "focus-ring w-full rounded-lg border border-white/10 bg-[#080a14] px-2.5 py-1.5 text-xs text-slate-100 [&>option]:bg-[#0b0e1a]";
-const primary = "focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#8b75ff]/40 bg-[#8b75ff]/15 px-3 py-1.5 text-xs font-semibold text-[#ded8ff] disabled:opacity-50";
-const secondary = "focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 disabled:opacity-50";
+const primary = "focus-ring deck-button glint text-xs disabled:opacity-50";
+const secondary = "focus-ring glint inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:text-white disabled:opacity-50";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block space-y-1 text-[11px] font-semibold text-slate-400">{label}{children}</label>;
@@ -39,20 +39,20 @@ function SpecForm({ catalog, form, setForm }: { catalog: Catalog; form: BuilderF
   }));
   const toggle = (list: string[], key: string) => list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
   return (
-    <div className="space-y-4">
+    <div className="deck-stagger space-y-4">
       <Field label="Title"><input className={input} value={form.title} maxLength={120} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
       <fieldset className="space-y-2">
-        <legend className="text-[11px] font-semibold text-slate-400">Report categories</legend>
+        <legend className="flex w-full items-center gap-3 text-[11px] font-semibold text-slate-400"><span className="serial shrink-0">01 / SCOPE</span>Report categories<span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" /></legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {catalog.categories.map((c) => (
-            <label key={c.key} className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] p-2 text-xs text-slate-200">
+            <label key={c.key} className="hud-frame hud-frame--dim glint relative flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] p-2 text-xs text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
               <input type="checkbox" checked={form.categories.includes(c.key)} onChange={() => setForm({ ...form, categories: toggle(form.categories, c.key) })} className="mt-0.5" />
               <span><span className="font-semibold">{c.label}</span> <span className="text-slate-500">· {c.metrics.length}</span><br /><span className="text-[10px] text-slate-500">{c.description}</span></span>
             </label>
           ))}
         </div>
       </fieldset>
-      <details className="text-xs text-slate-300">
+      <details className="hud-frame hud-frame--dim deck-inset p-2.5 text-xs text-slate-300">
         <summary className="focus-ring cursor-pointer font-semibold">Single figures {form.metrics.length ? `(${form.metrics.length} chosen)` : ""}</summary>
         <div className="mt-2 max-h-64 space-y-3 overflow-y-auto pr-1">
           {byCategory.map((c) => (
@@ -139,7 +139,11 @@ function SaveForm({ catalog, form, onDone }: { catalog: Catalog; form: BuilderFo
   }
   const toggle = (id: string) => setState({ ...state, recipients: state.recipients.includes(id) ? state.recipients.filter((r) => r !== id) : [...state.recipients, id] });
   return (
-    <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
+    <div className="hud-frame hud-frame--dim deck-inset relative space-y-3 p-3">
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <span className="serial">SAVE · PROFILE</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+      </div>
       <Field label="Name"><input className={input} value={state.name} maxLength={120} onChange={(e) => setState({ ...state, name: e.target.value })} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Schedule">
@@ -207,7 +211,7 @@ function SavedReports({ catalog, items, onLoad, onOpen }: {
       <ErrorLine error={update.error ?? remove.error ?? run.error} />
       <ul className="space-y-2">
         {items.map((d) => (
-          <li key={d.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs">
+          <li key={d.id} className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-100">{d.name}</p>
@@ -287,7 +291,7 @@ export function ReportBuilder() {
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className="space-y-6">
-          <Panel eyebrow="Build" title="What the report covers">
+          <Panel eyebrow="Build" title="What the report covers" tag="SYS/BUILD">
             <SpecForm catalog={cat} form={form} setForm={setForm} />
             {error ? <p role="alert" className="mt-3 text-xs text-rose-200">{error}</p> : null}
             <ErrorLine error={preview.error ?? create.error} />
@@ -305,20 +309,20 @@ export function ReportBuilder() {
             {saving ? <div className="mt-4"><SaveForm catalog={cat} form={form} onDone={() => setSaving(false)} /></div> : null}
           </Panel>
 
-          <Panel eyebrow="Saved" title="Saved and scheduled reports">
+          <Panel eyebrow="Saved" title="Saved and scheduled reports" tag="SYS/SAVED">
             {definitions.isError ? <ResourceState state="error" message="Saved reports could not be loaded." /> : (
               <SavedReports catalog={cat} items={definitions.data?.items ?? []} onOpen={open}
                 onLoad={(d) => { setForm(specToForm(d.spec, categoryMetrics)); open(null); }} />
             )}
           </Panel>
 
-          <Panel eyebrow="Archive" title="Generated reports">
+          <Panel eyebrow="Archive" title="Generated reports" tag="SYS/ARCHIVE">
             {runs.isError ? <ResourceState state="error" message="The archive could not be loaded." /> : runs.data?.items.length ? (
-              <ul className="space-y-1.5">
+              <ul className="deck-stagger space-y-1.5">
                 {runs.data.items.map((r) => (
                   <li key={r.id}>
                     <button type="button" onClick={() => open(r.id)} aria-pressed={r.id === runId}
-                      className={`focus-ring w-full rounded-lg border px-3 py-2 text-left text-xs ${r.id === runId ? "border-[#8b75ff]/50 bg-[#8b75ff]/10" : "border-white/[0.07] bg-white/[0.02]"}`}>
+                      className={`focus-ring w-full rounded-lg border px-3 py-2 text-left text-xs transition hover:-translate-y-0.5 ${r.id === runId ? "border-[#8b75ff]/50 bg-[#8b75ff]/10" : "border-white/[0.07] bg-white/[0.02] hover:border-[#8b75ff]/30"}`}>
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-100">{r.title}</span>
                         <Chip tone={r.status === "failed" ? "danger" : "neutral"}>{r.status === "failed" ? "failed" : r.trigger}</Chip>
@@ -333,6 +337,11 @@ export function ReportBuilder() {
         </div>
 
         <div className="min-w-0">
+          <div className="mb-3 flex items-center gap-3" aria-hidden="true">
+            <span className="serial shrink-0">{runId ? "STORED RUN" : "PREVIEW STAGE"}</span>
+            <span className="coord-ticks min-w-0 flex-1" />
+            <span className="serial hidden shrink-0 sm:inline">PRINT-SAFE</span>
+          </div>
           {runId && run.isLoading ? <ResourceState state="loading" message="Opening the report…" /> : runId && run.isError ? (
             <ResourceState state={isEndpointMissing(run.error) ? "empty" : "error"} message="This report is not in the archive." />
           ) : shown?.failed ? (

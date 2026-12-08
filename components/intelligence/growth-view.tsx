@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, CalendarDays, RefreshCw, Timer, TrendingDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 
 import { DataFreshness, PageHeader, Panel, Segmented, StatTile } from "@/components/intelligence/visuals";
 import { InfoTip } from "@/components/ui/tooltip";
@@ -53,8 +53,8 @@ function Funnel({ steps, accent }: { steps: FunnelStep[]; accent: "violet" | "cy
             <li key={step.key}>
               <div className={cn("rounded-xl border p-2.5 transition", isDrop ? "border-rose-400/25 bg-rose-400/[0.04]" : "border-transparent")}>
                 <div className="flex items-center gap-3">
-                  <div className="relative h-10 flex-1 overflow-hidden rounded-lg border border-white/[0.06] bg-white/[0.025]">
-                    <div className={cn("absolute inset-y-0 left-0 rounded-lg bg-gradient-to-r opacity-80", bar)} style={{ width: `${Math.min(100, width)}%` }} />
+                  <div className="deck-inset relative h-10 flex-1 overflow-hidden rounded-lg">
+                    <div className={cn("progress-shimmer absolute inset-y-0 left-0 rounded-lg bg-gradient-to-r opacity-80", bar)} style={{ width: `${Math.min(100, width)}%` }} />
                     <div className="relative flex h-full items-center justify-between gap-2 px-3 text-xs">
                       <span className="truncate font-semibold text-white drop-shadow">{step.label}</span>
                       <span className="shrink-0 font-semibold tabular-nums text-white drop-shadow">{formatCount(step.count)}</span>
@@ -77,7 +77,7 @@ function Funnel({ steps, accent }: { steps: FunnelStep[]; accent: "violet" | "cy
         })}
       </ol>
       {drop && drop.lostPct > 0 ? (
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/[0.05] p-3 text-xs leading-5 text-rose-100">
+        <p className="hud-frame hud-frame--amber mt-3 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/[0.05] p-3 text-xs leading-5 text-rose-100">
           <TrendingDown size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {formatPctValue(drop.lostPct)} of people who {drop.from.label.toLowerCase()} did not go on to {drop.to.label.toLowerCase()}. Fixing this step moves the whole funnel.
         </p>
@@ -86,10 +86,9 @@ function Funnel({ steps, accent }: { steps: FunnelStep[]; accent: "violet" | "cy
   );
 }
 
-function heat(pct: number | null): string {
-  if (pct === null) return "transparent";
-  const alpha = 0.08 + Math.min(1, pct / 60) * 0.78;
-  return `rgba(139, 117, 255, ${alpha.toFixed(2)})`;
+function heatAlpha(pct: number | null): number {
+  if (pct === null) return 0;
+  return Number((0.08 + Math.min(1, pct / 60) * 0.78).toFixed(2));
 }
 
 function averageColumn(cohorts: CohortsResponse["cohorts"], index: number): number | null {
@@ -119,7 +118,7 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
         <span className="inline-flex items-center gap-1.5"><InfoTip label="How retention is calculated">{data.definitions.activity ?? "A user is retained in a week when they record activity in that week."} {data.definitions.week ?? ""}</InfoTip>Darker means a larger share of the signup week was active.</span>
         <span className="inline-flex items-center gap-1.5"><CalendarDays size={11} aria-hidden="true" />Signup weeks are UTC-aligned · {data.weeks} weeks shown</span>
       </div>
-      <div className="overflow-x-auto">
+      <div className="hud-frame hud-frame--dim overflow-x-auto rounded-xl p-2">
         <table className="w-full min-w-[640px] border-separate border-spacing-1 text-xs">
           <caption className="sr-only">Weekly retention by signup cohort. Each cell shows the percentage of that signup week active in the week after signup.</caption>
           <thead>
@@ -142,8 +141,10 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
                       <button
                         type="button"
                         aria-label={cohort.size ? `${formatPctValue(value)} of the ${formatCount(cohort.size)} users who signed up in the week of ${formatShortDate(cohort.week_start)} were active in week ${index}` : `No signups in the week of ${formatShortDate(cohort.week_start)}`}
-                        className="focus-ring grid h-9 min-w-12 w-full place-items-center rounded-md text-center font-semibold tabular-nums text-white transition hover:ring-1 hover:ring-white/30"
-                        style={{ background: heat(cohort.size ? value : null), border: cohort.size ? "1px solid rgba(195,202,226,0.07)" : "1px dashed rgba(195,202,226,0.12)" }}
+                        className={`focus-ring grid h-9 min-w-12 w-full place-items-center rounded-md text-center font-semibold tabular-nums text-white transition hover:ring-1 hover:ring-white/30 ${cohort.size ? "heat-cell" : ""}`}
+                        style={cohort.size
+                          ? ({ "--heat-alpha": heatAlpha(value), border: "1px solid rgba(195,202,226,0.07)" } as CSSProperties)
+                          : { border: "1px dashed rgba(195,202,226,0.12)" }}
                         title={cohort.size ? `${formatPctValue(value)} of ${cohort.size} active` : "No signups"}
                       >
                         {cohort.size ? formatPctValue(value, 0) : "·"}
@@ -162,7 +163,7 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
         </table>
       </div>
       {deterioration ? (
-        <p className="rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-3 text-[11px] leading-5 text-amber-100/90">
+        <p className="hud-frame hud-frame--amber rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-3 text-[11px] leading-5 text-amber-100/90">
           Retention deteriorates most between week {deterioration.from} and week {deterioration.to}: the average falls by {formatPctValue(deterioration.drop)} points. Weeks with no observed users are excluded from the average.
         </p>
       ) : null}
@@ -203,7 +204,7 @@ export function GrowthView() {
       />
 
       {funnel.data ? (
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Funnel summary">
+        <section className="deck-stagger grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Funnel summary">
           <StatTile label="Signed up" value={formatCount(funnel.data.cohort.users)} caption={`since ${formatShortDate(funnel.data.cohort.from)}`} />
           <StatTile label="Posted a listing" value={formatPctValue(funnel.data.seller_journey.find((step) => step.key === "posted_listing")?.pct_of_start)} caption="of signups" accent="text-[#a895ff]" />
           <StatTile label="To first listing" value={formatDuration(funnel.data.timing.median_hours_to_first_listing)} caption="median after signup" icon={<Timer size={14} />} />
@@ -212,9 +213,9 @@ export function GrowthView() {
       ) : null}
 
       {funnel.data && (sellerDrop || buyerDrop) ? (
-        <section className="grid gap-3 lg:grid-cols-2" aria-label="Biggest conversion drop-offs">
+        <section className="deck-stagger grid gap-3 lg:grid-cols-2" aria-label="Biggest conversion drop-offs">
           {[sellerDrop ? { label: "Seller journey", drop: sellerDrop, href: "/intelligence#categories" } : null, buyerDrop ? { label: "Buyer journey", drop: buyerDrop, href: "/intelligence#sellers" } : null].filter(Boolean).map((entry) => entry ? (
-            <div key={entry.label} className="flex items-start gap-3 rounded-xl border border-rose-400/18 bg-rose-400/[0.045] p-4">
+            <div key={entry.label} className="hud-frame hud-frame--amber flex items-start gap-3 rounded-xl border border-rose-400/18 bg-rose-400/[0.045] p-4 transition duration-200 hover:-translate-y-0.5">
               <TrendingDown size={16} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-200">{entry.label}</p>

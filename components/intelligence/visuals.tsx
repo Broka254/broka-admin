@@ -117,6 +117,17 @@ export function Ring({ value, target, size = 136, stroke = 10, label, caption, f
           );
         })}
         <circle cx={centre} cy={centre} r={radius} fill="none" stroke="rgba(195,202,226,0.09)" strokeWidth={stroke} />
+        {/* A slow dashed orbit outside the track: the dial reads as an instrument, not a donut. */}
+        <circle
+          cx={centre}
+          cy={centre}
+          r={radius + stroke / 2 + 7}
+          fill="none"
+          stroke="rgba(84,215,233,0.22)"
+          strokeWidth={1}
+          strokeDasharray="2 7"
+          className="jv-spin-origin jv-orbit-slow"
+        />
         <circle
           cx={centre}
           cy={centre}
@@ -159,8 +170,8 @@ export function ProgressBar({ value, max = 100, tone = "info", label, target }: 
   const targetPct = target === undefined || max <= 0 ? null : Math.max(0, Math.min(100, (target / max) * 100));
   const fill = tone === "success" ? "from-emerald-400 to-cyan-300" : tone === "warning" ? "from-amber-300 to-[#dbb75d]" : tone === "danger" ? "from-rose-400 to-amber-300" : "from-[#8b75ff] to-[#54d7e9]";
   return (
-    <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={known ? Math.round(pct) : undefined}>
-      <div className={cn("h-full rounded-full bg-gradient-to-r transition-[width] duration-700", fill)} style={{ width: `${pct}%` }} />
+    <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={known ? Math.round(pct) : undefined}>
+      <div className={cn("progress-shimmer relative h-full rounded-full bg-gradient-to-r transition-[width] duration-700", fill)} style={{ width: `${pct}%` }} />
       {targetPct !== null ? <span className="absolute inset-y-[-2px] w-[2px] rounded-full bg-[#dbb75d]/90" style={{ left: `calc(${targetPct}% - 1px)` }} aria-hidden="true" /> : null}
     </div>
   );
@@ -197,6 +208,7 @@ export function ComparisonBars({ current, previous, format, label, currentLabel 
 
 /** A dependency-free sparkline for compact trend context. */
 export function Sparkline({ values, label, height = 34, tone = "#8b75ff" }: { values: number[]; label: string; height?: number; tone?: string }) {
+  const gradientId = useId();
   if (values.length < 2) return <div className="h-[34px] rounded-md border border-dashed border-white/[0.07]" aria-hidden="true" />;
   const max = Math.max(...values);
   const min = Math.min(...values);
@@ -207,8 +219,14 @@ export function Sparkline({ values, label, height = 34, tone = "#8b75ff" }: { va
   return (
     <div className="relative">
       <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="h-[34px] w-full" role="img" aria-label={label}>
-        <polyline points={points} fill="none" stroke={tone} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <polyline points={`0,${height} ${points} 100,${height}`} fill={tone} opacity="0.08" stroke="none" />
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={tone} stopOpacity={0.32} />
+            <stop offset="100%" stopColor={tone} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <polyline points={`0,${height} ${points} 100,${height}`} fill={`url(#${gradientId})`} stroke="none" />
+        <polyline points={points} fill="none" stroke={tone} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="nx-spark-line" />
       </svg>
       {/* Live-end marker: the newest reading, glowing. Placed outside the svg so
           preserveAspectRatio="none" cannot stretch it into an ellipse. */}
@@ -257,7 +275,12 @@ export function Panel({ id, eyebrow, title, description, actions, children, clas
       {tag ? <span className="hud-tag hud-tag--right" aria-hidden="true">{tag}</span> : null}
       <div className="relative mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          {eyebrow ? <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">{eyebrow}</p> : null}
+          {eyebrow ? (
+            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
+              <span className="hud-sigil" aria-hidden="true" />
+              {eyebrow}
+            </p>
+          ) : null}
           <h2 id={id ? `${id}-title` : undefined} className="mt-1 font-display text-lg font-bold tracking-[-0.03em] text-white">{title}</h2>
           {description ? <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">{description}</p> : null}
         </div>
@@ -276,7 +299,7 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
   eyebrow: string; title: ReactNode; description?: ReactNode; actions?: ReactNode; icon?: ReactNode; meta?: ReactNode; accent?: PageAccent;
 }) {
   return (
-    <header className={`nx-page-header nx-accent-${accent} px-5 py-5 sm:px-6`}>
+    <header className={`nx-page-header nx-accent-${accent} deck-enter px-5 py-5 sm:px-6`}>
       <div className="nx-hero-grid opacity-60" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 opacity-40 constellation sm:block" aria-hidden="true" />
       <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -295,6 +318,11 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
             <Bot size={12} aria-hidden="true" /> Ask Jarvis
           </Link>
         </div>
+      </div>
+      <div className="relative mt-4 flex items-center gap-3" aria-hidden="true">
+        <span className="serial shrink-0">BRK/{accent.toUpperCase()}</span>
+        <span className="coord-ticks min-w-0 flex-1" />
+        <span className="serial hidden shrink-0 sm:inline">DECK · NEXUS</span>
       </div>
     </header>
   );
@@ -365,7 +393,7 @@ export function StatTile({ label, value, change, good = "up", caption, hint, ico
       </div>
     </>
   );
-  const className = "stat-tile hud-frame hud-frame--dim group focus-ring block";
+  const className = "stat-tile hud-frame hud-frame--spectrum group focus-ring block";
   if (href && isInternalHref(href)) return <Link href={href} className={className} title={hint}>{body}</Link>;
   return <div className={className} title={hint}>{body}</div>;
 }
@@ -411,7 +439,7 @@ export function MetricCard({ label, value, caption, change, good = "up", hint, i
   // definition button remains a valid sibling button rather than a button
   // nested inside an anchor.
   return (
-    <div className="stat-tile hud-frame hud-frame--dim group relative h-full">
+    <div className="stat-tile hud-frame hud-frame--spectrum group relative h-full">
       <div className="pointer-events-none relative z-10">{content}</div>
       {href && isInternalHref(href) ? <Link href={href} className="focus-ring absolute inset-0 z-0 rounded-[1rem]" aria-label={`Open ${label}`} /> : null}
     </div>
@@ -477,7 +505,7 @@ export function DetailDrawer({ open, onClose, title, subtitle, children, footer 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <aside role="dialog" aria-modal="true" aria-label={title} className="drawer-panel flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]">
+      <aside role="dialog" aria-modal="true" aria-label={title} className="drawer-panel hud-frame hud-frame--spectrum flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]">
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">Context</p>

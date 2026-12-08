@@ -36,15 +36,19 @@ function problems(draft: Draft): Partial<Record<Field, string>> {
   return found;
 }
 
-const inputClass = "mt-1.5 w-full rounded-xl border bg-[#080a14] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:opacity-60";
+const inputClass = "mt-1.5 w-full rounded-xl border bg-[#080a14] px-3 py-2.5 text-sm text-slate-100 transition placeholder:text-slate-600 hover:border-white/[0.16] focus:outline-none focus:ring-2 focus:ring-[#8b75ff]/12 disabled:opacity-60";
 
 function Counter({ used, max }: { used: number; max: number }) {
-  return <span className={cn("text-[10px] tabular-nums", used > max ? "text-rose-300" : "text-slate-500")}>{used.toLocaleString("en-US")} / {max.toLocaleString("en-US")}</span>;
+  return <span className={cn("serial tabular-nums", used > max ? "text-rose-300" : "text-slate-500")}>{used.toLocaleString("en-US")} / {max.toLocaleString("en-US")}</span>;
 }
 
 function Sent({ result, to, onAnother }: { result: AdminEmailSendOut; to: string; onAnother: () => void }) {
   return (
-    <div role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.07] p-5">
+    <div role="status" className="hud-frame hud-frame--dim hologram relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.07] p-5">
+      <div className="mb-3 flex items-center gap-3" aria-hidden="true">
+        <span className="serial shrink-0 text-emerald-200/70">TX / RECEIPT</span>
+        <span className="coord-ticks min-w-0 flex-1 opacity-60" />
+      </div>
       <div className="flex items-start gap-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-200" aria-hidden="true"><CheckCircle2 size={17} /></span>
         <div className="min-w-0">
@@ -58,7 +62,7 @@ function Sent({ result, to, onAnother }: { result: AdminEmailSendOut; to: string
           </dl>
         </div>
       </div>
-      <button type="button" onClick={onAnother} className="focus-ring mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/[0.08]">
+      <button type="button" onClick={onAnother} className="focus-ring glint mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-100 transition duration-200 hover:-translate-y-0.5 hover:bg-white/[0.08]">
         <RotateCcw size={13} aria-hidden="true" />
         Write another
       </button>
@@ -114,8 +118,14 @@ export function EmailComposer() {
       {sent ? (
         <Sent result={sent.result} to={sent.to} onAnother={another} />
       ) : (
-        <form onSubmit={submit} noValidate aria-label="Send an email" className="max-w-3xl rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-6">
-          <dl className="mb-5 grid gap-3 rounded-xl border border-white/[0.06] bg-black/20 p-3.5 text-xs sm:grid-cols-2">
+        <form onSubmit={submit} noValidate aria-label="Send an email" className="hud-frame hud-frame--spectrum deck-surface scan-host deck-stagger relative max-w-3xl overflow-hidden p-4 sm:p-6">
+          <span className="scan-pass" aria-hidden="true" />
+          <div className="mb-4 flex items-center gap-3" aria-hidden="true">
+            <span className="serial shrink-0">MAIL / COMPOSE</span>
+            <span className="coord-ticks min-w-0 flex-1" />
+            <span className="serial hidden shrink-0 sm:inline">PLAIN TEXT</span>
+          </div>
+          <dl className="deck-inset mb-5 grid gap-3 p-3.5 text-xs sm:grid-cols-2">
             <div>
               <dt className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500"><Lock size={11} aria-hidden="true" />From</dt>
               <dd className="mt-1 break-all text-slate-200">{DEFAULT_SENDER}</dd>
@@ -187,7 +197,7 @@ export function EmailComposer() {
           </div>
 
           {error ? (
-            <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-3.5 text-xs leading-5 text-rose-100">
+            <div role="alert" className="hud-frame hud-frame--dim mt-4 flex items-start gap-2.5 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-3.5 text-xs leading-5 text-rose-100">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
               <div className="min-w-0">
                 <p>{error.message}</p>
@@ -201,7 +211,7 @@ export function EmailComposer() {
               type="submit"
               disabled={isPending}
               aria-busy={isPending || undefined}
-              className="focus-ring inline-flex items-center gap-2 rounded-lg bg-[#8b75ff] px-5 py-2.5 text-xs font-bold text-white shadow-[0_0_24px_rgba(139,117,255,0.35)] transition hover:bg-[#9d8bff] disabled:cursor-not-allowed disabled:opacity-60"
+              className="focus-ring deck-button glint px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending ? <CircleDashed size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
               {isPending ? "Sending…" : "Send email"}

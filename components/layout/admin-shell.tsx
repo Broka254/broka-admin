@@ -407,6 +407,8 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
       <a className="skip-link print-hidden" href="#admin-main">Skip to main content</a>
       <div className="nx-canvas print-hidden" aria-hidden="true">
         <div className="nx-stars" />
+        <div className="deck-grain" />
+        <div className="deck-vignette" />
       </div>
 
       <aside
@@ -509,7 +511,12 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           </div>
         </div>
 
-        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 py-4 sm:px-5 lg:px-7 lg:py-6">{children}</main>
+        {/* Keyed by route so each page plays one deck entrance, never on query changes. */}
+        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 py-4 sm:px-5 lg:px-7 lg:py-6">
+          <div key={pathname} className="deck-enter">
+            {children}
+          </div>
+        </main>
       </div>
 
       {jarvisOpen ? (

@@ -23,6 +23,7 @@ export function MarketplaceActivity({ windowDays }: { windowDays: number }) {
   const stream = useAlertsStream();
   return (
     <Panel
+      tag="MKT/AC"
       eyebrow="Marketplace activity"
       title={`Last ${windowDays} days`}
       description="GMV, agreed deals, new listings and disputes per day. Charts refresh when a live alert arrives. Missing days stay missing."
@@ -31,7 +32,7 @@ export function MarketplaceActivity({ windowDays }: { windowDays: number }) {
         <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-50"><RefreshCw size={12} className={query.isFetching ? "animate-spin" : ""} aria-hidden="true" />Refresh</button>
       </>}
     >
-      <div className="space-y-3">
+      <div className="deck-enter space-y-3">
         <DataFreshness
           label="Server-computed series"
           state={query.isLoading ? "loading" : query.isError ? "error" : "ready"}

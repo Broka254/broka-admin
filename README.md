@@ -83,7 +83,7 @@ The header's API badge only turns green after a validated `/health` response. `B
 
 ## Design system
 
-The admin uses the Broka public product language: ink navy surfaces, violet primary actions, cyan system signals, restrained amber commerce cues, and a compact Montserrat/Inter-style hierarchy. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md). The public Broka site and connected repositories were used as read-only references; this repository is the only implementation target.
+The admin uses the Broka public product language: ink navy surfaces, violet primary actions, cyan system signals, restrained amber commerce cues, and a compact Montserrat/Inter-style hierarchy, layered into the NEXUS and AURORA DECK instrument surfaces. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md), [`docs/AURORA_UPGRADE_PLAN.md`](docs/AURORA_UPGRADE_PLAN.md) and [`docs/AURORA_UI_KIT.md`](docs/AURORA_UI_KIT.md). The public Broka site and connected repositories were used as read-only references; this repository is the only implementation target.
 
 ## Android admin app
 

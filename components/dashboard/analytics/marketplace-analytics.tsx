@@ -52,7 +52,12 @@ export function MarketplaceAnalytics() {
           source="GET /admin/analytics/timeseries. Buckets with no recorded activity are absent; this view never fills them with zeros."
         />
       </div>
-      <AnalyticsWindowNote selection={selection} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <AnalyticsWindowNote selection={selection} />
+        <Link href="/market" className="focus-ring inline-flex items-center gap-1 rounded-lg border border-[#8b75ff]/30 bg-[#8b75ff]/10 px-2.5 py-1 text-xs font-semibold text-[#ded8ff] transition hover:bg-[#8b75ff]/20">
+          Open Marketplace Intelligence <ArrowUpRight size={12} aria-hidden="true" />
+        </Link>
+      </div>
       <TimeseriesBody
         isLoading={query.isLoading}
         isError={query.isError}

@@ -67,7 +67,7 @@ const workspaces: Record<string, WorkspaceDefinition> = {
     title: "All Users", eyebrow: "Identity & access", endpoint: "/admin/users", resource: "users",
     description: "User review with server-side search, account type and admin filters. The filtered total comes from X-Total-Count.",
     missing: "Admin user list is unavailable.",
-    filters: [{ kind: "search", param: "search", placeholder: "Search name, email or phone" }, { kind: "select", param: "type", label: "Filter", options: [{ value: "all", label: "All" }, { value: "buyer", label: "Buyers only" }, { value: "buyer_seller", label: "Sellers" }, { value: "admin", label: "Admins" }, { value: "flagged", label: "Flagged" }] }],
+    filters: [{ kind: "search", param: "search", placeholder: "Search name, email or phone" }, { kind: "select", param: "type", label: "Filter", options: [{ value: "all", label: "All" }, { value: "buyer", label: "Buyers only" }, { value: "buyer_seller", label: "Sellers" }, { value: "admin", label: "Admins" }, { value: "flagged", label: "Flagged" }, { value: "restricted", label: "Restricted" }, { value: "suspended", label: "Suspended / Banned" }] }],
   },
   fraud: {
     title: "Fraud events", eyebrow: "Trust & Safety", endpoint: "/admin/fraud-events", resource: "fraudEvents",
@@ -140,6 +140,7 @@ function buildQuery(params: URLSearchParams, definition: WorkspaceDefinition, pa
     const raw = params.get(filter.param) ?? definition.defaults?.[filter.param];
     if (!raw || raw === "all") continue;
     if (filter.param === "type" && raw === "flagged") { query.set("flagged_only", "true"); continue; }
+    if (filter.param === "type" && (raw === "restricted" || raw === "suspended")) { query.set("account_status", raw); continue; }
     if (filter.param === "type" && raw === "admin") { query.set("is_admin", "true"); continue; }
     if (filter.param === "type") { query.set("account_type", raw); continue; }
     if (filter.param === "state" && definition.resource === "fraudEvents") { query.set("resolved", raw === "resolved" ? "true" : "false"); continue; }

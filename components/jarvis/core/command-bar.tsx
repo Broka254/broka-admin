@@ -1,11 +1,13 @@
 "use client";
 
+import { Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { ZenoCore, coreStateFor } from "@/components/jarvis/core/zeno-core";
 import { useJarvis } from "@/components/jarvis/provider";
+import { useJarvisVoice } from "@/hooks/use-jarvis-voice";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { ERROR_COPY } from "@/lib/jarvis/presentation";
 import { sectionForPath } from "@/lib/jarvis/sections";
@@ -35,7 +37,22 @@ export function ZenoCommandBar() {
   const section = sectionForPath(pathname);
   const jarvis = useJarvis();
   const reduced = useReducedMotion();
+  const voice = useJarvisVoice({
+    onTranscript: (text) => {
+      jarvis.setDraft(text.slice(0, 2000));
+      window.setTimeout(() => document.getElementById(COMMAND_INPUT_ID)?.focus(), 0);
+    },
+  });
   const pending = jarvis.activity.pendingQuestion;
+  const lastSpokenHeadlineRef = useRef<string | null>(null);
+  useEffect(() => {
+    const last = jarvis.activity.lastAnswer;
+    if (!voice.autoSpeak || !last) return;
+    const key = `${last.headline}`;
+    if (lastSpokenHeadlineRef.current === key) return;
+    lastSpokenHeadlineRef.current = key;
+    void voice.speak(last.headline, "command-bar-last");
+  }, [jarvis.activity.lastAnswer, voice]);
   const analysing = pending !== null;
   const [now, setNow] = useState(() => Date.now());
 
@@ -117,6 +134,43 @@ export function ZenoCommandBar() {
             className="focus-ring min-w-0 flex-1 rounded-xl border border-white/12 bg-[#05060d]/80 px-3.5 py-2 text-sm text-slate-100 transition placeholder:text-slate-600 focus:border-[#8b75ff]/50 focus:shadow-[0_0_0_1px_rgba(139,117,255,0.2),0_0_24px_rgba(139,117,255,0.14)] disabled:opacity-50"
           />
           <button
+            type="button"
+            onClick={voice.toggleRecording}
+            disabled={inputDisabled || voice.transcribing}
+            aria-label={voice.recording ? "Stop voice recording" : "Speak question (STT)"}
+            title={voice.recording ? "Stop recording" : "Speak question"}
+            className={`focus-ring inline-flex shrink-0 items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+              voice.recording
+                ? "border-rose-400/50 bg-rose-500/20 text-rose-100 animate-pulse"
+                : "border-white/12 bg-white/[0.04] text-slate-300 hover:border-[#8b75ff]/40 hover:text-white"
+            }`}
+          >
+            {voice.transcribing ? (
+              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+            ) : voice.recording ? (
+              <Square size={14} aria-hidden="true" />
+            ) : (
+              <Mic size={15} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (voice.speakingId) voice.stopSpeaking();
+              voice.setAutoSpeak(!voice.autoSpeak);
+            }}
+            aria-pressed={voice.autoSpeak}
+            aria-label={voice.autoSpeak ? "Disable auto-speak (TTS)" : "Enable auto-speak (TTS)"}
+            title={voice.autoSpeak ? "Auto-speak enabled" : "Auto-speak disabled"}
+            className={`focus-ring inline-flex shrink-0 items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+              voice.autoSpeak
+                ? "border-[#54d7e9]/40 bg-[#54d7e9]/15 text-[#b6f4fc]"
+                : "border-white/12 bg-white/[0.04] text-slate-400 hover:border-white/25 hover:text-slate-200"
+            }`}
+          >
+            {voice.autoSpeak ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+          </button>
+          <button
             type="submit"
             disabled={inputDisabled || jarvis.draft.trim() === ""}
             className="focus-ring shrink-0 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-3.5 py-2 text-sm! font-semibold text-white shadow-[0_8px_22px_rgba(139,117,255,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
@@ -147,6 +201,15 @@ export function ZenoCommandBar() {
             </button>
           ))}
         </div>
+      ) : null}
+
+      {voice.voiceError ? (
+        <p role="alert" className="relative border-t border-amber-400/20 bg-amber-400/[0.06] px-4 py-2 text-xs text-amber-100">
+          {voice.voiceError}
+          <button type="button" onClick={voice.dismissVoiceError} className="focus-ring ml-2 rounded-md font-semibold underline-offset-2 hover:underline">
+            Dismiss
+          </button>
+        </p>
       ) : null}
 
       {jarvis.notice ? (

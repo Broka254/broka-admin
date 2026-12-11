@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Loader2, Square, Volume2 } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import type {
@@ -149,6 +149,8 @@ export type AnswerBlockProps = {
   investigation?: ZenoInvestigation | null;
   onSuggest?: (question: string) => void;
   suggestionsDisabled?: boolean;
+  speakState?: "idle" | "loading" | "speaking";
+  onToggleSpeak?: () => void;
 };
 
 /**
@@ -169,6 +171,8 @@ export function AnswerBlock({
   investigation = null,
   onSuggest,
   suggestionsDisabled = false,
+  speakState = "idle",
+  onToggleSpeak,
 }: AnswerBlockProps) {
   const figures = useMemo(() => new Map(evidence.map((item) => [item.metric_key, item])), [evidence]);
   const pages = relatedPages.map((page) => dashboardLink(page)).filter((page): page is DashboardLink => page !== null);
@@ -179,7 +183,30 @@ export function AnswerBlock({
       className="relative space-y-5 pl-4 before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:rounded-full before:bg-gradient-to-b before:from-[#8b75ff]/70 before:via-[#54d7e9]/45 before:to-transparent"
     >
       <div className="space-y-2">
-        <p className="font-display text-base font-semibold leading-6 tracking-[-0.02em] text-white">{headline}</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-base font-semibold leading-6 tracking-[-0.02em] text-white">{headline}</p>
+          {onToggleSpeak ? (
+            <button
+              type="button"
+              onClick={onToggleSpeak}
+              aria-label={speakState === "speaking" ? "Stop reading answer" : "Listen to answer"}
+              className={`focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                speakState === "speaking"
+                  ? "border-[#54d7e9]/40 bg-[#54d7e9]/15 text-[#b6f4fc]"
+                  : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-[#8b75ff]/40 hover:text-white"
+              }`}
+            >
+              {speakState === "loading" ? (
+                <Loader2 size={12} className="animate-spin" aria-hidden="true" />
+              ) : speakState === "speaking" ? (
+                <Square size={11} aria-hidden="true" />
+              ) : (
+                <Volume2 size={12} aria-hidden="true" />
+              )}
+              {speakState === "loading" ? "Loading" : speakState === "speaking" ? "Stop" : "Listen"}
+            </button>
+          ) : null}
+        </div>
         {summary ? <p className="whitespace-pre-line text-sm leading-6 text-slate-300">{summary}</p> : null}
       </div>
 

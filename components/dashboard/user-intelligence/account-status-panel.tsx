@@ -49,8 +49,9 @@ export function AccountStatusPanel({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  function openDialog(next: AccountChange) {
+  function openDialog(next: AccountChange, defaultDuration: SuspensionDuration = "7d") {
     setChange(next);
+    setDuration(defaultDuration);
     setReason("");
     setNotes("");
     setEvidence("");
@@ -140,6 +141,13 @@ export function AccountStatusPanel({ userId }: { userId: string }) {
             {CHANGE_LABELS[option]}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => openDialog("suspend", "permanent")}
+          className="focus-ring rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-100 transition hover:bg-rose-500/25"
+        >
+          Ban permanently
+        </button>
       </div>
 
       {done ? <p role="status" className="text-xs text-emerald-200">{done}</p> : null}

@@ -46,6 +46,7 @@ const resourcePaths: Record<StaticAdminResource, string> = {
   intelligenceFunnel: "admin/intelligence/funnel",
   intelligenceCohorts: "admin/intelligence/cohorts",
   intelligenceSellers: "admin/intelligence/sellers",
+  marketOverview: "admin/intelligence/market/overview",
   marketRankings: "admin/intelligence/market/rankings",
   marketPerformance: "admin/intelligence/market/performance",
   marketDemand: "admin/intelligence/market/demand",

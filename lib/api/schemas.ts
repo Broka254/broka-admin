@@ -20,6 +20,7 @@ import {
   MarketDemandSchema,
   MarketListingDetailSchema,
   MarketModelsSchema,
+  MarketOverviewSchema,
   MarketPerformanceSchema,
   MarketRankingsSchema,
 } from "@/lib/api/market-schemas";
@@ -57,7 +58,10 @@ export const AdminSummarySchema = z.object({
 export const AdminUserSchema = z.object({
   id: z.string(), name: z.string(), email: nullableString, phone: nullableString,
   is_admin: z.boolean(), is_verified: z.boolean(), trust_score: z.number(), trust_band: z.string(),
-  is_flagged: z.boolean(), completed_deals: z.number().int().nonnegative(), rating: z.number().nullable(), created_at: isoDate,
+  is_flagged: z.boolean(),
+  account_status: z.enum(["active", "restricted", "suspended"]).optional(),
+  suspended_until: isoDate.optional(),
+  completed_deals: z.number().int().nonnegative(), rating: z.number().nullable(), created_at: isoDate,
 });
 export const AdminUsersSchema = z.array(AdminUserSchema);
 
@@ -1255,6 +1259,7 @@ export const AdminResourceSchemas = {
   marketPerformance: MarketPerformanceSchema,
   marketDemand: MarketDemandSchema,
   marketAnomalies: MarketAnomaliesSchema,
+  marketOverview: MarketOverviewSchema,
   marketModels: MarketModelsSchema,
   marketListingDetail: MarketListingDetailSchema,
   operations: OperationsSchema,

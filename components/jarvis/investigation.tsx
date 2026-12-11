@@ -1,9 +1,10 @@
-import { History, Plus } from "lucide-react";
+import { History, Loader2, Mic, Plus, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 
 import { Panel } from "@/components/intelligence/visuals";
 import { SkeletonPanel } from "@/components/ui/primitives";
 import { JarvisRequestError } from "@/hooks/use-jarvis";
+import { useJarvisVoice, type VoiceLanguage } from "@/hooks/use-jarvis-voice";
 import {
   ZenoTurnMetadataSchema,
   type ZenoChatResponse,
@@ -66,11 +67,15 @@ function StoredTurn({
   latest,
   onSuggest,
   suggestionsDisabled,
+  speakState,
+  onToggleSpeak,
 }: {
   turn: ZenoTurn;
   latest: ZenoChatResponse | null;
   onSuggest: (question: string) => void;
   suggestionsDisabled: boolean;
+  speakState: "idle" | "loading" | "speaking";
+  onToggleSpeak: () => void;
 }) {
   const { headline, summary } = splitStoredAnswer(turn.content);
   const metadata = ZenoTurnMetadataSchema.safeParse(turn.metadata);
@@ -94,6 +99,8 @@ function StoredTurn({
       investigation={investigation}
       onSuggest={onSuggest}
       suggestionsDisabled={suggestionsDisabled}
+      speakState={speakState}
+      onToggleSpeak={onToggleSpeak}
     />
   );
 }
@@ -143,6 +150,21 @@ export function InvestigationPanel({
   onDismissNotice,
 }: InvestigationPanelProps) {
   const logRef = useRef<HTMLDivElement | null>(null);
+  const voice = useJarvisVoice({
+    onTranscript: (text) => {
+      const combined = draft.trim() ? `${draft.trim()} ${text}` : text;
+      onDraftChange(combined.slice(0, MAX_QUESTION));
+      window.setTimeout(() => document.getElementById(QUESTION_INPUT_ID)?.focus(), 0);
+    },
+  });
+  const lastSpokenLatestRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!voice.autoSpeak || !latest) return;
+    const text = `${latest.answer.headline}. ${latest.answer.summary}`.trim();
+    if (!text || lastSpokenLatestRef.current === text) return;
+    lastSpokenLatestRef.current = text;
+    void voice.speak(text, "latest-answer");
+  }, [latest, voice]);
   const busy = pendingQuestion !== null;
   const hasConversation = active !== null || latest !== null || pendingQuestion !== null;
   const latestMatchedTurn = latest
@@ -263,6 +285,8 @@ export function InvestigationPanel({
                     latest={latest}
                     onSuggest={onSuggest}
                     suggestionsDisabled={busy}
+                    speakState={voice.loadingAudioId === turn.id ? "loading" : voice.speakingId === turn.id ? "speaking" : "idle"}
+                    onToggleSpeak={() => void voice.speak(turn.content, turn.id)}
                   />
                 ),
               )}
@@ -291,6 +315,8 @@ export function InvestigationPanel({
                   investigation={latest.investigation}
                   onSuggest={onSuggest}
                   suggestionsDisabled={busy}
+                  speakState={voice.loadingAudioId === "latest-answer" ? "loading" : voice.speakingId === "latest-answer" ? "speaking" : "idle"}
+                  onToggleSpeak={() => void voice.speak(`${latest.answer.headline}. ${latest.answer.summary}`, "latest-answer")}
                 />
               ) : null}
             </>
@@ -330,18 +356,73 @@ export function InvestigationPanel({
             aria-busy={busy}
             className="focus-ring w-full resize-y rounded-xl border border-white/12 bg-[#05060d]/80 px-4 py-3 text-sm leading-6 text-slate-100 transition placeholder:text-slate-600 focus:border-[#8b75ff]/50 focus:shadow-[0_0_0_1px_rgba(139,117,255,0.2),0_0_28px_rgba(139,117,255,0.14)]"
           />
+          {voice.voiceError ? (
+            <p role="alert" className="rounded-lg border border-amber-400/20 bg-amber-400/[0.06] px-3 py-1.5 text-xs text-amber-100">
+              {voice.voiceError}
+              <button type="button" onClick={voice.dismissVoiceError} className="focus-ring ml-2 font-semibold underline-offset-2 hover:underline">
+                Dismiss
+              </button>
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p id="jarvis-question-hint" className="text-[11px] leading-4 text-slate-500">
               {composerNote ?? "Enter sends. Shift+Enter adds a line."}
               {remaining <= 200 ? ` ${remaining} characters left.` : ""}
             </p>
-            <button
-              type="submit"
-              disabled={busy || !canAsk || draft.trim() === ""}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-4 py-2 text-sm! font-semibold text-white shadow-[0_8px_24px_rgba(139,117,255,0.25)] transition hover:-translate-y-px hover:brightness-110 hover:shadow-[0_12px_30px_rgba(139,117,255,0.35)] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
-            >
-              {busy ? "Investigating…" : "Ask Zeno"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Voice language"
+                value={voice.language}
+                onChange={(event) => voice.setLanguage(event.target.value as VoiceLanguage)}
+                className="focus-ring rounded-xl border border-white/12 bg-[#05060d]/80 px-2.5 py-2 text-xs font-semibold text-slate-300 [&>option]:bg-[#0b0e1a]"
+              >
+                <option value="english">English</option>
+                <option value="swahili">Swahili</option>
+              </select>
+              <button
+                type="button"
+                onClick={voice.toggleRecording}
+                disabled={busy || !canAsk || voice.transcribing}
+                aria-label={voice.recording ? "Stop voice recording" : "Speak question (STT)"}
+                className={`focus-ring inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                  voice.recording
+                    ? "border-rose-400/50 bg-rose-500/20 text-rose-100 animate-pulse"
+                    : "border-white/12 bg-white/[0.04] text-slate-200 hover:border-[#8b75ff]/40 hover:text-white"
+                }`}
+              >
+                {voice.transcribing ? (
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                ) : voice.recording ? (
+                  <Square size={13} aria-hidden="true" />
+                ) : (
+                  <Mic size={14} aria-hidden="true" />
+                )}
+                {voice.transcribing ? "Transcribing…" : voice.recording ? "Stop" : "Voice"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (voice.speakingId) voice.stopSpeaking();
+                  voice.setAutoSpeak(!voice.autoSpeak);
+                }}
+                aria-pressed={voice.autoSpeak}
+                className={`focus-ring inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  voice.autoSpeak
+                    ? "border-[#54d7e9]/40 bg-[#54d7e9]/15 text-[#b6f4fc]"
+                    : "border-white/12 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                {voice.autoSpeak ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
+                {voice.autoSpeak ? "Auto-speak on" : "Auto-speak"}
+              </button>
+              <button
+                type="submit"
+                disabled={busy || !canAsk || draft.trim() === ""}
+                className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8b75ff] to-[#6366f1] px-4 py-2 text-sm! font-semibold text-white shadow-[0_8px_24px_rgba(139,117,255,0.25)] transition hover:-translate-y-px hover:brightness-110 hover:shadow-[0_12px_30px_rgba(139,117,255,0.35)] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+              >
+                {busy ? "Investigating…" : "Ask Zeno"}
+              </button>
+            </div>
           </div>
         </form>
       </div>

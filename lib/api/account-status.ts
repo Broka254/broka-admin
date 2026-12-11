@@ -24,7 +24,7 @@ export const DURATION_LABELS: Record<SuspensionDuration, string> = {
 export function statusLabel(state: Pick<AccountStatusState, "status" | "suspended_until">): string {
   if (state.status === "active") return "Active";
   if (state.status === "restricted") return "Restricted: can sign in, cannot transact";
-  if (state.suspended_until === null) return "Suspended: permanent";
+  if (state.suspended_until === null) return "Banned (permanent)";
   return `Suspended until ${formatDateTime(state.suspended_until)}`;
 }
 

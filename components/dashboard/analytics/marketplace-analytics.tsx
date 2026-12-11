@@ -139,7 +139,7 @@ export function TimeseriesBody({
           />
         ))}
       </div>
-      <p className="text-[10px] leading-4 text-slate-600">
+      <p className="text-[10px] leading-4 text-slate-400">
         {available.length} of {charts.length} series returned data. A missing series is shown as unavailable, never as a flat zero line.
       </p>
     </div>
@@ -161,7 +161,10 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
   const total = measured.reduce((sum, value) => sum + value, 0);
   const highest = measured.length ? Math.max(...measured) : 0;
   const additive = def.additive !== false;
-  const summary = `${def.title}: ${points.length} ${points.length === 1 ? "bucket" : "buckets"} from ${formatShortDate(first.t)} to ${formatShortDate(last.t)}.${additive ? ` Total ${formatValue(total)}.` : ""} Highest ${formatValue(highest)}.`;
+  // Every measured bucket is zero: real data, but an axis-only chart reads as
+  // broken. Name it inside the plot area instead of leaving blank axes.
+  const allZero = measured.length > 0 && measured.every((value) => value === 0);
+  const summary = `${def.title}: ${points.length} ${points.length === 1 ? "bucket" : "buckets"} from ${formatShortDate(first.t)} to ${formatShortDate(last.t)}.${additive ? ` Total ${formatValue(total)}.` : ""} Highest ${formatValue(highest)}.${allZero ? " No activity was recorded in any measured bucket." : ""}`;
   return (
     <figure className="data-panel hud-frame hud-frame--dim group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
       <figcaption className="flex items-start justify-between gap-2">
@@ -201,11 +204,13 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
               minTickGap={28}
             />
             <YAxis
+              domain={[0, "dataMax"]}
+              allowDecimals={false}
               tickFormatter={formatValue}
               tick={{ fill: "#8491ac", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
-              width={72}
+              width={48}
             />
             <Tooltip
               labelFormatter={(value: string) => formatShortDate(String(value))}
@@ -222,8 +227,10 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
               }}
               cursor={{ stroke: "rgba(139,117,255,0.35)", strokeDasharray: "3 3" }}
             />
+            {/* Linear, not monotone-spline: daily buckets are discrete counts,
+                and a smoothing spline invents peaks/valleys between them. */}
             <Area
-              type="monotone"
+              type="linear"
               dataKey="v"
               name={def.title}
               stroke={`url(#stroke-${def.key})`}
@@ -231,12 +238,20 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 3, fill: "#54d7e9" }}
+              connectNulls={false}
             />
           </AreaChart>
         </ResponsiveContainer>
+        {allZero ? (
+          <p className="pointer-events-none absolute inset-0 grid place-items-center">
+            <span className="max-w-[92%] rounded-full border border-white/[0.09] bg-[#080a14]/85 px-3 py-1.5 text-center text-[11px] font-medium leading-5 text-slate-300">
+              No activity recorded — 0 across {points.length} measured {points.length === 1 ? "bucket" : "buckets"}
+            </span>
+          </p>
+        ) : null}
       </div>
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.055] pt-2">
-        <span className="text-[10px] tabular-nums text-slate-600">{additive ? `Total ${formatValue(total)}` : `Peak ${formatValue(highest)}`} · units from the backend series</span>
+        <span className="text-[10px] tabular-nums text-slate-400">{additive ? `Total ${formatValue(total)}` : `Peak ${formatValue(highest)}`} · units from the backend series</span>
         {def.href ? (
           <Link href={def.href} className="focus-ring inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 transition hover:text-[#ded8ff]">
             {def.linkLabel ?? "Open workspace"}

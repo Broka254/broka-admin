@@ -39,7 +39,7 @@ export function JarvisFrame({ children }: { children: ReactNode }) {
     <div className="mx-auto w-full max-w-[1720px] space-y-6 pb-12">
       <ZenoCommandBar />
 
-      <nav aria-label="Jarvis sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
+      <nav aria-label="Jarvis sections" className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] lg:hidden">
         {JARVIS_SECTIONS.map((section, index) => {
           const current = section.key === active.key;
           return (

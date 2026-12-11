@@ -65,7 +65,9 @@ export function ZenoCommandBar() {
   const core = coreStateFor({ availability: jarvis.availability, investigating: analysing });
   const elapsed = analysing && jarvis.activity.startedAt !== null ? Math.max(0, Math.floor((now - jarvis.activity.startedAt) / 1000)) : 0;
   const inputDisabled = !jarvis.canAsk || analysing;
-  const placeholder = jarvis.availability === "disabled" ? "Zeno is not enabled on this deployment" : section.placeholder;
+  // Short enough to fit the mobile input beside the core and Ask button; the
+  // full "on this deployment" wording stays in the status line on wider screens.
+  const placeholder = jarvis.availability === "disabled" ? "Zeno is not enabled" : section.placeholder;
 
   let statusLine: string;
   if (analysing) {
@@ -82,7 +84,7 @@ export function ZenoCommandBar() {
   }
 
   return (
-    <section aria-label="Zeno command bar" className="jv-glass-raised sticky top-[4.25rem] z-20 overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.4)]">
+    <section aria-label="Zeno command bar" className="jv-glass-raised sticky top-[76px] z-20 overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.4)] lg:top-20">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/55 to-transparent"

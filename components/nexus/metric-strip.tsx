@@ -174,7 +174,7 @@ function Spark({ points, tone, label, seriesKey, note }: {
         className="nx-metric__spark flex items-center rounded-md border border-dashed border-white/[0.08] px-2"
         data-testid="nx-spark-unavailable"
       >
-        <span className="text-[8.5px] uppercase leading-[1.35] tracking-[0.12em] text-slate-600">Not charted · see definition</span>
+        <span className="text-[8.5px] uppercase leading-[1.35] tracking-[0.12em] text-slate-500">Not charted · see definition</span>
       </div>
     );
   }
@@ -185,7 +185,7 @@ function Spark({ points, tone, label, seriesKey, note }: {
         data-testid="nx-spark-empty"
         aria-label={`${label}: no measured buckets in this window`}
       >
-        <span className="text-[8.5px] uppercase leading-[1.35] tracking-[0.12em] text-slate-600">No measured buckets</span>
+        <span className="text-[8.5px] uppercase leading-[1.35] tracking-[0.12em] text-slate-500">No measured buckets</span>
       </div>
     );
   }
@@ -275,7 +275,7 @@ export function NexusMetricStrip({
   windowDays: number;
 }) {
   return (
-    <section aria-label="Headline platform figures" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Headline platform figures" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {TILE_SPECS.map((spec) => {
         const metric = findMetric(command, spec.metrics);
         const fallback = summary ? spec.fallback?.(summary) : undefined;
@@ -294,7 +294,7 @@ export function NexusMetricStrip({
           <Link
             key={spec.id}
             href={spec.href}
-            className={cn("nx-metric focus-ring min-h-[168px]", ACCENT_CLASS[spec.accent])}
+            className={cn("nx-metric focus-ring min-h-[132px] sm:min-h-[168px]", ACCENT_CLASS[spec.accent])}
             aria-label={`${spec.label}: ${value}. Open the workspace.`}
             title={spec.definition}
             data-testid={`nx-metric-${spec.id}`}
@@ -322,7 +322,7 @@ export function NexusMetricStrip({
               seriesKey={spec.series?.key}
               note={spec.seriesNote}
             />
-            <p className="relative mt-1 truncate text-[9.5px] text-slate-600" title={`${spec.seriesNote} · ${caption}`}>{spec.seriesNote}</p>
+            <p className="relative mt-1 truncate text-[9.5px] text-slate-500" title={`${spec.seriesNote} · ${caption}`}>{spec.seriesNote}</p>
           </Link>
         );
       })}

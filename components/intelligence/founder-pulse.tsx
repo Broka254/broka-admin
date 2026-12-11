@@ -190,7 +190,7 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1" aria-label="Marketplace North Star indicators">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-1" aria-label="Marketplace North Star indicators">
           <NorthStarPercent
             label="Marketplace liquidity"
             href="/intelligence#categories"
@@ -215,7 +215,7 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
             definition={pulse?.definitions.seller_reply ?? "The share of buyer conversations that received a human seller reply within 24 hours. Zeno replies do not count. Target 50%."}
             accent="cyan"
           />
-          <article className="gauge-card hud-frame hud-frame--amber relative !items-stretch text-left">
+          <article className="gauge-card hud-frame hud-frame--amber relative col-span-2 !items-stretch text-left sm:col-span-1">
             <div className="pointer-events-none relative z-10">
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Buyer ↔ seller balance</p>

@@ -52,7 +52,7 @@ export function MarketplaceMovement({ snapshot, state }: { snapshot?: Snapshot; 
           {state === "loading" ? "Loading the ops window…" : state === "not-deployed" ? "Movement needs /admin/ops-snapshot, which this backend does not expose yet (HTTP 404)." : "The ops window is unavailable, so movement is not estimated."}
         </p>
       ) : (
-        <div className="deck-stagger grid gap-3 lg:grid-cols-3">
+        <div className="deck-stagger grid gap-3 sm:grid-cols-3">
           <MovementCard label="New users" href="/users" current={snapshot.users.new_current} previous={snapshot.users.new_previous} icon={<UserPlus size={14} aria-hidden="true" />} tone="text-[#a895ff]" />
           <MovementCard label="Listings created" href="/listings" current={snapshot.listings.created_current} previous={snapshot.listings.created_previous} icon={<Layers size={14} aria-hidden="true" />} tone="text-[#54d7e9]" />
           <MovementCard label="Deals released" href="/deals?status=released" current={snapshot.deals.released_current} previous={snapshot.deals.released_previous} icon={<ArrowUpRight size={14} aria-hidden="true" />} tone="text-emerald-300" />

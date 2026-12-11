@@ -75,7 +75,7 @@ function Trend({ title, points, unit, hours }: { title: string; points: Array<{ 
             <XAxis dataKey="t" tickFormatter={(value: string) => bucketLabel(value, hours)} tick={{ fill: "#8491ac", fontSize: 10 }} tickLine={false} minTickGap={28} axisLine={{ stroke: "rgba(190,203,232,0.14)" }} />
             <YAxis tick={{ fill: "#8491ac", fontSize: 10 }} tickLine={false} axisLine={false} width={48} />
             <Tooltip labelFormatter={(value: string) => bucketLabel(String(value), hours)} formatter={(value) => [formatOpsValue(typeof value === "number" ? value : null, unit), title]} contentStyle={tooltipStyle} />
-            <Line type="monotone" dataKey="v" stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line type="linear" dataKey="v" stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

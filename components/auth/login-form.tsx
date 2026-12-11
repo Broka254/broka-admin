@@ -69,7 +69,9 @@ export function LoginForm() {
       <div className={`mt-6 ${styles.step} ${styles["step-4"]}`}>
         <button disabled={status === "loading"} className="glint deck-button h-11 w-full justify-center px-4 text-sm font-bold disabled:cursor-wait disabled:opacity-70">{status === "loading" ? "Verifying access…" : "Continue to Control Center"}<ArrowRight size={16} /></button>
       </div>
-      <div className={`mt-5 flex gap-2 border-t border-white/[0.07] pt-4 text-[11px] leading-5 text-slate-500 ${styles.step} ${styles["step-5"]}`}><ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-300" />Only accounts verified by <code className="mx-1 rounded bg-white/[0.05] px-1 text-slate-300">/auth/me</code> with administrative access can enter. Access tokens remain in HttpOnly cookies.</div>
+      {/* Plain block text: as flex items, each text node became its own column
+          and the note rendered as a vertical stack on narrow screens. */}
+      <div className={`mt-5 border-t border-white/[0.07] pt-4 text-[11px] leading-5 text-slate-500 ${styles.step} ${styles["step-5"]}`}><ShieldCheck size={15} className="mr-1.5 inline-block align-[-3px] text-emerald-300" aria-hidden="true" />Only accounts verified by <code className="rounded bg-white/[0.05] px-1 text-slate-300">/auth/me</code> with administrative access can enter. Access tokens remain in HttpOnly cookies.</div>
       <p className={`mt-4 flex items-center gap-2 serial ${styles.step} ${styles["step-5"]}`} aria-hidden="true">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
         BROKA ADMIN · CONTROL CENTER

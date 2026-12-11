@@ -40,8 +40,10 @@ export function buildAlerts(snapshot: Snapshot, health?: Health): Alert[] {
 
 function Delta({ current, previous, label }: { current: number; previous: number; label: string }) {
   const delta = current - previous;
-  const Icon = delta >= 0 ? ArrowUpRight : ArrowDownRight;
-  return <span className="inline-flex items-center gap-1 text-[11px] text-slate-500"><Icon size={12} className={delta >= 0 ? "text-emerald-300" : "text-amber-300"} aria-hidden="true" />{delta >= 0 ? "+" : ""}{delta} {label} vs previous window</span>;
+  if (delta === 0 && previous === 0) return <span className="text-[11px] text-slate-500">0 in both windows</span>;
+  if (delta === 0) return <span className="text-[11px] text-slate-500">No change vs previous window</span>;
+  const Icon = delta > 0 ? ArrowUpRight : ArrowDownRight;
+  return <span className="inline-flex items-center gap-1 text-[11px] text-slate-500"><Icon size={12} className={delta > 0 ? "text-emerald-300" : "text-amber-300"} aria-hidden="true" />{delta > 0 ? "+" : ""}{delta} {label} vs previous window</span>;
 }
 
 export function CommandCenter({ snapshot, health, snapshotState, healthState }: {

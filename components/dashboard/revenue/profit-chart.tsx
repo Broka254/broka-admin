@@ -51,7 +51,7 @@ export function ProfitChart({ data }: { data: RevenueResponse | undefined }) {
             <Legend wrapperStyle={{ fontSize: 12, color: "#c5cada" }} />
             <Bar name="Income" dataKey="income_minor" fill="url(#incomeBar)" radius={[4, 4, 0, 0]} barSize={18} />
             <Bar name="Costs" dataKey="costs_minor" fill="url(#costBar)" radius={[4, 4, 0, 0]} barSize={18} />
-            <Line name="Reported profit" type="monotone" dataKey="profit_minor" stroke={INK.cyan} strokeWidth={2.5} dot={false} activeDot={{ r: 4, fill: INK.cyan, stroke: "#05060d" }} />
+            <Line name="Reported profit" type="linear" dataKey="profit_minor" stroke={INK.cyan} strokeWidth={2.5} dot={false} activeDot={{ r: 4, fill: INK.cyan, stroke: "#05060d" }} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

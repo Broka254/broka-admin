@@ -87,7 +87,7 @@ export function ListingDailyChart({ data }: { data: MarketListingDetail }) {
             />
             <Legend wrapperStyle={{ fontSize: 11, color: "#9ba4bc" }} />
             {series.map((entry) => (
-              <Line key={entry.key} type="monotone" dataKey={entry.key} name={entry.label} stroke={`url(#listing-line-${entry.key})`} strokeWidth={2} dot={false} activeDot={{ r: 3, fill: entry.color, stroke: "rgba(255,255,255,0.65)" }} isAnimationActive={false} />
+              <Line key={entry.key} type="linear" dataKey={entry.key} name={entry.label} stroke={`url(#listing-line-${entry.key})`} strokeWidth={2} dot={false} activeDot={{ r: 3, fill: entry.color, stroke: "rgba(255,255,255,0.65)" }} isAnimationActive={false} />
             ))}
           </LineChart>
         </ResponsiveContainer>

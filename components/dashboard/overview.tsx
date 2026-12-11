@@ -213,10 +213,13 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
         </div>
 
         <div className="min-w-0 xl:self-start">
+          {/* Inline only where the side column exists: below xl the same panel
+              opens from the header Jarvis button, and a 420px inline copy
+              pushed every chart a screen further down on mobile. */}
           <JarvisContextPanel
             contextLabel="the Command Center"
             windowDays={windowDays}
-            className="min-h-[420px] xl:max-h-[560px]"
+            className="max-xl:hidden xl:min-h-[420px] xl:max-h-[560px]"
           />
           <NexusQuickActions className="mt-4" />
         </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Bot, Minus, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { ZenoCore } from "@/components/jarvis/core/zeno-core";
 import { InfoTip } from "@/components/ui/tooltip";
 import { changeTone, formatChange, isInternalHref, relativeTime, type GoodDirection, type Tone } from "@/lib/intelligence";
 
@@ -61,6 +62,16 @@ export function AbsoluteDelta({ current, previous, format, good = "up", label = 
     return <span className="text-[11px] text-slate-500">No comparison</span>;
   }
   const delta = current - previous;
+  // Both windows at zero is not a move "from zero": there was nothing to move.
+  if (delta === 0 && previous === 0) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+        <span className="inline-flex items-center gap-1 font-semibold text-slate-400"><Minus size={12} aria-hidden="true" />No change</span>
+        <span>0 in both windows</span>
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
   const pct = previous === 0 ? null : (delta / previous) * 100;
   const tone = changeTone(delta, good);
   const Icon = delta === 0 ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
@@ -190,6 +201,14 @@ export function ComparisonBars({ current, previous, format, label, currentLabel 
   previousLabel?: string;
 }) {
   const max = Math.max(1, current, previous);
+  // Two empty tracks for 0 vs 0 read as broken bars; say the same thing in one line.
+  if (current === 0 && previous === 0) {
+    return (
+      <figure aria-label={`${label}: ${currentLabel} ${format(current)}, ${previousLabel} ${format(previous)}`}>
+        <p className="text-[11px] leading-5 text-slate-500">No activity in either window — nothing to compare yet.</p>
+      </figure>
+    );
+  }
   return (
     <figure aria-label={`${label}: ${currentLabel} ${format(current)}, ${previousLabel} ${format(previous)}`} className="space-y-2">
       <div className="flex items-center gap-2">
@@ -315,7 +334,7 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
         <div className="flex flex-wrap items-center gap-2">
           {actions}
           <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#947bff]/35 bg-[#947bff]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#ded8ff] transition hover:bg-[#947bff]/18" title="Open Jarvis, which answers from verified figures and shows its method">
-            <Bot size={12} aria-hidden="true" /> Ask Jarvis
+            <span aria-hidden="true" className="grid place-items-center"><ZenoCore state="ready" size="xs" /></span> Ask Jarvis
           </Link>
         </div>
       </div>
@@ -430,8 +449,8 @@ export function MetricCard({ label, value, caption, change, good = "up", hint, i
       </div>
       {caption ? <div className="mt-2 text-[11px] leading-4 text-slate-500">{caption}</div> : null}
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.055] pt-2.5">
-        {change !== undefined ? <DeltaChip change={change} good={good} /> : <span className="text-[10px] text-slate-600">point in time</span>}
-        {footer ?? (href ? <span className="text-[10px] font-semibold text-slate-600 transition group-hover:text-[#a895ff]">Open →</span> : null)}
+        {change !== undefined ? <DeltaChip change={change} good={good} /> : <span className="text-[10px] text-slate-500">point in time</span>}
+        {footer ?? (href ? <span className="text-[10px] font-semibold text-slate-500 transition group-hover:text-[#a895ff]">Open →</span> : null)}
       </div>
     </>
   );

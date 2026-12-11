@@ -44,16 +44,21 @@ const COLOURS: Record<CoreState, { from: string; to: string; core: string; dot: 
 // Twenty-four dial ticks; every sixth is a long mark.
 const TICKS = Array.from({ length: 24 }, (_, index) => index);
 
-export function ZenoCore({ state, size = "sm", className }: { state: CoreState; size?: "sm" | "lg"; className?: string }) {
+export function ZenoCore({ state, size = "sm", className }: { state: CoreState; size?: "xs" | "sm" | "lg"; className?: string }) {
   // useId can contain characters that are unsafe inside url(#...), so only
   // letters, digits, underscores and hyphens are kept.
   const idBase = useId().replace(/[^A-Za-z0-9_-]/g, "");
   const ringGradientId = `jv-ring-${idBase}`;
   const coreGradientId = `jv-core-${idBase}`;
   const haloGradientId = `jv-halo-${idBase}`;
+  const sphereGradientId = `jv-sphere-${idBase}`;
+  const frontClipId = `jv-front-${idBase}`;
   const reduced = useReducedMotion();
   const colours = COLOURS[state];
   const moving = !reduced;
+  // At header-chip size (24px) the dial ticks and crosshair turn to mud; the
+  // compact mark keeps only the sphere, monogram and orbital rings.
+  const compact = size === "xs";
 
   const outerMotion = moving && (state === "analysing" ? "jv-orbit" : state === "ready" ? "jv-orbit-slow" : undefined);
   const innerMotion = moving && state !== "disabled" && state !== "unavailable" ? "jv-orbit-reverse" : undefined;
@@ -64,7 +69,7 @@ export function ZenoCore({ state, size = "sm", className }: { state: CoreState; 
       viewBox="0 0 120 120"
       role="img"
       aria-label={CORE_LABEL[state]}
-      className={cn(size === "lg" ? "h-44 w-44" : "h-11 w-11", "shrink-0", className)}
+      className={cn(size === "lg" ? "h-44 w-44" : size === "xs" ? "h-6 w-6" : "h-11 w-11", "shrink-0", className)}
     >
       <defs>
         <linearGradient id={ringGradientId} x1="0" y1="0" x2="1" y2="1">
@@ -80,40 +85,57 @@ export function ZenoCore({ state, size = "sm", className }: { state: CoreState; 
           <stop offset="0.55" stopColor={colours.from} stopOpacity="0.1" />
           <stop offset="1" stopColor={colours.to} stopOpacity="0" />
         </radialGradient>
+        {/* The BROKA intelligence sphere: lit from upper-left, deepening to the
+            violet-blue rim, tinted by the state colours like every other part. */}
+        <radialGradient id={sphereGradientId} cx="0.35" cy="0.32" r="0.85">
+          <stop offset="0" stopColor={colours.dot} stopOpacity="0.95" />
+          <stop offset="0.38" stopColor={colours.core} stopOpacity="0.75" />
+          <stop offset="0.72" stopColor={colours.from} stopOpacity="0.55" />
+          <stop offset="1" stopColor={colours.to} stopOpacity="0.35" />
+        </radialGradient>
+        {/* Lower half-plane used to redraw the front arc of each orbital ring
+            over the sphere, so the rings pass in front at the bottom. */}
+        <clipPath id={frontClipId}>
+          <rect x="0" y="60" width="120" height="60" />
+        </clipPath>
       </defs>
 
       {/* The bloom behind the dial. It is decoration: the state is in the label. */}
       <circle cx="60" cy="60" r="58" fill={`url(#${haloGradientId})`} className={cn(moving && styles.halo)} />
 
       {/* Fixed dial: an outer hairline, a crosshair and 24 tick marks. */}
-      <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(195,202,226,0.1)" strokeWidth="1" />
-      <g stroke="rgba(195,202,226,0.16)" strokeWidth="0.7">
-        <line x1="60" y1="4" x2="60" y2="10" />
-        <line x1="60" y1="110" x2="60" y2="116" />
-        <line x1="4" y1="60" x2="10" y2="60" />
-        <line x1="110" y1="60" x2="116" y2="60" />
-      </g>
-      <g className={cn(moving && styles.tickRing)}>
-        {TICKS.map((index) => {
-          const angle = (index / TICKS.length) * Math.PI * 2 - Math.PI / 2;
-          const major = index % 6 === 0;
-          const inner = major ? 44.5 : 46.5;
-          const outer = 49.5;
-          return (
-            <line
-              key={index}
-              x1={60 + inner * Math.cos(angle)}
-              y1={60 + inner * Math.sin(angle)}
-              x2={60 + outer * Math.cos(angle)}
-              y2={60 + outer * Math.sin(angle)}
-              stroke={major ? colours.from : "rgba(195,202,226,0.28)"}
-              strokeOpacity={major ? 0.55 : 1}
-              strokeWidth={major ? 1.1 : 0.6}
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </g>
+      {compact ? null : (
+        <>
+          <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(195,202,226,0.1)" strokeWidth="1" />
+          <g stroke="rgba(195,202,226,0.16)" strokeWidth="0.7">
+            <line x1="60" y1="4" x2="60" y2="10" />
+            <line x1="60" y1="110" x2="60" y2="116" />
+            <line x1="4" y1="60" x2="10" y2="60" />
+            <line x1="110" y1="60" x2="116" y2="60" />
+          </g>
+          <g className={cn(moving && styles.tickRing)}>
+            {TICKS.map((index) => {
+              const angle = (index / TICKS.length) * Math.PI * 2 - Math.PI / 2;
+              const major = index % 6 === 0;
+              const inner = major ? 44.5 : 46.5;
+              const outer = 49.5;
+              return (
+                <line
+                  key={index}
+                  x1={60 + inner * Math.cos(angle)}
+                  y1={60 + inner * Math.sin(angle)}
+                  x2={60 + outer * Math.cos(angle)}
+                  y2={60 + outer * Math.sin(angle)}
+                  stroke={major ? colours.from : "rgba(195,202,226,0.28)"}
+                  strokeOpacity={major ? 0.55 : 1}
+                  strokeWidth={major ? 1.1 : 0.6}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+          </g>
+        </>
+      )}
 
       {/* Outer orbit: the state arc, with a satellite node that travels with it. */}
       <g className={cn("jv-spin-origin", outerMotion)}>
@@ -136,17 +158,35 @@ export function ZenoCore({ state, size = "sm", className }: { state: CoreState; 
         <circle cx="60" cy="21" r="1.5" fill={colours.from} opacity="0.8" />
       </g>
 
-      {/* The core itself: bloom, a fine inner ring and the breathing centre. */}
+      {/* Orbital rings behind the sphere, tilted like the mockup core. */}
+      <g strokeLinecap="round">
+        <ellipse cx="60" cy="60" rx="54" ry="17" fill="none" stroke={`url(#${ringGradientId})`} strokeWidth="2.2" opacity="0.85" transform="rotate(-18 60 60)" />
+        <ellipse cx="60" cy="60" rx="49" ry="12" fill="none" stroke={colours.to} strokeOpacity="0.45" strokeWidth="1.1" transform="rotate(14 60 60)" />
+      </g>
+
+      {/* The core itself: bloom, the lit sphere and the BROKA monogram. */}
       <circle cx="60" cy="60" r="28" fill={`url(#${coreGradientId})`} />
-      <circle cx="60" cy="60" r="14" fill="none" stroke={colours.from} strokeOpacity="0.24" strokeWidth="0.8" strokeDasharray="1 4" />
-      <circle
-        cx="60"
-        cy="60"
-        r="8"
-        fill={colours.dot}
-        className={cn("origin-center", dotMotion)}
+      <circle cx="60" cy="60" r="26" fill={`url(#${sphereGradientId})`} stroke={colours.from} strokeOpacity="0.5" strokeWidth="0.8" />
+      {compact ? null : (
+        <circle cx="60" cy="60" r="30" fill="none" stroke={colours.from} strokeOpacity="0.24" strokeWidth="0.8" strokeDasharray="1 4" />
+      )}
+      <path
+        d="M52 46 V74 M52 46 H61 a7 7 0 0 1 0 14 H52 M52 60 H63.5 a7 7 0 0 1 0 14 H52"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.92"
+        strokeWidth={compact ? 6 : 4.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cn(dotMotion)}
         style={{ transformOrigin: "60px 60px" }}
       />
+
+      {/* Front arcs: the same rings redrawn over the sphere's lower half. */}
+      <g clipPath={`url(#${frontClipId})`} strokeLinecap="round" aria-hidden="true">
+        <ellipse cx="60" cy="60" rx="54" ry="17" fill="none" stroke={`url(#${ringGradientId})`} strokeWidth="2.2" opacity="0.9" transform="rotate(-18 60 60)" />
+        <ellipse cx="60" cy="60" rx="49" ry="12" fill="none" stroke={colours.to} strokeOpacity="0.5" strokeWidth="1.1" transform="rotate(14 60 60)" />
+      </g>
     </svg>
   );
 }

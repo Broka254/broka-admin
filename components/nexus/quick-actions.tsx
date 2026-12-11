@@ -2,7 +2,6 @@
 
 import {
   BarChart3,
-  Bot,
   FileText,
   Gauge,
   MessageSquareWarning,
@@ -12,6 +11,8 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+
+import { ZenoCore } from "@/components/jarvis/core/zeno-core";
 
 const ACTIONS = [
   { href: "/intelligence", label: "Investigate", hint: "Founder intelligence", icon: Radar, accent: "text-[#c9beff]" },
@@ -47,7 +48,7 @@ export function NexusQuickActions({ className }: { className?: string }) {
           })}
         </div>
         <Link href="/assistant" className="nx-jarvis-chip focus-ring mt-2.5">
-          <Bot size={13} className="text-[#c9beff]" aria-hidden="true" />
+          <span aria-hidden="true" className="grid shrink-0 place-items-center"><ZenoCore state="ready" size="xs" /></span>
           Launch Jarvis workspace
           <BarChart3 size={11} className="ml-auto text-slate-600" aria-hidden="true" />
         </Link>

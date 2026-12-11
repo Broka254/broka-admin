@@ -879,8 +879,11 @@ body {
   gap: 0.6rem;
   height: var(--nx-header-height);
   padding: 0 0.9rem;
-  border-bottom: 1px solid rgb(190 203 232 / 0.08);
-  background: linear-gradient(180deg, rgb(4 6 14 / 0.96), rgb(4 6 14 / 0.78));
+  border-bottom: 1px solid rgb(190 203 232 / 0.1);
+  /* Near-opaque on purpose: the translucent AURORA stops let scrolled page
+     text bleed through behind the toolbar buttons (see mobile screenshots). */
+  background: linear-gradient(180deg, rgb(5 7 16 / 0.99), rgb(5 7 16 / 0.97));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   backdrop-filter: blur(20px) saturate(1.2);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
 }
@@ -904,20 +907,25 @@ body {
   border-color: rgb(var(--nexus-violet-rgb) / 0.45);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 3px rgb(var(--nexus-violet-rgb) / 0.1);
 }
-.nx-icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 0.7rem;
-  border: 1px solid rgb(190 203 232 / 0.1);
-  background: rgb(255 255 255 / 0.025);
-  color: #aab5cb;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+/* Layered under utilities on purpose: unlayered CSS beats Tailwind's layered
+   `hidden`/`lg:hidden`/`xl:grid`, which leaked the mobile menu button onto
+   desktop and the panel toggle onto phones. */
+@layer components {
+  .nx-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 0.7rem;
+    border: 1px solid rgb(190 203 232 / 0.1);
+    background: rgb(255 255 255 / 0.025);
+    color: #aab5cb;
+    transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+  }
+  .nx-icon-btn:hover { color: #fff; border-color: rgb(var(--nexus-violet-rgb) / 0.4); background: rgb(var(--nexus-violet-rgb) / 0.1); }
+  .nx-icon-btn:focus-visible { outline: 2px solid var(--nexus-violet); outline-offset: 2px; }
 }
-.nx-icon-btn:hover { color: #fff; border-color: rgb(var(--nexus-violet-rgb) / 0.4); background: rgb(var(--nexus-violet-rgb) / 0.1); }
-.nx-icon-btn:focus-visible { outline: 2px solid var(--nexus-violet); outline-offset: 2px; }
 .nx-jarvis-btn {
   display: inline-flex;
   align-items: center;
@@ -1021,6 +1029,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .nx-metric__spark { height: 34px; margin: 0.35rem -0.1rem -0.2rem; opacity: 0.95; }
+@media (max-width: 639px) {
+  /* Two-across KPI tiles on phones: keep the value inside its tile. */
+  .nx-metric__value { font-size: 1.3rem; }
+  .nx-metric__icon { width: 28px; height: 28px; }
+}
 
 /* ── Command hero ───────────────────────────────────────────────────────── */
 .nx-hero {

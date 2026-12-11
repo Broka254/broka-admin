@@ -205,7 +205,7 @@ function ActiveUsersTrend({ from, to }: { from: string; to: string }) {
               contentStyle={{ background: "#13182b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12, color: "#f7f7fc" }}
             />
             <Area
-              type="monotone"
+              type="linear"
               dataKey="v"
               name="Active accounts"
               stroke="#8b75ff"

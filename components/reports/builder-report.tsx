@@ -103,7 +103,7 @@ function SeriesChart({ series }: { series: BuilderSeries }) {
               <XAxis dataKey="t" tickFormatter={(value: string) => formatShortDate(value)} axisLine={{ stroke: "rgba(190,203,232,0.16)" }} minTickGap={24} {...axis} />
               <YAxis axisLine={false} width={56} {...axis} />
               <Tooltip labelFormatter={(value: string) => formatShortDate(String(value))} contentStyle={tooltipStyle} />
-              <Line type="monotone" dataKey="v" name={series.label} stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+              <Line type="linear" dataKey="v" name={series.label} stroke="#a895ff" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
             </LineChart>
           )}
         </ResponsiveContainer>

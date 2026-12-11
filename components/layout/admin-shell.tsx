@@ -17,6 +17,7 @@ import { useAlertsStream } from "@/hooks/use-alerts-stream";
 import { useAdminResource } from "@/hooks/use-admin-resource";
 import type { AdminIdentity } from "@/types/broka";
 import { InfoTip } from "@/components/ui/tooltip";
+import { ZenoCore } from "@/components/jarvis/core/zeno-core";
 import { JarvisContextPanel } from "@/components/nexus/jarvis-context";
 import { workspaceContextFor } from "@/lib/nexus/workspace-context";
 
@@ -479,7 +480,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
               <InfoTip label="Backend connectivity">{apiBadge.detail}</InfoTip>
             </span>
             <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
-              <Bot size={16} aria-hidden="true" />
+              <span aria-hidden="true" className="grid place-items-center"><ZenoCore state="ready" size="xs" /></span>
               <span className="hidden sm:inline">Jarvis</span>
               <span className="nx-pulse-dot" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
             </button>

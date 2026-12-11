@@ -195,7 +195,8 @@ export function NexusPlatformOverview({
                     minTickGap={26}
                   />
                   <YAxis
-                    domain={[(min: number) => Math.max(0, Math.floor(min * 0.85)), "auto"]}
+                    domain={[0, "dataMax"]}
+                    allowDecimals={false}
                     tickFormatter={(value: number) => compactNumber(value)}
                     tick={{ fill: "#8491ac", fontSize: 10 }}
                     axisLine={false}
@@ -203,6 +204,7 @@ export function NexusPlatformOverview({
                     width={44}
                   />
                   <Tooltip
+                    wrapperStyle={{ zIndex: 30 }}
                     labelFormatter={(value) => formatShortDate(String(value))}
                     formatter={(value, name) => {
                       const definition = SERIES_DEFS.find((entry) => entry.key === name);
@@ -221,7 +223,7 @@ export function NexusPlatformOverview({
                   {visible.map((definition) => (
                     <Area
                       key={definition.key}
-                      type="monotone"
+                      type="linear"
                       dataKey={definition.key}
                       name={definition.key}
                       stroke={definition.color}

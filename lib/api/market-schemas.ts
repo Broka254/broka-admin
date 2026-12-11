@@ -182,3 +182,21 @@ export const MarketModelsSchema = z.object({
   definitions: z.record(z.string(), z.string()),
 }).passthrough();
 export type MarketModels = z.infer<typeof MarketModelsSchema>;
+
+export const MarketOverviewSchema = z.object({
+  window: z.object({
+    start: z.string(),
+    end: z.string(),
+    days: z.number().int().positive(),
+  }),
+  live_listings: count,
+  new_listings: count,
+  deals_agreed: count,
+  deals_completed: count,
+  gmv_kes: z.number().nonnegative(),
+  avg_deal_kes: z.number().nonnegative().nullable(),
+  disputes_opened: count,
+  active_stores: count,
+  generated_at: z.string(),
+});
+export type MarketOverview = z.infer<typeof MarketOverviewSchema>;

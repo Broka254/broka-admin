@@ -15,7 +15,7 @@ describe("account status rules", () => {
   it("names each state in words an administrator can act on", () => {
     expect(statusLabel({ status: "active", suspended_until: null })).toBe("Active");
     expect(statusLabel({ status: "restricted", suspended_until: null })).toMatch(/cannot transact/);
-    expect(statusLabel({ status: "suspended", suspended_until: null })).toBe("Suspended: permanent");
+    expect(statusLabel({ status: "suspended", suspended_until: null })).toBe("Banned (permanent)");
     expect(statusLabel({ status: "suspended", suspended_until: "2026-12-01T00:00:00Z" })).toMatch(/^Suspended until /);
   });
 

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { ListingFunnelTiles } from "@/components/intelligence/listing-analytics";
-import { Chip, DataFreshness, DeltaChip, DetailDrawer, PageHeader, Panel, Segmented } from "@/components/intelligence/visuals";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Chip, DataFreshness, DeltaChip, DetailDrawer, PageHeader, Panel, Segmented, StatTile } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
 import { useAnomalyScan, useMarketListing } from "@/hooks/use-market";
 import type { MarketAnomaly, MarketListingRow } from "@/lib/api/market-schemas";
 import { downloadCSV } from "@/lib/csv";
+import { formatCompact } from "@/lib/format";
 import { formatCount, formatDuration, formatMinutes, formatPctValue, signalMeta } from "@/lib/intelligence";
 import {
   MARKET_WINDOWS, MAX_CUSTOM_RANGE_DAYS, RANKING_OPTIONS, buildMarketQuery, customRangeError, defaultCustomRange,
@@ -211,6 +213,40 @@ function useDemand(days: number) {
   return { demand, missing, categories, geography, categoryLabels, countyLabels };
 }
 
+function MarketOverviewStrip({ query }: { query: URLSearchParams | null }) {
+  const overview = useAdminResource("marketOverview", query ?? undefined, query !== null);
+  if (query === null || overview.isLoading || overview.isError || !overview.data) return null;
+  const d = overview.data;
+  return (
+    <section aria-label="Marketplace overview" className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatTile
+        label="Live listings"
+        value={formatCount(d.live_listings)}
+        caption={`${formatCount(d.new_listings)} new in window`}
+        hint="Active listings currently live on BROKA."
+      />
+      <StatTile
+        label="Deals agreed"
+        value={formatCount(d.deals_agreed)}
+        caption={`${formatCount(d.deals_completed)} completed`}
+        hint="Deals that reached an agreed price in this window."
+      />
+      <StatTile
+        label="Window GMV"
+        value={formatCompact(d.gmv_kes * 100)}
+        caption={d.avg_deal_kes !== null ? `Avg ${formatCompact(d.avg_deal_kes * 100)} per deal` : "No agreed deals"}
+        hint="Gross merchandise value of agreed deals in this window."
+      />
+      <StatTile
+        label="Active stores & disputes"
+        value={formatCount(d.active_stores)}
+        caption={`${formatCount(d.disputes_opened)} dispute${d.disputes_opened === 1 ? "" : "s"} opened in window`}
+        hint="Non-deleted stores on the platform and disputes opened during the selected window."
+      />
+    </section>
+  );
+}
+
 function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDemand>; days: number; custom: boolean }) {
   const { demand, missing, categories, geography } = state;
   const scope = `Last ${days} days ending now, against the ${days} days before.${custom ? " Demand is measured over rolling windows, so the custom dates set only its length." : ""}`;
@@ -246,6 +282,21 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
                 {data.growth.falling.map((label) => <Chip key={`down-${label}`} tone="warning">Falling · {label}</Chip>)}
               </div>
             ) : <p className="mb-3 text-[11px] text-slate-500">No category with enough demand before moved enough to call rising or falling.</p>}
+            {data.categories.length > 0 ? (
+              <div className="mb-4 h-52 w-full rounded-xl border border-white/[0.06] bg-black/20 p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.categories.slice(0, 8).map((r) => ({ name: r.label.slice(0, 14), Demand: r.demand, Supply: r.supply_live }))} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                    <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ backgroundColor: "#0b0e1a", borderColor: "rgba(255,255,255,0.12)", borderRadius: 8, fontSize: 11 }} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="Demand" fill="#8b75ff" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Supply" fill="#34d399" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : null}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[620px] text-xs">
                 <caption className="sr-only">Demand by category against the window before</caption>
@@ -272,7 +323,23 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
       </Panel>
       <Panel eyebrow="Demand" title="By county" description={data?.definitions.county ?? "The listing's county. Buyers' own locations are not used."} tag="MKT/DM2">
         {demand.isLoading ? <ResourceState state="loading" message="Measuring demand…" /> : demand.isError ? <Unavailable error={demand.error} retry={() => void demand.refetch()} what="Geographic demand" /> : data ? (
-          <div className="overflow-x-auto">
+          <div className="space-y-4">
+            {data.counties.length > 0 ? (
+              <div className="h-52 w-full rounded-xl border border-white/[0.06] bg-black/20 p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.counties.slice(0, 8).map((r) => ({ name: r.label.slice(0, 14), Threads: r.buyer_threads, Supply: r.supply_live }))} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                    <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ backgroundColor: "#0b0e1a", borderColor: "rgba(255,255,255,0.12)", borderRadius: 8, fontSize: 11 }} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="Threads" fill="#55ddf2" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Supply" fill="#34d399" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : null}
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-xs">
               <caption className="sr-only">Buyer conversations and supply by county against the window before</caption>
               <thead><tr><Th>County</Th><Th right>Buyer threads</Th><Th right>Change</Th><Th right>Live listings</Th><Th right>Threads per listing</Th><Th right>New listings (before)</Th><Th right>Stores</Th></tr></thead>
@@ -291,6 +358,7 @@ function DemandPanels({ state, days, custom }: { state: ReturnType<typeof useDem
               </tbody>
             </table>
             {!data.counties.length ? <p className="mt-2 text-sm text-slate-500">No county had listings or buyer conversations in this window.</p> : null}
+          </div>
           </div>
         ) : null}
       </Panel>
@@ -428,6 +496,8 @@ export function MarketView() {
           {rangeError ? <p role="alert" className="w-full text-[11px] text-rose-200">{rangeError}</p> : null}
         </div>
       ) : null}
+
+      <MarketOverviewStrip query={performanceQuery} />
 
       <Panel
         tag="MKT/RK"

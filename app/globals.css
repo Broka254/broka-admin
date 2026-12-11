@@ -485,19 +485,7 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
    opacity come from --hud-frame-color so a surface can tune its own frame. */
 .hud-frame { position: relative; }
 .hud-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  --seg: var(--hud-frame-color, rgb(var(--hud-violet-rgb) / 0.4));
-  background-image:
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg));
-  background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px;
-  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
-  background-repeat: no-repeat;
+  content: none;
 }
 .hud-frame--cyan { --hud-frame-color: rgb(var(--hud-cyan-rgb) / 0.42); }
 .hud-frame--amber { --hud-frame-color: rgb(var(--hud-amber-rgb) / 0.45); }
@@ -873,16 +861,17 @@ body {
 .nx-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  height: var(--nx-header-height);
-  padding: 0 0.9rem;
-  border-bottom: 1px solid rgb(190 203 232 / 0.08);
-  background: linear-gradient(180deg, rgb(4 6 14 / 0.96), rgb(4 6 14 / 0.78));
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  height: 64px;
+  padding: 0 0.85rem;
+  border-bottom: 1px solid rgb(190 203 232 / 0.1);
+  background: rgb(5 7 15 / 0.95);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
 }
 @media (min-width: 640px) { .nx-header { padding: 0 1.25rem; } }
 @media (min-width: 1024px) { .nx-header { padding: 0 1.5rem; height: 80px; } }
@@ -1643,22 +1632,9 @@ body {
     inset 0 1px 0 rgb(255 255 255 / 0.055),
     var(--aurora-glow);
 }
-/* Corner brackets: eight background-drawn segments, no extra markup. */
+/* Sleek top-edge glass sheen without noisy corner brackets. */
 .nx-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  --seg: rgb(var(--aurora-violet-rgb) / 0.38);
-  background-image:
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg)),
-    linear-gradient(var(--seg), var(--seg)), linear-gradient(var(--seg), var(--seg));
-  background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px;
-  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
-  background-repeat: no-repeat;
+  content: none;
 }
 .nx-metric {
   border-radius: 1.15rem;
@@ -1811,4 +1787,109 @@ body {
   stroke: #070916;
   stroke-width: 1.5;
   filter: drop-shadow(0 0 6px rgb(var(--aurora-cyan-rgb) / 0.75));
+}
+
+
+/* ── BROKA NEXUS color-coded KPI cards ──────────────────────────────────── */
+.nx-kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1px solid rgb(var(--kpi-rgb, 148 123 255) / 0.28);
+  background:
+    radial-gradient(120% 100% at 15% 0%, rgb(var(--kpi-rgb, 148 123 255) / 0.24), transparent 62%),
+    linear-gradient(155deg, rgb(18 24 44 / 0.94), rgb(8 11 22 / 0.98));
+  padding: 1rem 1.05rem 0.9rem;
+  box-shadow:
+    0 20px 48px -18px rgb(0 0 0 / 0.65),
+    0 0 28px -8px rgb(var(--kpi-rgb, 148 123 255) / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.nx-kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--kpi-rgb, 148 123 255) / 0.8), transparent);
+  pointer-events: none;
+}
+.nx-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--kpi-rgb, 148 123 255) / 0.5);
+  box-shadow:
+    0 24px 56px -18px rgb(0 0 0 / 0.7),
+    0 0 38px -6px rgb(var(--kpi-rgb, 148 123 255) / 0.32),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.nx-kpi-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--kpi-rgb, 148 123 255) / 0.42);
+  background: linear-gradient(145deg, rgb(var(--kpi-rgb, 148 123 255) / 0.34), rgb(var(--kpi-rgb, 148 123 255) / 0.12));
+  color: #ffffff;
+  box-shadow: 0 6px 20px -4px rgb(var(--kpi-rgb, 148 123 255) / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.nx-kpi-violet { --kpi-rgb: 148 123 255; }
+.nx-kpi-blue { --kpi-rgb: 56 189 248; }
+.nx-kpi-emerald { --kpi-rgb: 56 217 165; }
+.nx-kpi-amber { --kpi-rgb: 245 158 11; }
+.nx-kpi-rose { --kpi-rgb: 255 113 141; }
+
+/* ── Mobile bottom navigation bar ───────────────────────────────────────── */
+.nx-bottom-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 35;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(var(--nexus-violet-rgb) / 0.22);
+  background: rgb(5 7 15 / 0.96);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.6);
+}
+.nx-bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border-radius: 0.75rem;
+  padding: 0.4rem 0.25rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: #8491ac;
+  transition: color 160ms ease, background 160ms ease;
+}
+.nx-bottom-nav-item[aria-current="page"] {
+  color: #ffffff;
+  background: linear-gradient(180deg, rgb(var(--nexus-violet-rgb) / 0.22), rgb(var(--nexus-cyan-rgb) / 0.08));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.nx-bottom-nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--nexus-violet), var(--nexus-cyan));
+  box-shadow: 0 0 10px rgb(var(--nexus-cyan-rgb) / 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-kpi-card:hover { transform: none !important; }
+}
+@media print {
+  .nx-bottom-nav { display: none !important; }
 }

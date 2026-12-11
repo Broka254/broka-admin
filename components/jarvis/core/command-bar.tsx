@@ -65,7 +65,7 @@ export function ZenoCommandBar() {
   const core = coreStateFor({ availability: jarvis.availability, investigating: analysing });
   const elapsed = analysing && jarvis.activity.startedAt !== null ? Math.max(0, Math.floor((now - jarvis.activity.startedAt) / 1000)) : 0;
   const inputDisabled = !jarvis.canAsk || analysing;
-  const placeholder = jarvis.availability === "disabled" ? "Zeno is not enabled on this deployment" : section.placeholder;
+  const placeholder = jarvis.availability === "disabled" ? "Zeno unavailable on this deployment" : section.placeholder;
 
   let statusLine: string;
   if (analysing) {
@@ -82,7 +82,7 @@ export function ZenoCommandBar() {
   }
 
   return (
-    <section aria-label="Zeno command bar" className="jv-glass-raised sticky top-[4.25rem] z-20 overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.4)]">
+    <section aria-label="Zeno command bar" className="jv-glass-raised sticky top-[4.15rem] z-20 overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.4)]">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/55 to-transparent"
@@ -97,7 +97,7 @@ export function ZenoCommandBar() {
         <div className="hidden min-w-0 flex-1 sm:block">
           <div className="flex items-center gap-2">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a895ff]">Zeno · {section.label}</p>
-            <span className="serial hidden md:inline">{`CMD/${section.key.toUpperCase()}`}</span>
+            
           </div>
           <p className="truncate font-mono text-[11px] text-slate-400" aria-live="polite">
             {statusLine}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { COMMAND_INPUT_ID, ZenoCommandBar } from "@/components/jarvis/core/command-bar";
@@ -9,15 +9,15 @@ import { JARVIS_SECTIONS, sectionForPath } from "@/lib/jarvis/sections";
 import { cn } from "@/lib/utils";
 
 /**
- * The shell every Jarvis section shares: Zeno's command bar on top, a compact
- * section strip on narrow screens (the sidebar carries the same list on desktop),
- * and a short entrance on each section change.
+ * The shell every Jarvis section shares: Zeno's command bar on top, a clean
+ * non-clipping section switcher on narrow screens, and a smooth entrance.
  */
 export function JarvisFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const active = sectionForPath(pathname);
 
-  // "/" focuses Zeno's input from anywhere outside a field, a common command-centre gesture.
+  // "/" focuses Zeno's input from anywhere outside a field.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -33,41 +33,51 @@ export function JarvisFrame({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const activeIndex = JARVIS_SECTIONS.findIndex((section) => section.key === active.key);
-
   return (
-    <div className="mx-auto w-full max-w-[1720px] space-y-6 pb-12">
+    <div className="mx-auto w-full max-w-[1720px] space-y-5 pb-8">
       <ZenoCommandBar />
 
-      <nav aria-label="Jarvis sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
-        {JARVIS_SECTIONS.map((section, index) => {
-          const current = section.key === active.key;
-          return (
-            <Link
-              key={section.key}
-              href={section.href}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "focus-ring shrink-0 rounded-full border px-3 py-1.5 text-xs! font-semibold transition",
-                current
-                  ? "border-[#8b75ff]/45 bg-gradient-to-r from-[#8b75ff]/20 to-[#54d7e9]/10 text-[#ded8ff] shadow-[0_0_20px_rgba(139,117,255,0.22)]"
-                  : "border-white/10 text-slate-400 hover:-translate-y-px hover:border-white/20 hover:text-slate-100",
-              )}
-            >
-              <span aria-hidden="true" className="mr-1.5 font-mono text-[9px] opacity-60">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              {section.label}
-            </Link>
-          );
-        })}
+      {/* Mobile / tablet section switcher: compact wrap grid + select, never clips horizontally */}
+      <nav aria-label="Jarvis sections" className="lg:hidden">
+        <div className="sm:hidden">
+          <label htmlFor="jarvis-mobile-section" className="sr-only">Switch Jarvis workspace</label>
+          <select
+            id="jarvis-mobile-section"
+            value={active.href}
+            onChange={(event) => router.push(event.target.value)}
+            className="focus-ring w-full rounded-xl border border-[#947bff]/30 bg-[#0b1020] px-3.5 py-2.5 text-xs font-semibold text-white"
+          >
+            {JARVIS_SECTIONS.map((section, index) => (
+              <option key={section.key} value={section.href}>
+                {String(index + 1).padStart(2, "0")} · {section.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="hidden flex-wrap gap-1.5 sm:flex">
+          {JARVIS_SECTIONS.map((section, index) => {
+            const current = section.key === active.key;
+            return (
+              <Link
+                key={section.key}
+                href={section.href}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "focus-ring rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+                  current
+                    ? "border-[#947bff]/50 bg-gradient-to-r from-[#947bff]/25 to-[#55ddf2]/15 text-white shadow-[0_0_20px_rgba(148,123,255,0.22)]"
+                    : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-slate-100",
+                )}
+              >
+                <span aria-hidden="true" className="mr-1.5 font-mono text-[9px] opacity-60">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {section.label}
+              </Link>
+            );
+          })}
+        </div>
       </nav>
-
-      <div aria-hidden="true" className="flex items-center gap-3 px-1">
-        <span className="serial shrink-0">{`SECTOR ${String(activeIndex + 1).padStart(2, "0")}/${String(JARVIS_SECTIONS.length).padStart(2, "0")} · ${active.key.toUpperCase()}`}</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial hidden shrink-0 sm:inline">AURORA DECK</span>
-      </div>
 
       <div key={pathname} className="deck-enter">
         {children}

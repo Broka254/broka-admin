@@ -213,7 +213,7 @@ export function ComplaintsDesk() {
           <StatTile label="Past deadline" value={formatCount(s.sla_breached)} caption={s.sla_breached_urgent ? `${s.sla_breached_urgent} urgent` : "none urgent"} accent={s.sla_breached ? "text-rose-300" : "text-emerald-300"} />
           <StatTile label="Oldest waiting" value={formatDuration(s.oldest_unanswered_hours)} caption="for a first reply" />
           <StatTile label="Median first reply" value={formatDuration(s.median_response_hours_90d)} caption="last 90 days" accent="text-[#a895ff]" />
-          <div className="hud-frame hud-frame--dim stat-tile">
+          <div className="nx-kpi-card nx-kpi-amber">
             <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">Filed this week</p>
             <p className="mt-3 font-display text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">{formatCount(s.filed_last_7d)}</p>
             <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500"><DeltaChip change={filedChange} good="down" label="vs the 7 days before" /><span>prev {formatCount(s.filed_previous_7d)}</span></div>
@@ -248,7 +248,7 @@ export function ComplaintsDesk() {
           <div className="hud-frame hud-frame--dim deck-surface relative px-3 py-2.5">
             <div className="mb-2 flex items-center gap-3" aria-hidden="true">
               <span className="serial shrink-0">TRIAGE QUEUE</span>
-              <span className="coord-ticks min-w-0 flex-1" />
+              
               <span className="serial hidden shrink-0 sm:inline">{QUEUES.find((entry) => entry.value === queue)?.label ?? queue}</span>
             </div>
             <nav className="flex flex-wrap gap-2" aria-label="Queues">

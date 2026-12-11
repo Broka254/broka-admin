@@ -2,7 +2,6 @@
 
 import {
   ArrowUpRight,
-  Bot,
   CircleAlert,
   Loader2,
   MessageSquareWarning,
@@ -21,6 +20,7 @@ import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource"
 import type { Insight, InsightSeverity } from "@/lib/api/intelligence-schemas";
 import { SEVERITY_META, SEVERITY_ORDER, isInternalHref, relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
+import { JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
 
 const SEVERITY_RANK: Record<InsightSeverity, number> = Object.fromEntries(
   SEVERITY_ORDER.map((severity, index) => [severity, index]),
@@ -108,13 +108,11 @@ export function JarvisContextPanel({
   }
 
   return (
-    <aside className={cn("nx-jarvis hud-frame hud-frame--spectrum flex flex-col", className)} aria-labelledby="jarvis-context-title">
+    <aside className={cn("nx-jarvis flex flex-col", className)} aria-labelledby="jarvis-context-title">
       <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-60" />
       <div className="relative flex items-start justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="nx-jarvis-orb" aria-hidden="true">
-            <Bot size={19} className="text-white/90" />
-          </span>
+<JarvisOrbBadge size={40} tone={state === "error" ? "attention" : state === "unavailable" ? "unavailable" : state === "loading" ? "checking" : "idle"} />
           <div className="min-w-0">
             <h2 id="jarvis-context-title" className="flex items-center gap-1.5 font-display text-[13px] font-bold tracking-[-0.01em] text-white">
               Jarvis
@@ -135,9 +133,7 @@ export function JarvisContextPanel({
 
       <div className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3.5">
         <div className="flex items-start gap-2.5">
-          <span className="nx-jarvis-orb !h-8 !w-8 shrink-0" aria-hidden="true">
-            <Bot size={14} className="text-white/90" />
-          </span>
+<JarvisOrbBadge size={30} tone="idle" className="mt-0.5" />
           <p className="nx-jarvis-bubble min-w-0">
             {state === "loading" ? (
               <span className="inline-flex items-center gap-2 text-slate-400"><Loader2 size={12} className="animate-spin" aria-hidden="true" />Reading the rule engine…</span>
@@ -198,7 +194,7 @@ export function JarvisContextPanel({
               <Store size={13} className="text-[#8fe6f5]" aria-hidden="true" /> Marketplace intelligence <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
             </Link>
             <Link href="/assistant" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
-              <Bot size={13} className="text-[#c9beff]" aria-hidden="true" /> Open the Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+              <JarvisOrbBadge size={16} /> Open the Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -256,7 +252,7 @@ export function JarvisContextLine({ label, detail }: { label: string; detail: st
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#947bff]/20 bg-[#947bff]/[0.06] px-3 py-2">
       <span className="grid h-6 w-6 place-items-center rounded-full border border-[#947bff]/40 bg-[#947bff]/15 text-[#ded8ff]" aria-hidden="true">
-        <Bot size={12} />
+        <JarvisOrbBadge size={14} />
       </span>
       <p className="text-[11px] font-semibold text-slate-200">{label}</p>
       <span className="hidden h-3 w-px bg-white/10 sm:block" aria-hidden="true" />

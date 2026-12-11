@@ -45,16 +45,13 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="hud-frame hud-frame--spectrum deck-surface deck-surface--raised scan-host relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-black/35 backdrop-blur-xl sm:p-7">
+    <form onSubmit={handleSubmit} className="nx-panel relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7">
       <span className="scan-pass" aria-hidden="true" />
       <span className="beam" aria-hidden="true" />
-      <span className="hud-tag hud-tag--right" aria-hidden="true">BRK / AUTH</span>
+      
       <div className="spectrum-rule pointer-events-none absolute inset-x-16 top-0" aria-hidden="true" />
 
-      <div className={`relative flex items-center justify-between gap-3 ${styles.step} ${styles["step-1"]}`} aria-hidden="true">
-        <span className="serial flex items-center gap-2"><span className="hud-sigil" />Access · terminal 01</span>
-        <span className="serial hidden sm:inline">HttpOnly · session</span>
-      </div>
+
 
       <div className={`relative mb-5 mt-3 h-[3px] overflow-hidden rounded-full bg-white/[0.05] ${styles.step} ${styles["step-2"]}`} aria-hidden="true">
         <span className={`block h-full w-full origin-left rounded-full bg-gradient-to-r from-[#8b75ff] via-[#54d7e9] to-[#8b75ff] ${styles["boot-bar"]}`} />
@@ -69,10 +66,10 @@ export function LoginForm() {
       <div className={`mt-6 ${styles.step} ${styles["step-4"]}`}>
         <button disabled={status === "loading"} className="glint deck-button h-11 w-full justify-center px-4 text-sm font-bold disabled:cursor-wait disabled:opacity-70">{status === "loading" ? "Verifying access…" : "Continue to Control Center"}<ArrowRight size={16} /></button>
       </div>
-      <div className={`mt-5 flex gap-2 border-t border-white/[0.07] pt-4 text-[11px] leading-5 text-slate-500 ${styles.step} ${styles["step-5"]}`}><ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-300" />Only accounts verified by <code className="mx-1 rounded bg-white/[0.05] px-1 text-slate-300">/auth/me</code> with administrative access can enter. Access tokens remain in HttpOnly cookies.</div>
+      <div className={`mt-5 flex items-start gap-2.5 border-t border-white/[0.07] pt-4 text-[11.5px] leading-5 text-slate-400 ${styles.step} ${styles["step-5"]}`}><ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-300" /><p className="min-w-0 flex-1">Only accounts verified by <code className="rounded bg-white/[0.07] px-1.5 py-0.5 text-slate-200">/auth/me</code> with administrative access can enter. Access tokens remain in HttpOnly cookies.</p></div>
       <p className={`mt-4 flex items-center gap-2 serial ${styles.step} ${styles["step-5"]}`} aria-hidden="true">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-        BROKA ADMIN · CONTROL CENTER
+        BROKA NEXUS · COMMAND PLATFORM
         <span className={`inline-block h-3 w-1.5 bg-[#54d7e9]/80 ${styles.cursor}`} />
       </p>
     </form>

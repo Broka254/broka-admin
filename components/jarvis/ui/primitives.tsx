@@ -38,13 +38,14 @@ export function GlassPanel({
   as?: "section" | "div" | "article" | "aside";
 }) {
   const Tag = as;
+  void framed;
   return (
     <Tag
       aria-labelledby={labelledBy}
       className={cn(
         "jv-glass relative",
         raised && "jv-glass-raised",
-        framed && "hud-frame hud-frame--spectrum",
+        
         "p-5 sm:p-6",
         className,
       )}
@@ -80,7 +81,7 @@ export function SectionHeader({
           <h2 id={id} className="min-w-0 font-display text-lg font-bold tracking-[-0.03em] text-white sm:text-xl">
             {title}
           </h2>
-          <span className="coord-ticks hidden min-w-0 flex-1 sm:block" aria-hidden="true" />
+          
         </div>
         {description ? <p className="max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
         {meta ? <div className="flex flex-wrap items-center gap-2 pt-1">{meta}</div> : null}
@@ -114,11 +115,7 @@ export function PageHeading({
         <h1 className="font-display text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">{title}</h1>
         {description ? <p className="max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
         {meta ? <div className="flex flex-wrap items-center gap-2 pt-1">{meta}</div> : null}
-        <div className="flex items-center gap-3 pt-2" aria-hidden="true">
-          <span className="serial shrink-0">ZENO / JARVIS</span>
-          <span className="coord-ticks min-w-0 flex-1" />
-          <span className="serial hidden shrink-0 sm:inline">AURORA DECK</span>
-        </div>
+
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -191,7 +188,7 @@ export function MetricTile({ label, row, href }: { label: string; row: MetricRow
   }
 
   return (
-    <article className="jv-glass hud-frame hud-frame--dim relative flex min-h-[9.5rem] flex-col gap-3 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:shadow-[0_20px_44px_-18px_rgba(139,117,255,0.4)]">
+    <article className="nx-kpi-card nx-kpi-violet relative flex min-h-[9.5rem] flex-col gap-3 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:shadow-[0_20px_44px_-18px_rgba(139,117,255,0.4)]">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/55 to-transparent"
@@ -250,7 +247,7 @@ export function SignalCard({
   const entries = evidenceEntries(insight.evidence, 3);
   const action = insight.action && isInternalHref(insight.action.href) ? insight.action : null;
   return (
-    <article className="jv-glass hud-frame hud-frame--dim relative flex flex-col gap-3 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 hover:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.7)]">
+    <article className="jv-glass relative flex flex-col gap-3 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 hover:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.7)]">
       <span aria-hidden="true" className={cn("absolute inset-y-4 left-0 w-px rounded-full", SIGNAL_RAIL[tone])} />
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]", toneChip(tone))}>

@@ -68,7 +68,7 @@ function AlertCard({ alert }: { alert: AdminAlert }) {
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600"><span className="rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono">{alert.kind}</span>{alert.acknowledged_by ? <span>acknowledged by <span className="font-mono text-slate-500">{alert.acknowledged_by}</span></span> : <span>not acknowledged</span>}</p>
           <div className="mt-2 flex items-center gap-2" aria-hidden="true">
             <span className="serial">ALERT/{String(alert.id).slice(0, 8)}</span>
-            <span className="coord-ticks min-w-0 flex-1" />
+            
             <span className="serial">{alert.severity.toUpperCase()}</span>
           </div>
         </div>
@@ -146,15 +146,15 @@ export function AlertCenter() {
       />
 
       <section className="grid grid-cols-3 gap-3" aria-label="Alert summary">
-        <div className="stat-tile hud-frame hud-frame--spectrum"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">In view</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-white">{items.length}</p><p className="mt-1 text-[10px] text-slate-500">{status === "all" ? "all statuses" : status} · {severity === "all" ? "all severities" : severity}</p></div>
-        <div className="stat-tile hud-frame hud-frame--spectrum"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">High / critical</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-rose-300">{critical}</p><p className="mt-1 text-[10px] text-slate-500">in the current filter</p></div>
-        <div className="stat-tile hud-frame hud-frame--spectrum"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">Unread</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-[#ded8ff]">{unread}</p><p className="mt-1 text-[10px] text-slate-500">per the persisted feed</p></div>
+        <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">In view</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-white">{items.length}</p><p className="mt-1 text-[10px] text-slate-500">{status === "all" ? "all statuses" : status} · {severity === "all" ? "all severities" : severity}</p></div>
+        <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">High / critical</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-rose-300">{critical}</p><p className="mt-1 text-[10px] text-slate-500">in the current filter</p></div>
+        <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">Unread</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-[#ded8ff]">{unread}</p><p className="mt-1 text-[10px] text-slate-500">per the persisted feed</p></div>
       </section>
 
       <section className="deck-inset hud-frame hud-frame--dim relative p-4" aria-label="Alert filters">
         <div className="mb-3 flex items-center gap-3" aria-hidden="true">
           <span className="serial shrink-0">FILTER · ALERTS</span>
-          <span className="coord-ticks min-w-0 flex-1" />
+          
           <span className="serial hidden shrink-0 sm:inline">{status.toUpperCase()} / {severity.toUpperCase()}</span>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

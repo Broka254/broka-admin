@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Bot, Minus, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, X } from "lucide-react";
+import { JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
@@ -315,15 +316,11 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
         <div className="flex flex-wrap items-center gap-2">
           {actions}
           <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#947bff]/35 bg-[#947bff]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#ded8ff] transition hover:bg-[#947bff]/18" title="Open Jarvis, which answers from verified figures and shows its method">
-            <Bot size={12} aria-hidden="true" /> Ask Jarvis
+            <JarvisOrbBadge size={16} /> Ask Jarvis
           </Link>
         </div>
       </div>
-      <div className="relative mt-4 flex items-center gap-3" aria-hidden="true">
-        <span className="serial shrink-0">BRK/{accent.toUpperCase()}</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial hidden shrink-0 sm:inline">DECK · NEXUS</span>
-      </div>
+
     </header>
   );
 }
@@ -393,7 +390,8 @@ export function StatTile({ label, value, change, good = "up", caption, hint, ico
       </div>
     </>
   );
-  const className = "stat-tile hud-frame hud-frame--spectrum group focus-ring block";
+  const kpiTone = inferKpiTone(accent);
+  const className = cn("stat-tile nx-kpi-card group focus-ring block", `nx-kpi-${kpiTone}`);
   if (href && isInternalHref(href)) return <Link href={href} className={className} title={hint}>{body}</Link>;
   return <div className={className} title={hint}>{body}</div>;
 }
@@ -402,7 +400,19 @@ export function StatTile({ label, value, change, good = "up", caption, hint, ico
  * A compact metric card with a definition, optional comparison and a route.
  * Used for the marketplace pulse and the North Star indicators.
  */
-export function MetricCard({ label, value, caption, change, good = "up", hint, icon, href, accent = "text-[#a895ff]", footer, badge }: {
+export type KpiTone = "violet" | "blue" | "emerald" | "amber" | "rose";
+
+function inferKpiTone(accent?: string, tone?: KpiTone): KpiTone {
+  if (tone) return tone;
+  if (!accent) return "violet";
+  if (accent.includes("emerald")) return "emerald";
+  if (accent.includes("cyan") || accent.includes("54d7e9") || accent.includes("sky") || accent.includes("blue")) return "blue";
+  if (accent.includes("amber") || accent.includes("dbb75d")) return "amber";
+  if (accent.includes("rose") || accent.includes("red")) return "rose";
+  return "violet";
+}
+
+export function MetricCard({ label, value, caption, change, good = "up", hint, icon, href, accent = "text-[#a895ff]", tone, footer, badge }: {
   label: string;
   value: string;
   caption?: ReactNode;
@@ -412,26 +422,28 @@ export function MetricCard({ label, value, caption, change, good = "up", hint, i
   icon?: ReactNode;
   href?: string;
   accent?: string;
+  tone?: KpiTone;
   footer?: ReactNode;
   badge?: ReactNode;
 }) {
+  const kpiTone = inferKpiTone(accent, tone);
   const content = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <p className="truncate text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-300/80">{label}</p>
           {hint ? <span className="pointer-events-auto"><InfoTip label={`How ${label} is calculated`}>{hint}</InfoTip></span> : null}
         </div>
-        {icon ? <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04]", accent)} aria-hidden="true">{icon}</span> : null}
+        {icon ? <span className="nx-kpi-icon" aria-hidden="true">{icon}</span> : null}
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-        <p className="font-display text-[1.55rem] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">{value}</p>
+        <p className="font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.04em] text-white tabular-nums">{value}</p>
         {badge}
       </div>
-      {caption ? <div className="mt-2 text-[11px] leading-4 text-slate-500">{caption}</div> : null}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.055] pt-2.5">
-        {change !== undefined ? <DeltaChip change={change} good={good} /> : <span className="text-[10px] text-slate-600">point in time</span>}
-        {footer ?? (href ? <span className="text-[10px] font-semibold text-slate-600 transition group-hover:text-[#a895ff]">Open →</span> : null)}
+      {caption ? <div className="mt-2 text-[11px] leading-4 text-slate-400">{caption}</div> : null}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5">
+        {change !== undefined ? <DeltaChip change={change} good={good} /> : <span className="text-[10px] text-slate-500">point in time</span>}
+        {footer ?? (href ? <span className="text-[10.5px] font-semibold text-slate-400 transition group-hover:text-white">Open →</span> : null)}
       </div>
     </>
   );
@@ -439,9 +451,9 @@ export function MetricCard({ label, value, caption, change, good = "up", hint, i
   // definition button remains a valid sibling button rather than a button
   // nested inside an anchor.
   return (
-    <div className="stat-tile hud-frame hud-frame--spectrum group relative h-full">
+    <div className={cn("stat-tile nx-kpi-card group relative h-full", `nx-kpi-${kpiTone}`)}>
       <div className="pointer-events-none relative z-10">{content}</div>
-      {href && isInternalHref(href) ? <Link href={href} className="focus-ring absolute inset-0 z-0 rounded-[1rem]" aria-label={`Open ${label}`} /> : null}
+      {href && isInternalHref(href) ? <Link href={href} className="focus-ring absolute inset-0 z-0 rounded-[1.15rem]" aria-label={`Open ${label}`} /> : null}
     </div>
   );
 }

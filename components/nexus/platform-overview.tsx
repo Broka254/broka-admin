@@ -98,7 +98,7 @@ export function NexusPlatformOverview({
           <div className="flex items-center gap-2">
             <span className="grid h-7 w-7 place-items-center rounded-lg border border-[#947bff]/35 bg-[#947bff]/12 text-[#c9beff]" aria-hidden="true"><Activity size={14} /></span>
             <h2 id="nexus-platform-title" className="font-display text-[15px] font-bold tracking-[-0.02em] text-white">Platform analytics</h2>
-            <span className="serial hidden sm:inline" aria-hidden="true">ANL-01</span>
+            
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
             {isLoading ? "Reading the server-computed series…" : "Per-day measured activity, sign-ups and supply. Missing days stay missing."}

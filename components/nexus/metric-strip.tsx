@@ -26,10 +26,10 @@ type Accent = "violet" | "cyan" | "emerald" | "amber";
 type MetricKey = { group: string; key: string };
 
 const ACCENT_CLASS: Record<Accent, string> = {
-  violet: "text-[#c9beff] [--nx-accent:var(--nexus-violet)] [--nx-accent-rgb:var(--nexus-violet-rgb)]",
-  cyan: "text-[#8fe6f5] [--nx-accent:var(--nexus-cyan)] [--nx-accent-rgb:var(--nexus-cyan-rgb)]",
-  emerald: "text-emerald-300 [--nx-accent:var(--nexus-emerald)] [--nx-accent-rgb:56_217_165]",
-  amber: "text-amber-200 [--nx-accent:var(--nexus-amber)] [--nx-accent-rgb:231_189_104]",
+  violet: "nx-kpi-violet",
+  cyan: "nx-kpi-blue",
+  emerald: "nx-kpi-emerald",
+  amber: "nx-kpi-amber",
 };
 
 const ACCENT_STROKE: Record<Accent, string> = {
@@ -294,7 +294,7 @@ export function NexusMetricStrip({
           <Link
             key={spec.id}
             href={spec.href}
-            className={cn("nx-metric focus-ring min-h-[168px]", ACCENT_CLASS[spec.accent])}
+            className={cn("nx-kpi-card focus-ring flex min-h-[172px] flex-col", ACCENT_CLASS[spec.accent])}
             aria-label={`${spec.label}: ${value}. Open the workspace.`}
             title={spec.definition}
             data-testid={`nx-metric-${spec.id}`}
@@ -302,10 +302,10 @@ export function NexusMetricStrip({
           >
             <div className="relative flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{spec.label}</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-300/80">{spec.label}</p>
                 <p className="nx-metric__value mt-2">{value}</p>
               </div>
-              <span className={cn("nx-metric__icon", ACCENT_CLASS[spec.accent])} aria-hidden="true"><Icon size={16} /></span>
+              <span className="nx-kpi-icon" aria-hidden="true"><Icon size={17} /></span>
             </div>
             <div className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
               <Trend metric={metric} />

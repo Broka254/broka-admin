@@ -23,10 +23,15 @@ function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; chec
         eyebrow="Inspector"
         title="Evidence for this answer"
         description="The figures Zeno read, with their period and source, and the checks it ran. Nothing here is inferred beyond the figures themselves."
-        meta={<span className="serial">{`EVIDENCE / ${evidence === null ? "STANDBY" : String(evidence.length).padStart(2, "0")}`}</span>}
+        
       />
       {evidence === null ? (
-        <EmptyNote>Ask a question, or open an investigation, to inspect its evidence here.</EmptyNote>
+        <div className="space-y-3">
+          <div className="relative mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-[#55ddf2]/25 bg-[#060917]/80 shadow-[0_0_30px_rgba(85,221,242,0.12)]">
+            <img src="/jarvis/nexus-radar.webp" alt="" className="h-full w-full object-cover opacity-85" />
+          </div>
+          <EmptyNote>Ask a question, or open an investigation, to inspect its evidence here.</EmptyNote>
+        </div>
       ) : (
         <>
           <section aria-labelledby="inspector-figures" className="space-y-3">
@@ -40,7 +45,7 @@ function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; chec
                 {evidence.map((item) => {
                   const view = describeEvidence(item);
                   return (
-                    <li key={view.id} className="hud-frame hud-frame--dim relative space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs transition hover:border-white/15">
+                    <li key={view.id} className="relative space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs transition hover:border-white/15">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-slate-200">{view.label}</span>
                         <ConfidenceChip confidence={view.confidence} />

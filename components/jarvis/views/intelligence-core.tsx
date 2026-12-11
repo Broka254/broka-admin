@@ -26,7 +26,7 @@ const STATE_DESCRIPTION: Record<string, string> = {
 
 function Diagnostic({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "good" | "bad" | "neutral" }) {
   return (
-    <div className="inset-panel hud-frame hud-frame--dim relative min-w-0 space-y-1.5 overflow-hidden p-3">
+    <div className="inset-panel relative min-w-0 space-y-1.5 overflow-hidden p-3">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-[#54d7e9]/40 to-transparent" />
       <dt className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-slate-500">
         <span

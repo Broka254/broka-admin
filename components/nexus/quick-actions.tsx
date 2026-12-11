@@ -2,7 +2,6 @@
 
 import {
   BarChart3,
-  Bot,
   FileText,
   Gauge,
   MessageSquareWarning,
@@ -12,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
 
 const ACTIONS = [
   { href: "/intelligence", label: "Investigate", hint: "Founder intelligence", icon: Radar, accent: "text-[#c9beff]" },
@@ -32,7 +32,7 @@ export function NexusQuickActions({ className }: { className?: string }) {
           <h2 id="nexus-quick-title" className="flex items-center gap-2 font-display text-[13px] font-bold text-white">
             <Zap size={13} className="text-amber-200" aria-hidden="true" /> Quick actions
           </h2>
-          <span className="serial" aria-hidden="true">NAV-06</span>
+          
         </div>
         <div className="deck-stagger relative mt-3 grid grid-cols-2 gap-2">
           {ACTIONS.map((action) => {
@@ -47,7 +47,7 @@ export function NexusQuickActions({ className }: { className?: string }) {
           })}
         </div>
         <Link href="/assistant" className="nx-jarvis-chip focus-ring mt-2.5">
-          <Bot size={13} className="text-[#c9beff]" aria-hidden="true" />
+          <JarvisOrbBadge size={16} />
           Launch Jarvis workspace
           <BarChart3 size={11} className="ml-auto text-slate-600" aria-hidden="true" />
         </Link>

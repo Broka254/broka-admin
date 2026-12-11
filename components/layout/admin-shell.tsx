@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  Activity, BadgeDollarSign, BarChart3, Bell, Bot, Briefcase, ChevronDown, ChevronLeft, ChevronRight, ClipboardList,
-  Cpu, CornerDownLeft, FileSearch, FileText, Gauge, Landmark, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
-  Microscope, MessageSquareWarning, Network, Orbit, PanelRight, Radar, Radio, Receipt, Search, ShieldAlert, Sparkles, Store,
+  Activity, BadgeDollarSign, BarChart3, Bell, Briefcase, ChevronDown, ChevronLeft, ChevronRight, ClipboardList,
+  Cpu, CornerDownLeft, FileSearch, FileText, Gauge, Home, Landmark, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
+  Microscope, MessageSquareWarning, MoreHorizontal, Network, Orbit, PanelRight, Radar, Radio, Receipt, Search, Settings, ShieldAlert, Sparkles, Store,
   TrendingUp, Users, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +18,7 @@ import { useAdminResource } from "@/hooks/use-admin-resource";
 import type { AdminIdentity } from "@/types/broka";
 import { InfoTip } from "@/components/ui/tooltip";
 import { JarvisContextPanel } from "@/components/nexus/jarvis-context";
+import { JarvisNavIcon, JarvisOrbBadge } from "@/components/jarvis/jarvis-orb-badge";
 import { workspaceContextFor } from "@/lib/nexus/workspace-context";
 
 type NavEntry = { label: string; href: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; badge?: "complaints" };
@@ -43,9 +44,9 @@ const navGroups: NavGroup[] = [
   { label: "Identity", entries: [{ label: "All Users", href: "/users", icon: Users }, { label: "Admins", href: "/users?type=admin", icon: Users }] },
   { label: "Trust & Safety", entries: [{ label: "Fraud", href: "/fraud", icon: ShieldAlert }, { label: "Disputes", href: "/disputes", icon: FileSearch }] },
   { label: "Money", entries: [{ label: "Revenue", href: "/revenue", icon: BarChart3 }, { label: "Production Costs", href: "/production-costs", icon: Receipt }, { label: "Payments", href: "/payments", icon: Landmark }, { label: "Finance Integrity", href: "/finance-integrity", icon: BadgeDollarSign }, { label: "Transactions", href: "/transactions", icon: Landmark }, { label: "Escrow", href: "/escrow", icon: BadgeDollarSign }, { label: "Commissions", href: "/commissions", icon: BarChart3 }] },
-  { label: "Zeno", entries: [{ label: "AI Activity", href: "/zeno/activity", icon: Bot }, { label: "Negotiations", href: "/zeno/negotiations", icon: Bot }, { label: "AI Savings", href: "/zeno/savings", icon: Bot }] },
+  { label: "Zeno", entries: [{ label: "AI Activity", href: "/zeno/activity", icon: JarvisNavIcon }, { label: "Negotiations", href: "/zeno/negotiations", icon: JarvisNavIcon }, { label: "AI Savings", href: "/zeno/savings", icon: JarvisNavIcon }] },
   { label: "Analytics", entries: [{ label: "Platform", href: "/analytics/platform", icon: BarChart3 }, { label: "Marketplace", href: "/analytics/marketplace", icon: BarChart3 }, { label: "Users", href: "/analytics/users", icon: BarChart3 }] },
-  { label: "System", entries: [{ label: "Service Communications", href: "/communications", icon: Megaphone }, { label: "Operations", href: "/operations", icon: Activity }, { label: "Service Health", href: "/service-health", icon: Gauge }, { label: "Audit Logs", href: "/audit-logs", icon: ClipboardList }, { label: "Diagnostics", href: "/diagnostics", icon: Gauge }, { label: "Events", href: "/events", icon: Activity }, { label: "Workflow Versions", href: "/workflow-versions", icon: Network }, { label: "Settings", href: "/settings", icon: Gauge }] },
+  { label: "System", entries: [{ label: "Service Communications", href: "/communications", icon: Megaphone }, { label: "Operations", href: "/operations", icon: Activity }, { label: "Service Health", href: "/service-health", icon: Gauge }, { label: "Audit Logs", href: "/audit-logs", icon: ClipboardList }, { label: "Diagnostics", href: "/diagnostics", icon: Gauge }, { label: "Events", href: "/events", icon: Activity }, { label: "Workflow Versions", href: "/workflow-versions", icon: Network }, { label: "Settings", href: "/settings", icon: Settings }] },
 ];
 
 const allEntries = navGroups.flatMap((group) => group.entries.map((entry) => ({ ...entry, group: group.label })));
@@ -60,14 +61,14 @@ function useComplaintBadge(enabled: boolean): ComplaintBadge {
 
 function BrandLockup({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" aria-label="BROKA Admin Nexus command center" className={cn("focus-ring flex items-center rounded-xl px-1.5 py-2", compact ? "justify-center" : "gap-3")}>
+    <Link href="/" aria-label="BROKA NEXUS command center" className={cn("focus-ring flex items-center rounded-xl px-1.5 py-2", compact ? "justify-center" : "gap-3")}>
       <span className="nx-brand-mark">
         <img src="/brand/broka-mark.png" alt="" className="h-7 w-7 object-contain p-0.5" />
       </span>
       {compact ? null : (
         <div className="min-w-0">
           <p className="font-display text-[17px] font-black leading-none tracking-[-0.045em] text-white">BROKA</p>
-          <p className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.32em] text-[#a895ff]">Admin Nexus</p>
+          <p className="mt-1 bg-gradient-to-r from-[#a895ff] to-[#55ddf2] bg-clip-text text-[9px] font-extrabold uppercase tracking-[0.3em] text-transparent">NEXUS</p>
         </div>
       )}
     </Link>
@@ -88,53 +89,95 @@ function entryIsActive(pathname: string, href: string, currentSearch: string) {
 function RailContent({ onNavigate, complaints, collapsed = false }: { onNavigate?: () => void; complaints: ComplaintBadge; collapsed?: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const currentSearch = searchParams.toString();
+
+  const activeGroupLabel = useMemo(() => {
+    const found = navGroups.find((group) => group.entries.some((entry) => entryIsActive(pathname, entry.href, currentSearch)));
+    return found?.label ?? "Founder";
+  }, [pathname, currentSearch]);
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
+    Founder: true,
+    "Jarvis Mode": true,
+    [activeGroupLabel]: true,
+  }));
+
+  useEffect(() => {
+    setOpenGroups((prev) => (prev[activeGroupLabel] ? prev : { ...prev, [activeGroupLabel]: true }));
+  }, [activeGroupLabel]);
+
+  function toggleGroup(label: string) {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  }
+
   return (
     <nav className={cn("scroll-thin flex-1 overflow-y-auto pb-4 pt-2", collapsed ? "px-2" : "px-3")} aria-label="Admin navigation">
-      {navGroups.map((group) => (
-        <section key={group.label} className="nx-nav-group">
-          {collapsed ? (
-            <div className="mx-auto my-2 h-px w-6 bg-white/[0.08]" aria-hidden="true" />
-          ) : (
-            <p className="nx-nav-label">{group.label}</p>
-          )}
-          <div className="space-y-0.5">
-            {group.entries.map((entry) => {
-              const isActive = entryIsActive(pathname, entry.href, searchParams.toString());
-              const Icon = entry.icon;
-              const badge = entry.badge === "complaints" && complaints && complaints.count > 0 ? complaints : null;
-              return (
-                <Link
-                  key={entry.href}
-                  href={entry.href}
-                  onClick={onNavigate}
-                  aria-current={isActive ? "page" : undefined}
-                  aria-label={collapsed ? entry.label : undefined}
-                  title={collapsed ? `${entry.label} · ${group.label}` : undefined}
-                  className={cn("nx-nav-item", collapsed && "justify-center !px-1")}
-                >
-                  <span className="nx-nav-icon" aria-hidden="true">
-                    <Icon size={15} strokeWidth={isActive ? 2.2 : 1.7} />
-                  </span>
-                  {collapsed ? null : <span className="truncate">{entry.label}</span>}
-                  {badge ? (
-                    <span
-                      className={cn(
-                        "rounded-full text-[9.5px] font-black tabular-nums",
-                        collapsed ? "absolute right-0.5 top-0.5 h-2 w-2 p-0 text-transparent" : "ml-auto px-1.5 py-0.5",
-                        badge.urgent ? "bg-rose-500 text-white shadow-[0_0_12px_rgba(251,113,133,0.6)]" : "bg-[#947bff]/30 text-[#efeaff]",
-                      )}
-                      aria-label={`${badge.count} awaiting a reply${badge.urgent ? ", some past deadline" : ""}`}
-                      title={collapsed ? `${badge.count} awaiting a reply` : undefined}
-                    >
-                      {badge.count > 99 ? "99+" : badge.count}
-                    </span>
+      {navGroups.map((group) => {
+        const hasActive = group.entries.some((entry) => entryIsActive(pathname, entry.href, currentSearch));
+        const isOpen = collapsed || Boolean(openGroups[group.label]) || hasActive;
+        const groupComplaints = group.entries.some((entry) => entry.badge === "complaints") && complaints && complaints.count > 0 ? complaints : null;
+
+        return (
+          <section key={group.label} className="nx-nav-group">
+            {collapsed ? (
+              <div className="mx-auto my-2 h-px w-6 bg-white/[0.08]" aria-hidden="true" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.label)}
+                aria-expanded={isOpen}
+                className="focus-ring flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-slate-400 transition hover:bg-white/[0.03] hover:text-slate-200"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate">{group.label}</span>
+                  {!isOpen && groupComplaints ? (
+                    <span className={cn("h-1.5 w-1.5 rounded-full", groupComplaints.urgent ? "bg-rose-400" : "bg-[#947bff]")} aria-hidden="true" />
                   ) : null}
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+                </span>
+                <ChevronDown size={12} className={cn("shrink-0 text-slate-500 transition-transform duration-150", isOpen && "rotate-180")} aria-hidden="true" />
+              </button>
+            )}
+            {isOpen ? (
+              <div className="mt-0.5 space-y-0.5">
+                {group.entries.map((entry) => {
+                  const isActive = entryIsActive(pathname, entry.href, currentSearch);
+                  const Icon = entry.icon;
+                  const badge = entry.badge === "complaints" && complaints && complaints.count > 0 ? complaints : null;
+                  return (
+                    <Link
+                      key={entry.href}
+                      href={entry.href}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      aria-label={collapsed ? entry.label : undefined}
+                      title={collapsed ? `${entry.label} · ${group.label}` : undefined}
+                      className={cn("nx-nav-item", collapsed && "justify-center !px-1")}
+                    >
+                      <span className="nx-nav-icon" aria-hidden="true">
+                        <Icon size={15} strokeWidth={isActive ? 2.2 : 1.7} />
+                      </span>
+                      {collapsed ? null : <span className="truncate">{entry.label}</span>}
+                      {badge ? (
+                        <span
+                          className={cn(
+                            "rounded-full text-[9.5px] font-black tabular-nums",
+                            collapsed ? "absolute right-0.5 top-0.5 h-2 w-2 p-0 text-transparent" : "ml-auto px-1.5 py-0.5",
+                            badge.urgent ? "bg-rose-500 text-white shadow-[0_0_12px_rgba(251,113,133,0.6)]" : "bg-[#947bff]/30 text-[#efeaff]",
+                          )}
+                          aria-label={`${badge.count} awaiting a reply${badge.urgent ? ", some past deadline" : ""}`}
+                          title={collapsed ? `${badge.count} awaiting a reply` : undefined}
+                        >
+                          {badge.count > 99 ? "99+" : badge.count}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
     </nav>
   );
 }
@@ -148,15 +191,15 @@ function SystemStatus({ apiLabel, apiTone, streamLabel, streamRef }: {
   return (
     <div className="nx-status-card" aria-label="System status">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">System status</p>
-        <span ref={streamRef} className="nx-pulse-dot" data-tone={apiTone === "success" ? "warning" : apiTone === "danger" ? "danger" : "muted"} data-live="false" aria-hidden="true" />
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">System status</p>
+        <span ref={streamRef} className="nx-pulse-dot" data-tone={apiTone === "success" ? "success" : apiTone === "danger" ? "danger" : apiTone === "warning" ? "warning" : "muted"} data-live="false" aria-hidden="true" />
       </div>
       <div className="mt-1.5 space-y-1">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
-          <span className="nx-pulse-dot" data-tone={apiTone === "success" ? "warning" : apiTone === "danger" ? "danger" : "muted"} aria-hidden="true" />
+          <span className="nx-pulse-dot" data-tone={apiTone === "success" ? "success" : apiTone === "danger" ? "danger" : apiTone === "warning" ? "warning" : "muted"} aria-hidden="true" />
           <span className="truncate">{apiLabel}</span>
         </p>
-        <p className="flex items-center gap-1.5 text-[10px] text-slate-500">
+        <p className="flex items-center gap-1.5 text-[10px] text-slate-400">
           <span className="nx-pulse-dot" data-tone={streamLabel === "Live" ? "success" : "muted"} data-live={streamLabel === "Live" ? "true" : "false"} aria-hidden="true" />
           <span className="truncate">Alert stream · {streamLabel}</span>
         </p>
@@ -184,10 +227,10 @@ function UserFooter({ admin, collapsed = false }: { admin: AdminIdentity; collap
         {collapsed ? null : (
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11.5px] font-semibold text-slate-100">{admin.displayName}</p>
-            <p className="truncate text-[9.5px] text-slate-500">{admin.roleLabel}</p>
+            <p className="truncate text-[9.5px] text-slate-400">{admin.roleLabel}</p>
           </div>
         )}
-        <button onClick={logout} disabled={busy} className="focus-ring rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-rose-300 disabled:opacity-50" aria-label="Log out" title={collapsed ? "Log out" : undefined}>
+        <button onClick={logout} disabled={busy} className="focus-ring rounded-md p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-rose-300 disabled:opacity-50" aria-label="Log out" title={collapsed ? "Log out" : undefined}>
           <LogOut size={14} aria-hidden="true" />
         </button>
       </div>
@@ -235,7 +278,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         { key: "quick-overdue", label: "Complaints past their deadline", hint: "Trust desk", href: "/complaints?queue=overdue", icon: MessageSquareWarning, group: "Quick actions" },
         { key: "quick-fraud", label: "Open fraud queue", hint: "Trust & Safety", href: "/fraud?state=open", icon: ShieldAlert, group: "Quick actions" },
         { key: "quick-integrity", label: "Finance integrity controls", hint: "Money", href: "/finance-integrity", icon: BadgeDollarSign, group: "Quick actions" },
-        { key: "quick-jarvis", label: "Ask Jarvis", hint: "Jarvis Mode", href: "/assistant", icon: Bot, group: "Quick actions" },
+        { key: "quick-jarvis", label: "Ask Jarvis", hint: "Jarvis Mode", href: "/assistant", icon: JarvisNavIcon, group: "Quick actions" },
       ];
       return [...recents, ...quick, ...pages];
     }
@@ -278,13 +321,13 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       <div role="dialog" aria-modal="true" aria-label="Command palette" className="palette-panel nx-panel relative w-full max-w-xl overflow-hidden !rounded-2xl">
         <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
           <Search size={16} className="text-[#c9beff]" aria-hidden="true" />
-          <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search across BROKA… (pages, users, complaints)" aria-label="Command" aria-controls="palette-results" aria-activedescendant={items[index] ? `palette-${items[index].key}` : undefined} role="combobox" aria-expanded="true" className="h-9 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-600" />
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-500">Esc</kbd>
+          <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search across BROKA… (pages, users, complaints)" aria-label="Command" aria-controls="palette-results" aria-activedescendant={items[index] ? `palette-${items[index].key}` : undefined} role="combobox" aria-expanded="true" className="h-9 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" />
+          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-400">Esc</kbd>
         </div>
         <ul id="palette-results" role="listbox" aria-label="Results" className="scroll-thin max-h-[54vh] overflow-y-auto p-2">
           {groups.map(([group, entries]) => (
             <li key={group} role="presentation">
-              <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-600">{group}</p>
+              <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">{group}</p>
               <ul role="group" aria-label={group}>
                 {entries.map((item) => {
                   const Icon = item.icon;
@@ -294,8 +337,8 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
                     <li key={item.key} id={`palette-${item.key}`} role="option" aria-selected={active}>
                       <button type="button" tabIndex={-1} onMouseEnter={() => setIndex(position)} onClick={() => go(item)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition", active ? "bg-[#947bff]/15 text-white" : "text-slate-300")}>
                         <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border", active ? "border-[#947bff]/45 bg-[#947bff]/15 text-[#ded8ff]" : "border-white/[0.07] bg-white/[0.03] text-slate-400")} aria-hidden="true"><Icon size={15} /></span>
-                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">{item.label}</span><span className="block truncate text-[11px] text-slate-500">{item.hint}</span></span>
-                        {active ? <CornerDownLeft size={14} className="text-slate-500" aria-hidden="true" /> : null}
+                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">{item.label}</span><span className="block truncate text-[11px] text-slate-400">{item.hint}</span></span>
+                        {active ? <CornerDownLeft size={14} className="text-slate-400" aria-hidden="true" /> : null}
                       </button>
                     </li>
                   );
@@ -303,9 +346,9 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
               </ul>
             </li>
           ))}
-          {!items.length ? <li className="px-3 py-6 text-center text-xs text-slate-500">No page matches. Type a name to search users.</li> : null}
+          {!items.length ? <li className="px-3 py-6 text-center text-xs text-slate-400">No page matches. Type a name to search users.</li> : null}
         </ul>
-        <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] px-4 py-2 text-[10px] text-slate-600">
+        <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.06] px-4 py-2 text-[10px] text-slate-500">
           <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">↑</kbd><kbd className="rounded border border-white/10 px-1">↓</kbd> navigate</span>
           <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">↵</kbd> open</span>
           <span className="inline-flex items-center gap-1"><kbd className="rounded border border-white/10 px-1">Esc</kbd> close</span>
@@ -324,14 +367,96 @@ function Breadcrumbs({ pathname, group, title }: { pathname: string; group?: str
   // Every Jarvis section lives under /assistant. Its crumbs name the workspace, then the section.
   const jarvis = root === "assistant";
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-[10.5px] text-slate-500 xl:flex">
-      {pathname === "/" ? <><span className="text-slate-400">Founder</span><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-300">Command Center</span></> : <>
-        <Link href="/" className="focus-ring whitespace-nowrap rounded hover:text-slate-200">Command Center</Link>
-        {root ? <><ChevronRight size={10} aria-hidden="true" /><Link href={`/${root}`} className="focus-ring rounded hover:text-slate-200">{jarvis ? "Jarvis Mode" : (rootEntry?.label ?? formatRouteLabel(root))}</Link></> : null}
-        {isDetail ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-300">{jarvis ? sectionForPath(pathname).label : formatRouteLabel(segments[1])}</span></> : null}
-        {group && !root ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-300">{title}</span></> : null}
+    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-[10.5px] text-slate-400 xl:flex">
+      {pathname === "/" ? <><span className="text-slate-400">Founder</span><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">Command Center</span></> : <>
+        <Link href="/" className="focus-ring whitespace-nowrap rounded hover:text-slate-100">Command Center</Link>
+        {root ? <><ChevronRight size={10} aria-hidden="true" /><Link href={`/${root}`} className="focus-ring rounded hover:text-slate-100">{jarvis ? "Jarvis Mode" : (rootEntry?.label ?? formatRouteLabel(root))}</Link></> : null}
+        {isDetail ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">{jarvis ? sectionForPath(pathname).label : formatRouteLabel(segments[1])}</span></> : null}
+        {group && !root ? <><ChevronRight size={10} aria-hidden="true" /><span className="truncate text-slate-200">{title}</span></> : null}
       </>}
     </nav>
+  );
+}
+
+function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  async function logout() {
+    setBusy(true);
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+    router.replace("/login");
+    router.refresh();
+  }
+
+  return (
+    <div ref={menuRef} className="relative ml-0.5">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Account menu for ${admin.displayName}, ${admin.roleLabel}`}
+        className="focus-ring flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] py-1 pl-1 pr-2 transition hover:border-[#947bff]/40 hover:bg-white/[0.07]"
+      >
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] to-[#7c63ff] text-[10px] font-black text-slate-950" aria-hidden="true">
+          {admin.displayName.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="hidden max-w-24 truncate text-[11px] font-semibold text-slate-200 md:inline">{admin.displayName}</span>
+        <ChevronDown size={12} className="hidden text-slate-400 md:inline" aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="nx-panel absolute right-0 top-full z-50 mt-2 w-56 !rounded-xl p-1.5 shadow-2xl"
+        >
+          <div className="border-b border-white/[0.07] px-3 py-2">
+            <p className="truncate text-xs font-semibold text-white">{admin.displayName}</p>
+            <p className="truncate text-[10.5px] text-slate-400">{admin.roleLabel}</p>
+          </div>
+          <div className="mt-1 space-y-0.5">
+            <Link
+              href="/settings"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] hover:text-white"
+            >
+              <Settings size={14} aria-hidden="true" />
+              Settings
+            </Link>
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busy}
+              onClick={logout}
+              className="focus-ring flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50"
+            >
+              <LogOut size={14} aria-hidden="true" />
+              {busy ? "Signing out…" : "Sign out"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -419,13 +544,13 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
         <div className={cn("flex items-center pt-4", collapsed ? "justify-center px-3" : "justify-between px-4")}>
           <BrandLockup compact={collapsed} />
           {collapsed ? null : (
-            <button type="button" onClick={toggleCollapsed} className="focus-ring rounded-md p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-200" aria-label="Collapse navigation">
+            <button type="button" onClick={toggleCollapsed} className="focus-ring rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-slate-200" aria-label="Collapse navigation">
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
           )}
         </div>
         {collapsed ? (
-          <button type="button" onClick={toggleCollapsed} className="focus-ring mx-auto mt-2 rounded-md p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-200" aria-label="Expand navigation">
+          <button type="button" onClick={toggleCollapsed} className="focus-ring mx-auto mt-2 rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-slate-200" aria-label="Expand navigation">
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         ) : null}
@@ -439,7 +564,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
 
       {mobileOpen ? <button className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)} /> : null}
       {/* Off-screen while closed: inert keeps its links out of the tab order and the accessibility tree. */}
-      <aside inert={!mobileOpen} aria-hidden={!mobileOpen} className={cn("nx-rail print-hidden fixed inset-y-0 left-0 z-50 flex w-[300px] flex-col shadow-2xl transition-transform lg:hidden", mobileOpen ? "translate-x-0" : "-translate-x-full")} aria-label="Mobile navigation">
+      <aside inert={!mobileOpen} aria-hidden={!mobileOpen} className={cn("nx-rail print-hidden fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col shadow-2xl transition-transform lg:hidden", mobileOpen ? "translate-x-0" : "-translate-x-full")} aria-label="Mobile navigation">
         <div className="flex items-center justify-between px-4 pt-4">
           <BrandLockup />
           <button className="nx-icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={17} /></button>
@@ -453,71 +578,99 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
         <header className="nx-header print-hidden">
           <button className="nx-icon-btn lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={18} /></button>
 
+          <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="BROKA NEXUS">
+            <img src="/brand/broka-mark.png" alt="" className="h-6 w-6 object-contain" />
+            <span className="font-display text-sm font-black tracking-[-0.03em] text-white">BROKA <span className="bg-gradient-to-r from-[#a895ff] to-[#55ddf2] bg-clip-text text-transparent">NEXUS</span></span>
+          </Link>
+
           <div className="hidden min-w-0 shrink-0 lg:block">
             <Breadcrumbs pathname={pathname} group={groupLabel} title={pageTitle} />
-            <div className="mt-1 flex min-w-0 items-center gap-2">
+            <div className="mt-0.5 flex min-w-0 items-center gap-2">
               <p className="truncate font-display text-[15px] font-bold tracking-[-0.02em] text-white">{pageTitle}</p>
-              <span className="hidden shrink-0 items-center gap-1 rounded-full border border-[#947bff]/22 bg-[#947bff]/[0.08] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#c9beff] xl:inline-flex">
+              <span className="hidden shrink-0 items-center gap-1 rounded-full border border-[#947bff]/25 bg-[#947bff]/[0.1] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#d5ccff] xl:inline-flex">
                 <Sparkles size={9} aria-hidden="true" />
                 {groupLabel ?? "BROKA operations"}
               </span>
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center justify-center px-1 lg:px-4">
-            <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring w-full max-w-xl max-sm:w-10 max-sm:justify-center max-sm:px-0" aria-label="Open command palette to search or jump to a page">
-              <Search size={16} aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 items-center justify-end sm:justify-center sm:px-2 lg:px-4">
+            <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring w-full max-w-xl max-sm:h-9 max-sm:w-9 max-sm:justify-center max-sm:px-0" aria-label="Open command palette to search or jump to a page">
+              <Search size={15} aria-hidden="true" />
               <span className="hidden min-w-0 flex-1 truncate text-left text-xs sm:block">Search across BROKA…</span>
-              <kbd className="hidden rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-slate-500 sm:inline">⌘ K</kbd>
+              <kbd className="hidden rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-slate-400 sm:inline">⌘ K</kbd>
             </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/22 bg-emerald-400/[0.07] px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-emerald-200 xl:inline-flex">
-              <span className="nx-pulse-dot" data-tone={apiBadge.tone === "success" ? "success" : apiBadge.tone === "danger" ? "danger" : "muted"} data-live={apiBadge.tone === "success" ? "true" : "false"} aria-hidden="true" />
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-200 xl:inline-flex">
+              <span className="nx-pulse-dot" data-tone={apiBadge.tone === "success" ? "success" : apiBadge.tone === "danger" ? "danger" : apiBadge.tone === "warning" ? "warning" : "muted"} data-live={apiBadge.tone === "success" ? "true" : "false"} aria-hidden="true" />
               {apiBadge.label}
               <InfoTip label="Backend connectivity">{apiBadge.detail}</InfoTip>
             </span>
-            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
-              <Bot size={16} aria-hidden="true" />
+            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-9 max-sm:px-2" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
+              <JarvisOrbBadge size={20} tone={streamBadge.label === "Live" ? "live" : "idle"} />
               <span className="hidden sm:inline">Jarvis</span>
-              <span className="nx-pulse-dot" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
+              <span className="nx-pulse-dot hidden sm:inline-block" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
             </button>
             {complaints && complaints.count > 0 ? (
-              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
-                <MessageSquareWarning size={17} aria-hidden="true" />
-                <span className={cn("absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[9.5px] font-black text-white", complaints.urgent ? "bg-rose-500" : "bg-[#7c63ff]")} aria-hidden="true">{complaints.count > 99 ? "99+" : complaints.count}</span>
+              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
+                <MessageSquareWarning size={16} aria-hidden="true" />
+                <span className={cn("absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-black text-white", complaints.urgent ? "bg-rose-500" : "bg-[#7c63ff]")} aria-hidden="true">{complaints.count > 99 ? "99+" : complaints.count}</span>
               </Link>
             ) : null}
-            <Link href="/alerts" className="nx-icon-btn focus-ring relative" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
-              <Bell size={17} aria-hidden="true" />
-              {unreadCount > 0 ? <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[9.5px] font-black text-white" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+            <Link href="/alerts" className="nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
+              <Bell size={16} aria-hidden="true" />
+              {unreadCount > 0 ? <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
             </Link>
-            <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
+            <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Toggle Jarvis context panel" aria-expanded={jarvisOpen}>
               <PanelRight size={17} aria-hidden="true" />
             </button>
-            <div className="ml-0.5 flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] py-1 pl-1 pr-2" aria-label={`Signed in as ${admin.displayName}, ${admin.roleLabel}`}>
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] to-[#7c63ff] text-[10px] font-black text-slate-950" aria-hidden="true">{admin.displayName.slice(0, 1).toUpperCase()}</span>
-              <span className="hidden max-w-24 truncate text-[11px] font-semibold text-slate-200 md:inline">{admin.displayName}</span>
-              <ChevronDown size={12} className="hidden text-slate-500 md:inline" aria-hidden="true" />
-            </div>
+            <HeaderProfileMenu admin={admin} />
           </div>
         </header>
 
-        <div className="px-4 pb-2 pt-3 lg:hidden">
+        <div className="px-3.5 pb-1 pt-3 lg:hidden">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate font-display text-[15px] font-bold text-white">{pageTitle}</p>
-            <span className="shrink-0 rounded-full border border-[#947bff]/22 bg-[#947bff]/[0.08] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#c9beff]">{groupLabel ?? "BROKA"}</span>
+            <span className="shrink-0 rounded-full border border-[#947bff]/25 bg-[#947bff]/[0.1] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#d5ccff]">{groupLabel ?? "BROKA"}</span>
           </div>
         </div>
 
         {/* Keyed by route so each page plays one deck entrance, never on query changes. */}
-        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 py-4 sm:px-5 lg:px-7 lg:py-6">
+        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-24 pt-3 sm:px-5 lg:px-7 lg:py-6">
           <div key={pathname} className="deck-enter">
             {children}
           </div>
         </main>
       </div>
+
+      {/* Mobile bottom navigation bar */}
+      <nav className="nx-bottom-nav print-hidden lg:hidden" aria-label="Mobile quick navigation">
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
+          <Home size={18} aria-hidden="true" />
+          <span>Home</span>
+        </Link>
+        <Link href="/analytics/platform" aria-current={pathname.startsWith("/analytics") ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
+          <BarChart3 size={18} aria-hidden="true" />
+          <span>Analytics</span>
+        </Link>
+        <Link href="/listings" aria-current={pathname.startsWith("/listings") || pathname.startsWith("/stores") || pathname.startsWith("/deals") ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
+          <Store size={18} aria-hidden="true" />
+          <span>Market</span>
+        </Link>
+        <Link href="/alerts" aria-current={pathname === "/alerts" ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
+          <span className="relative">
+            <Bell size={18} aria-hidden="true" />
+            {unreadCount > 0 ? <span className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full bg-rose-500" aria-hidden="true" /> : null}
+          </span>
+          <span>Alerts</span>
+        </Link>
+        <button type="button" onClick={() => setMobileOpen(true)} className="nx-bottom-nav-item focus-ring" aria-label="Open full navigation">
+          <MoreHorizontal size={18} aria-hidden="true" />
+          <span>More</span>
+        </button>
+      </nav>
 
       {jarvisOpen ? (
         <>

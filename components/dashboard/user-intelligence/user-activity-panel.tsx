@@ -44,7 +44,7 @@ export function UserActivityPanel({ userId }: { userId: string }) {
   }
 
   return (
-    <section aria-label="Activity record" className="data-panel hud-frame hud-frame--spectrum relative space-y-4 p-5">
+    <section aria-label="Activity record" className="nx-panel relative space-y-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-slate-200">Activity record</p>
@@ -56,22 +56,22 @@ export function UserActivityPanel({ userId }: { userId: string }) {
       </div>
 
       <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
-        <div className="deck-inset relative p-3 transition hover:border-[#8b75ff]/25">
-          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-600">Sessions, all time</dt>
+        <div className="nx-inset relative p-3 transition hover:border-[#947bff]/30">
+          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-500">Sessions, all time</dt>
           <dd className="mt-1 font-display text-lg font-bold text-slate-100">{formatCount(data.totals.sessions)}</dd>
         </div>
-        <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
-          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-600">Time in app, all time</dt>
+        <div className="nx-inset relative p-3 transition hover:border-[#947bff]/30">
+          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-500">Time in app, all time</dt>
           <dd className="mt-1 font-display text-lg font-bold text-slate-100">{formatDuration(data.totals.foreground_seconds)}</dd>
         </div>
-        <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
-          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-600">Last 30 days</dt>
+        <div className="nx-inset relative p-3 transition hover:border-[#947bff]/30">
+          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-500">Last 30 days</dt>
           <dd className="mt-1 font-display text-lg font-bold text-slate-100">
             {formatCount(data.last_30_days.active_days)} active {data.last_30_days.active_days === 1 ? "day" : "days"} · {formatDuration(data.last_30_days.foreground_seconds)}
           </dd>
         </div>
-        <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
-          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-600">Last active</dt>
+        <div className="nx-inset relative p-3 transition hover:border-[#947bff]/30">
+          <dt className="text-[10px] uppercase tracking-[0.1em] text-slate-500">Last active</dt>
           <dd className="mt-1 text-sm text-slate-200">{data.totals.last_active_at ? formatDateTime(data.totals.last_active_at) : "Never recorded"}</dd>
         </div>
       </dl>
@@ -79,7 +79,7 @@ export function UserActivityPanel({ userId }: { userId: string }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <p className="text-xs font-semibold text-slate-400">Recent sessions</p>
-          <ul className="deck-inset mt-2 divide-y divide-white/[0.05] overflow-hidden">
+          <ul className="nx-inset mt-2 divide-y divide-white/[0.05] overflow-hidden">
             {data.recent_sessions.length ? data.recent_sessions.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                 <span className="tabular-nums text-slate-300">{session.started_at ? formatDateTime(session.started_at) : "—"}</span>
@@ -91,7 +91,7 @@ export function UserActivityPanel({ userId }: { userId: string }) {
         </div>
         <div>
           <p className="text-xs font-semibold text-slate-400">Daily foreground time, last 30 days</p>
-          <ul className="mt-2 divide-y divide-white/[0.05] rounded-lg border border-white/[0.06]">
+          <ul className="nx-inset mt-2 divide-y divide-white/[0.05] overflow-hidden">
             {data.daily.length ? data.daily.map((day) => (
               <li key={day.date} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
                 <span className="tabular-nums text-slate-300">{formatShortDate(day.date)}</span>

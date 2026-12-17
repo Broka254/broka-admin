@@ -50,7 +50,7 @@ function StarterState({ onPick }: { onPick: (question: string) => void }) {
             key={item.question}
             type="button"
             onClick={() => onPick(item.question)}
-            className="focus-ring group hud-frame hud-frame--dim relative rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:bg-[#8b75ff]/[0.05]"
+            className="focus-ring group nx-inset relative px-4 py-3 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/40 hover:bg-[#8b75ff]/[0.06]"
           >
             <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#a895ff]">{item.area}</span>
             <span className="mt-1 block text-sm leading-5 text-slate-200 group-hover:text-white">{item.question}</span>
@@ -235,7 +235,7 @@ export function InvestigationPanel({
           aria-label="Investigation transcript"
           aria-live="polite"
           className={cn(
-            "deck-inset scroll-thin min-h-[10rem] space-y-6 p-3 pr-1 sm:p-4 sm:pr-1",
+            "nx-inset scroll-thin min-h-[10rem] space-y-6 p-3 pr-1 sm:p-4 sm:pr-1",
             hasConversation && "lg:max-h-[min(62vh,44rem)] lg:overflow-y-auto",
           )}
         >
@@ -341,7 +341,7 @@ export function InvestigationPanel({
           }}
         >
           <label htmlFor={QUESTION_INPUT_ID} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-            <span className="hud-sigil" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#54d7e9]" aria-hidden="true" />
             Question for Zeno
           </label>
           <textarea

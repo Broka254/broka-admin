@@ -110,35 +110,37 @@ export function IntelligenceCoreView() {
         description="Zeno's readiness, what it reads, and the investigations it can run now. Zeno answers from BROKA's verified figures and shows the evidence for each claim. It never changes marketplace records."
       />
 
-      <GlassPanel raised framed labelledBy="core-state" className="relative grid gap-6 overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
-        <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-70" />
-        <div className="relative flex justify-center md:justify-start">
-          <span
-            aria-hidden="true"
-            className="orbit-ring pointer-events-none"
-            style={{ width: 230, height: 230, left: "50%", top: "50%", margin: "-115px 0 0 -115px", borderColor: "rgba(84,215,233,0.18)" }}
-          />
-          <span
-            aria-hidden="true"
-            className="orbit-ring orbit-ring--slow orbit-ring--reverse pointer-events-none"
-            style={{ width: 190, height: 190, left: "50%", top: "50%", margin: "-95px 0 0 -95px", borderColor: "rgba(139,117,255,0.16)" }}
-          />
-          <ZenoCore state={state} size="lg" className="relative" />
+      <GlassPanel raised labelledBy="core-state" className="relative overflow-hidden border-[#947bff]/30">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-45" aria-hidden="true">
+          <img src="/brand/nexus-aurora.webp" alt="" className="h-full w-full object-cover mix-blend-screen" />
         </div>
-        <div className="space-y-4">
-          <SectionHeader
-            id="core-state"
-            eyebrow="Current state"
-            title={CORE_LABEL[state]}
-            description={STATE_DESCRIPTION[jarvis.availability] ?? ""}
-            meta={status ? <FreshnessTag kind="snapshot" label="Checked" at={status.generated_at} /> : null}
-          />
-          <Link
-            href="/assistant/studio"
-            className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#8b75ff]/35 bg-gradient-to-r from-[#8b75ff]/15 to-[#54d7e9]/10 px-3.5 py-2 text-sm! font-semibold text-[#ded8ff] shadow-[0_10px_28px_-14px_rgba(139,117,255,0.6)] transition hover:-translate-y-px hover:border-[#8b75ff]/60"
-          >
-            Open the Investigation Studio <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
+        <div className="relative grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+          <div className="flex justify-center md:justify-start">
+            <ZenoCore state={state} size="hero" />
+          </div>
+          <div className="space-y-4">
+            <SectionHeader
+              id="core-state"
+              eyebrow="JARVIS Control Hub"
+              title={CORE_LABEL[state]}
+              description={STATE_DESCRIPTION[jarvis.availability] ?? ""}
+              meta={status ? <FreshnessTag kind="snapshot" label="Checked" at={status.generated_at} /> : null}
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/assistant/studio"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#8b75ff]/40 bg-gradient-to-r from-[#8b75ff]/25 to-[#54d7e9]/15 px-4 py-2 text-sm! font-semibold text-white shadow-[0_10px_28px_-14px_rgba(139,117,255,0.65)] transition hover:-translate-y-px hover:border-[#8b75ff]/70"
+              >
+                Open Investigation Studio <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link
+                href="/assistant"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white"
+              >
+                Command Centre
+              </Link>
+            </div>
+          </div>
         </div>
       </GlassPanel>
 
@@ -153,20 +155,21 @@ export function IntelligenceCoreView() {
           {readiness}
         </GlassPanel>
 
-        <GlassPanel labelledBy="core-saved" className="space-y-4">
+        <GlassPanel labelledBy="core-saved" className="flex flex-col justify-between space-y-4">
           <SectionHeader
             id="core-saved"
             eyebrow="History"
             title="Saved investigations"
             description="Each investigation is kept by BROKA and listed in the Studio, where you can continue it."
           />
-          <div className="flex items-end gap-3">
-            <p className="font-display text-3xl font-bold tabular-nums text-white">
+          <div className="flex items-end justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/25 px-4 py-4">
+            <p className="font-display text-4xl font-bold tabular-nums text-white">
               {savedKnown === null ? "—" : formatCount(savedKnown)}
             </p>
-            <span aria-hidden="true" className="serial pb-1.5">SAVED / HISTORY</span>
+            <Link href="/assistant/studio" className="focus-ring inline-flex items-center gap-1 text-xs font-semibold text-[#cfc6ff] hover:text-white">
+              View history <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
           </div>
-          <span aria-hidden="true" className="spectrum-line block opacity-60" />
         </GlassPanel>
       </div>
 

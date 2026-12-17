@@ -58,7 +58,7 @@ export function ListingDailyChart({ data }: { data: MarketListingDetail }) {
       <figcaption className="text-[11px] leading-5 text-slate-500">
         New distinct users per UTC day: a person is counted on the first day they reached a stage in the window. {formatCount(total)} first views over {data.daily.length} days.
       </figcaption>
-      <div className="chart-aura deck-inset relative h-56 p-2" role="img" aria-label={`Viewers, savers, contacts and negotiations per day over ${data.daily.length} days`}>
+      <div className="chart-aura nx-inset relative h-56 p-2" role="img" aria-label={`Viewers, savers, contacts and negotiations per day over ${data.daily.length} days`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>

@@ -3,7 +3,7 @@
 import { CalendarClock, Eye, Play, Save, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { BuilderReportView, RegenerateButton } from "@/components/reports/builder-report";
 import { Chip, DataFreshness, PageHeader, Panel } from "@/components/intelligence/visuals";
@@ -42,17 +42,17 @@ function SpecForm({ catalog, form, setForm }: { catalog: Catalog; form: BuilderF
     <div className="deck-stagger space-y-4">
       <Field label="Title"><input className={input} value={form.title} maxLength={120} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
       <fieldset className="space-y-2">
-        <legend className="flex w-full items-center gap-3 text-[11px] font-semibold text-slate-400"><span className="serial shrink-0">01 / SCOPE</span>Report categories<span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" /></legend>
+        <legend className="flex w-full items-center gap-3 text-[11px] font-semibold text-slate-400">Report categories<span className="h-px min-w-0 flex-1 bg-white/[0.07]" aria-hidden="true" /></legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {catalog.categories.map((c) => (
-            <label key={c.key} className="hud-frame hud-frame--dim glint relative flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] p-2 text-xs text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+            <label key={c.key} className="glint relative flex items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-2.5 text-xs text-slate-200 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
               <input type="checkbox" checked={form.categories.includes(c.key)} onChange={() => setForm({ ...form, categories: toggle(form.categories, c.key) })} className="mt-0.5" />
               <span><span className="font-semibold">{c.label}</span> <span className="text-slate-500">· {c.metrics.length}</span><br /><span className="text-[10px] text-slate-500">{c.description}</span></span>
             </label>
           ))}
         </div>
       </fieldset>
-      <details className="hud-frame hud-frame--dim deck-inset p-2.5 text-xs text-slate-300">
+      <details className="nx-inset p-2.5 text-xs text-slate-300">
         <summary className="focus-ring cursor-pointer font-semibold">Single figures {form.metrics.length ? `(${form.metrics.length} chosen)` : ""}</summary>
         <div className="mt-2 max-h-64 space-y-3 overflow-y-auto pr-1">
           {byCategory.map((c) => (
@@ -139,11 +139,8 @@ function SaveForm({ catalog, form, onDone }: { catalog: Catalog; form: BuilderFo
   }
   const toggle = (id: string) => setState({ ...state, recipients: state.recipients.includes(id) ? state.recipients.filter((r) => r !== id) : [...state.recipients, id] });
   return (
-    <div className="hud-frame hud-frame--dim deck-inset relative space-y-3 p-3">
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="serial">SAVE · PROFILE</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-      </div>
+    <div className="nx-inset relative space-y-3 p-3.5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a895ff]">Save report profile</p>
       <Field label="Name"><input className={input} value={state.name} maxLength={120} onChange={(e) => setState({ ...state, name: e.target.value })} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Schedule">
@@ -211,7 +208,7 @@ function SavedReports({ catalog, items, onLoad, onOpen }: {
       <ErrorLine error={update.error ?? remove.error ?? run.error} />
       <ul className="space-y-2">
         {items.map((d) => (
-          <li key={d.id} className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+          <li key={d.id} className="nx-inset glint relative p-3 text-xs transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-100">{d.name}</p>
@@ -253,7 +250,11 @@ export function ReportBuilder() {
   const runs = useAdminResource("reportBuilderRuns", runsQuery);
   const definitions = useAdminResource("reportBuilderDefinitions");
   const run = useAdminDetail("reportBuilderRunDetail", runId ?? "", Boolean(runId));
-  const [form, setForm] = useState<BuilderForm>(() => defaultForm());
+  const [form, setForm] = useState<BuilderForm>(() => ({ ...defaultForm(0), dateFrom: "", dateTo: "" }));
+  useEffect(() => {
+    const defaults = defaultForm();
+    setForm((current) => (current.dateFrom || current.dateTo ? current : { ...current, dateFrom: defaults.dateFrom, dateTo: defaults.dateTo }));
+  }, []);
   const [saving, setSaving] = useState(false);
   const preview = usePreviewReport();
   const create = useCreateRun();
@@ -337,10 +338,10 @@ export function ReportBuilder() {
         </div>
 
         <div className="min-w-0">
-          <div className="mb-3 flex items-center gap-3" aria-hidden="true">
-            <span className="serial shrink-0">{runId ? "STORED RUN" : "PREVIEW STAGE"}</span>
-            <span className="coord-ticks min-w-0 flex-1" />
-            <span className="serial hidden shrink-0 sm:inline">PRINT-SAFE</span>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{runId ? "Stored run" : "Report preview"}</span>
+            <span className="h-px min-w-0 flex-1 bg-white/[0.07]" aria-hidden="true" />
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 sm:inline">Print-safe</span>
           </div>
           {runId && run.isLoading ? <ResourceState state="loading" message="Opening the report…" /> : runId && run.isError ? (
             <ResourceState state={isEndpointMissing(run.error) ? "empty" : "error"} message="This report is not in the archive." />

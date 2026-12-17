@@ -44,7 +44,10 @@ export function KpiGrid({ state, summary }: { state: KpiState; summary?: Summary
     <section aria-labelledby="kpi-heading" className="deck-enter">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]"><span className="hud-sigil" aria-hidden="true" />Verified totals</p>
+          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2]" aria-hidden="true" />
+            Verified totals
+          </p>
           <h2 id="kpi-heading" className="mt-1 font-display text-lg font-bold tracking-[-0.03em] text-slate-100">Platform signal</h2>
           <p className="mt-1 text-xs text-slate-500">Documented fields from the BROKA admin summary. No number is inferred from page length.</p>
         </div>

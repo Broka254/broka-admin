@@ -9,6 +9,7 @@ import { RevenueInsights } from "@/components/dashboard/revenue/revenue-insights
 import { RevenueOverview } from "@/components/dashboard/revenue/revenue-overview";
 import { StreamBreakdown } from "@/components/dashboard/revenue/stream-breakdown";
 import { DataFreshness, PageHeader } from "@/components/intelligence/visuals";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useUrlDateRange } from "@/hooks/use-url-date-range";
 import { ResourceState, UnavailablePanel } from "@/components/ui/primitives";
 import { AdminRequestError, isEndpointMissing } from "@/hooks/use-admin-resource";
@@ -17,6 +18,8 @@ import { buildRevenueCsvRows } from "@/lib/revenue-export";
 import { previousRevenuePeriod } from "@/lib/api/revenue";
 import { downloadCSV } from "@/lib/csv";
 
+const EMPTY_SELECTION: DateRangeSelection = { from: "", to: "", bucket: "day" };
+
 function toISODate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -24,9 +27,9 @@ function toISODate(date: Date): string {
   return year + "-" + month + "-" + day;
 }
 
-function defaultSelection(): DateRangeSelection {
-  const to = new Date();
-  const from = new Date();
+function defaultSelection(now: Date = new Date()): DateRangeSelection {
+  const to = new Date(now);
+  const from = new Date(now);
   from.setDate(to.getDate() - 29);
   return { from: toISODate(from), to: toISODate(to), bucket: "day" };
 }
@@ -39,23 +42,28 @@ function isUnavailable(error: unknown): boolean {
 const HEADER = { eyebrow: "Money / Performance", title: "Platform revenue", description: "Income, recorded platform costs and reported contribution over time. Platform income is not GMV; external escrow is not BROKA cash." };
 
 export default function RevenuePage() {
-  const fallback = useMemo(defaultSelection, []);
+  const now = useClientNow();
+  const fallback = useMemo(() => (now ? defaultSelection(now) : EMPTY_SELECTION), [now]);
   const [selection, setSelection] = useUrlDateRange(fallback);
-  const revenue = useRevenue(selection);
-  const previousSelection = useMemo(() => previousRevenuePeriod(selection), [selection.from, selection.to, selection.bucket]);
-  const previousRevenue = useRevenue(previousSelection ?? selection, Boolean(revenue.data && previousSelection));
+  const ready = Boolean(selection.from && selection.to);
+  const revenue = useRevenue(selection, ready);
+  const previousSelection = useMemo(
+    () => (ready ? previousRevenuePeriod(selection) : null),
+    [ready, selection.from, selection.to, selection.bucket],
+  );
+  const previousRevenue = useRevenue(previousSelection ?? selection, Boolean(ready && revenue.data && previousSelection));
   const comparisonStatus = !previousSelection ? "unavailable" : previousRevenue.isLoading ? "loading" : previousRevenue.isError || !previousRevenue.data ? "unavailable" : "ready";
-  const csvRows = useMemo(() => revenue.data ? buildRevenueCsvRows(revenue.data, selection) : [], [revenue.data, selection]);
+  const csvRows = useMemo(() => (ready && revenue.data ? buildRevenueCsvRows(revenue.data, selection) : []), [ready, revenue.data, selection]);
   const freshness = (state: "loading" | "ready" | "error" | "unavailable") => (
     <DataFreshness
-      state={state}
+      state={!ready && state === "ready" ? "loading" : state}
       label="Live backend query"
-      windowLabel={`${selection.from} → ${selection.to} · ${selection.bucket}`}
+      windowLabel={ready ? `${selection.from} → ${selection.to} · ${selection.bucket}` : undefined}
       source="GET /admin/revenue with the selected half-open date range. Amounts are platform income and recorded costs, not GMV or escrow principal."
     />
   );
 
-  if (revenue.isLoading) {
+  if (!ready || revenue.isLoading) {
     return (
       <div className="space-y-6">
         <PageHeader {...HEADER} icon={<Landmark size={14} />} meta={freshness("loading")} />
@@ -98,8 +106,7 @@ export default function RevenuePage() {
       {revenue.data ? (
         <>
           <div className="deck-stagger space-y-6">
-          <div className="hud-frame hud-frame--spectrum relative rounded-xl border border-cyan-300/15 bg-cyan-300/[0.045] p-4">
-            <div className="mb-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">REPORT · SCOPE</span><span className="coord-ticks min-w-0 flex-1" /></div>
+          <div className="nx-inset relative border-cyan-300/20 bg-cyan-300/[0.045] p-4">
             <div className="flex items-start gap-2.5">
               <Info size={16} className="mt-0.5 shrink-0 text-cyan-200" aria-hidden="true" />
               <div>

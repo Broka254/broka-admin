@@ -152,7 +152,7 @@ export function ConsequentialActionDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-      <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-lg p-6 shadow-2xl">
+      <div className="nx-panel relative w-full max-w-lg p-6 shadow-2xl">
         <button
           onClick={onClose}
           disabled={busy}
@@ -175,10 +175,9 @@ export function ConsequentialActionDialog({
         </div>
 
         <p className="mt-4 text-xs leading-5 text-slate-300">{config.description}</p>
-        <div className="mt-3 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">ACTION · {action.toUpperCase()}</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">IDEMPOTENT</span></div>
 
         {requiresAudiencePreview && (
-          <div className="deck-inset hud-frame hud-frame--dim relative mt-4 space-y-3 p-4 text-xs">
+          <div className="nx-inset relative mt-4 space-y-3 p-4 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Target Audience</span>
               <span className="font-semibold text-slate-200">
@@ -254,7 +253,7 @@ export function ConsequentialActionDialog({
 
         {action === "retry" && (
           <div className="mt-4 space-y-3">
-            <div className="deck-inset relative p-3 text-xs space-y-2">
+            <div className="nx-inset relative p-3 text-xs space-y-2">
               <p className="font-semibold text-slate-200">Targeted retry</p>
               <p className="text-slate-300">
                 {selectedRecipientIds.length} eligible recipient{selectedRecipientIds.length === 1 ? "" : "s"} selected.

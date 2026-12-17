@@ -9,6 +9,7 @@ import { DataTable, type Column } from "@/components/dashboard/data-table";
 import { DataFreshness, PageHeader, Panel, Segmented, StatTile } from "@/components/intelligence/visuals";
 import { ResourceState, Skeleton, StatusBadge, UnavailablePanel } from "@/components/ui/primitives";
 import { AdminRequestError, useAdminResource } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useTimeseries } from "@/hooks/use-timeseries";
 import { useUrlDateRange } from "@/hooks/use-url-date-range";
@@ -51,8 +52,10 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
-function windowFallback(): DateRangeSelection {
-  const { from, to } = utcRangeEndingToday(30);
+const EMPTY_RANGE: DateRangeSelection = { from: "", to: "", bucket: "day" };
+
+function windowFallback(now: Date = new Date()): DateRangeSelection {
+  const { from, to } = utcRangeEndingToday(30, now);
   return { from, to, bucket: "day" };
 }
 
@@ -107,9 +110,10 @@ export function LiveActivityStrip() {
 }
 
 function EngagementPanel({ from, to }: { from: string; to: string }) {
+  const ready = Boolean(from && to);
   const params = useMemo(() => new URLSearchParams({ from, to }), [from, to]);
-  const engagement = useAdminResource("activityEngagement", params);
-  const state = stateOf(engagement);
+  const engagement = useAdminResource("activityEngagement", params, ready);
+  const state = !ready ? "loading" : stateOf(engagement);
   if (state === "loading") return <Skeleton className="h-40" />;
   if (state !== "ready" || !engagement.data) {
     return <ResourceState state={state === "unavailable" ? "unavailable" : "error"} message={messageOf(engagement.error)} />;
@@ -159,8 +163,9 @@ function EngagementPanel({ from, to }: { from: string; to: string }) {
 }
 
 function ActiveUsersTrend({ from, to }: { from: string; to: string }) {
-  const trend = useTimeseries({ from, to, bucket: "day" });
-  const state = stateOf(trend);
+  const ready = Boolean(from && to);
+  const trend = useTimeseries({ from, to, bucket: "day" }, ready);
+  const state = !ready ? "loading" : stateOf(trend);
   if (state === "loading") return <Skeleton className="h-64" />;
   if (state !== "ready" || !trend.data) {
     return <ResourceState state={state === "unavailable" ? "unavailable" : "error"} message={messageOf(trend.error)} />;
@@ -169,7 +174,7 @@ function ActiveUsersTrend({ from, to }: { from: string; to: string }) {
   const rows = points.map((point) => ({ t: point.t, v: point.v }));
   const measured = points.filter((point) => point.v !== null).length;
   return (
-    <figure className="deck-inset hud-frame hud-frame--dim relative space-y-2 p-3" data-testid="active-users-trend">
+    <figure className="nx-inset relative space-y-2 p-3.5" data-testid="active-users-trend">
       <figcaption className="text-[11px] leading-5 text-slate-500">
         Distinct active accounts per UTC day. {coverageNote(trend.data.coverage?.active_users_started_on ?? null)}
         {" "}{measured} of {points.length} days measured.
@@ -225,9 +230,10 @@ function ActiveUsersTrend({ from, to }: { from: string; to: string }) {
 type RetentionRow = { cohort_date: string; registered: number; d1_pct: number | null; d7_pct: number | null; d30_pct: number | null };
 
 function RetentionPanel({ from, to }: { from: string; to: string }) {
+  const ready = Boolean(from && to);
   const params = useMemo(() => new URLSearchParams({ from, to }), [from, to]);
-  const retention = useAdminResource("activityRetention", params);
-  const state = stateOf(retention);
+  const retention = useAdminResource("activityRetention", params, ready);
+  const state = !ready ? "loading" : stateOf(retention);
   if (state === "loading") return <Skeleton className="h-40" />;
   if (state !== "ready" || !retention.data) {
     return <ResourceState state={state === "unavailable" ? "unavailable" : "error"} message={messageOf(retention.error)} />;
@@ -317,7 +323,7 @@ function ActivityTable() {
         </label>
         <p className="text-[11px] text-slate-500">Searched on the server. Phone and email are matched but never shown here.</p>
       </div>
-      <section className="data-panel hud-frame hud-frame--spectrum relative overflow-hidden">
+      <section className="nx-panel relative overflow-hidden">
         {state === "loading" ? (
           <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-12" />)}</div>
         ) : state === "error" ? (
@@ -353,9 +359,11 @@ function ActivityTable() {
 }
 
 export function UserIntelligenceView() {
-  const fallback = useMemo(windowFallback, []);
+  const now = useClientNow();
+  const fallback = useMemo(() => (now ? windowFallback(now) : EMPTY_RANGE), [now]);
   const [range, setRange] = useUrlDateRange(fallback);
-  const days = daysBetween(range.from, range.to);
+  const ready = Boolean(range.from && range.to);
+  const days = ready ? daysBetween(range.from, range.to) : 30;
   const selectedWindow = WINDOW_OPTIONS.some((option) => option.value === String(days)) ? String(days) : "30";
 
   function selectWindow(value: string) {
@@ -370,7 +378,13 @@ export function UserIntelligenceView() {
         eyebrow="Identity & activity"
         title="User intelligence"
         description="Who is using BROKA now, how often they come back, and which accounts need attention. Built from foreground heartbeats, not from logins alone."
-        meta={<span className="text-[11px] text-slate-500">Window {formatShortDate(range.from)} to {formatShortDate(range.to)} (UTC, exclusive end)</span>}
+        meta={
+          <span className="text-[11px] text-slate-500">
+            {ready
+              ? `Window ${formatShortDate(range.from)} to ${formatShortDate(range.to)} (UTC, exclusive end)`
+              : "Window last 30 days (UTC, exclusive end)"}
+          </span>
+        }
       />
 
       <LiveActivityStrip />

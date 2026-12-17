@@ -173,8 +173,7 @@ export default function CommunicationsPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="hud-frame hud-frame--spectrum relative rounded-2xl border border-white/[0.07] bg-[linear-gradient(150deg,rgba(19,24,43,0.8),rgba(8,10,20,0.94))] p-3 text-xs">
-        <div className="mb-2.5 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">FILTER · COMMS</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial hidden shrink-0 sm:inline">{hasActiveFilters ? "SCOPED" : "ALL RECORDS"}</span></div>
+      <div className="nx-panel relative p-3.5 text-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           {/* Search */}
@@ -271,15 +270,12 @@ export default function CommunicationsPage() {
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="data-panel hud-frame hud-frame--spectrum scan-host relative overflow-hidden py-24 text-center" aria-busy="true">
-          <span className="scan-pass" aria-hidden="true" />
-          <span className="orbit-ring orbit-ring--slow" style={{ width: 220, height: 220, left: "50%", top: "50%", margin: "-110px 0 0 -110px" }} aria-hidden="true" />
+        <div className="nx-panel relative overflow-hidden py-24 text-center" aria-busy="true">
           <RefreshCw size={24} className="relative mx-auto animate-spin text-[#8b75ff]" />
           <p className="relative mt-3 text-xs text-slate-400">Loading communications ledger from the BROKA API...</p>
-          <p className="serial relative mt-2">SYNC · LEDGER · RECIPIENTS</p>
         </div>
       ) : isError ? (
-        <div className="hud-frame hud-frame--amber relative rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center text-xs deck-enter">
+        <div className="nx-panel relative border-rose-400/25 bg-rose-400/[0.07] p-6 text-center text-xs deck-enter">
           <AlertCircle size={28} className="mx-auto text-rose-400 mb-2" />
           <h3 className="font-semibold text-rose-200">Failed to load communications</h3>
           <p className="mt-1 text-slate-400">
@@ -293,8 +289,7 @@ export default function CommunicationsPage() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="data-panel hud-frame hud-frame--spectrum relative p-12 text-center text-xs deck-enter">
-          <span className="orbit-ring orbit-ring--slow" style={{ width: 200, height: 200, left: "50%", top: "28%", margin: "-100px 0 0 -100px" }} aria-hidden="true" />
+        <div className="nx-panel relative p-12 text-center text-xs deck-enter">
           <Megaphone size={32} className="relative mx-auto text-slate-600 mb-3" />
           <h3 className="font-semibold text-slate-200 text-sm">No communications found</h3>
           <p className="mt-1 text-slate-400 max-w-sm mx-auto">
@@ -325,7 +320,7 @@ export default function CommunicationsPage() {
               <div
                 key={item.id}
                 onClick={() => setSelectedCommId(item.id)}
-                className="group hud-frame hud-frame--dim relative cursor-pointer overflow-hidden rounded-2xl border border-white/[0.07] bg-[#080a14] p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/40 hover:bg-[#0c0f1e] hover:shadow-[0_22px_50px_rgba(0,0,0,0.35)] sm:p-5"
+                className="group nx-panel relative cursor-pointer overflow-hidden p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/40 hover:shadow-[0_22px_50px_rgba(0,0,0,0.35)] sm:p-5"
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/45 to-transparent" aria-hidden="true" />
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

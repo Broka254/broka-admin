@@ -2,7 +2,7 @@
 
 import { Download, ExternalLink, RefreshCw, ScanSearch } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ListingFunnelTiles } from "@/components/intelligence/listing-analytics";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -74,7 +74,9 @@ function ListingTable({ rows, ranking, onOpen }: { rows: MarketListingRow[]; ran
   const sorted = SORT_COLUMN[ranking];
   const scored = isScoreRanking(ranking);
   return (
-    <div className="table-shell overflow-x-auto">
+    <>
+      <p className="nx-table-hint items-center gap-1.5 pb-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+      <div className="table-shell overflow-x-auto">
       <table className="data-table min-w-[960px] text-xs">
         <caption className="sr-only">{`${RANKING_LABEL[ranking]}: listings ranked by distinct users`}</caption>
         <thead>
@@ -114,7 +116,8 @@ function ListingTable({ rows, ranking, onOpen }: { rows: MarketListingRow[]; ran
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -129,7 +132,7 @@ function ListingNotes({ title, rows, onOpen, empty, extra }: {
       {rows === undefined ? <p className="mt-2 text-sm text-slate-500">{UPGRADE}</p> : rows.length ? (
         <ul className="mt-2 space-y-2">
           {rows.map((row) => (
-            <li key={row.listing_id} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 hover:bg-white/[0.035]">
+            <li key={row.listing_id} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:bg-white/[0.04]">
               <button type="button" onClick={() => onOpen(row.listing_id)} className="focus-ring text-left text-sm font-semibold text-slate-100 hover:text-[#ded8ff]">{row.name}</button>
               <p className="mt-1 text-[11px] leading-4 text-slate-400">{row.note}</p>
               {extra ? extra(row) : null}
@@ -177,7 +180,7 @@ function ListingDrawer({ listingId, days, onClose }: { listingId: string | null;
 
 function AnomalyCard({ anomaly }: { anomaly: MarketAnomaly }) {
   return (
-    <li className="hud-frame hud-frame--amber rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/30">
+    <li className="rounded-xl border border-amber-300/20 bg-white/[0.025] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/40">
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone={anomaly.severity === "high" ? "danger" : "warning"}>{anomaly.severity}</Chip>
         <p className="text-sm font-semibold text-slate-100">{anomaly.label} {anomaly.direction} on {anomaly.date}</p>
@@ -373,7 +376,9 @@ function PerformancePanel({ query }: { query: URLSearchParams | null }) {
     <Panel eyebrow="Performance" title="Sellers and buyers" description={data?.definitions.seller_contact_rate} tag="MKT/PF">
       {query === null ? <p className="text-sm text-slate-500">Choose a valid date range.</p> : performance.isLoading ? <ResourceState state="loading" message="Measuring performance…" /> : performance.isError ? <Unavailable error={performance.error} retry={() => void performance.refetch()} what="Performance" /> : data ? (
         <div className="space-y-6">
-          <div className="overflow-x-auto">
+          <div>
+            <p className="nx-table-hint items-center gap-1.5 pb-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+            <div className="table-shell overflow-x-auto">
             <table className="w-full min-w-[900px] text-xs">
               <caption className="sr-only">Top sellers by buyers who contacted them</caption>
               <thead><tr><Th>Seller</Th><Th right>Live listings</Th><Th right>Viewers</Th><Th right active>Contacted</Th><Th right>Change</Th><Th right>Rate</Th><Th right>Negotiated</Th><Th right>Deals</Th><Th right>Completed</Th><Th right>First reply</Th></tr></thead>
@@ -396,6 +401,7 @@ function PerformancePanel({ query }: { query: URLSearchParams | null }) {
             </table>
             {!data.sellers.top.length ? <p className="mt-2 text-sm text-slate-500">No seller&apos;s listings were engaged in this window.</p> : null}
             {data.response_time_truncated ? <p className="mt-2 text-[11px] text-amber-200">Too many messages to time replies in one read: first-reply times are left out rather than averaged over part of them.</p> : null}
+          </div>
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -445,7 +451,10 @@ function PerformancePanel({ query }: { query: URLSearchParams | null }) {
 
 export function MarketView() {
   const [windowValue, setWindowValue] = useState<MarketWindow>("7");
-  const [custom, setCustom] = useState<CustomRange>(() => defaultCustomRange());
+  const [custom, setCustom] = useState<CustomRange>({ from: "", to: "" });
+  useEffect(() => {
+    setCustom((current) => (current.from || current.to ? current : defaultCustomRange()));
+  }, []);
   const [ranking, setRanking] = useState<RankingKey>("viewed");
   const [category, setCategory] = useState("");
   const [county, setCounty] = useState("");
@@ -488,10 +497,10 @@ export function MarketView() {
       />
 
       {isCustom ? (
-        <div className="hud-frame hud-frame--dim flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-xs text-slate-400" role="group" aria-label="Custom date range">
-          <span className="serial inline-flex items-center gap-2"><span className="hud-sigil" aria-hidden="true" />Range</span>
-          <label className="flex items-center gap-1.5">From<input type="date" aria-label="From date" value={custom.from} max={custom.to} onChange={(event) => { if (event.target.value) setCustom({ ...custom, from: event.target.value }); }} className={dateClass} /></label>
-          <label className="flex items-center gap-1.5">Through<input type="date" aria-label="Through date" value={custom.to} min={custom.from} onChange={(event) => { if (event.target.value) setCustom({ ...custom, to: event.target.value }); }} className={dateClass} /></label>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-3 text-xs text-slate-400" role="group" aria-label="Custom date range">
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a895ff]">Range</span>
+          <label className="flex items-center gap-1.5">From<input type="date" aria-label="From date" value={custom.from} max={custom.to || undefined} onChange={(event) => { if (event.target.value) setCustom({ ...custom, from: event.target.value }); }} className={dateClass} /></label>
+          <label className="flex items-center gap-1.5">Through<input type="date" aria-label="Through date" value={custom.to} min={custom.from || undefined} onChange={(event) => { if (event.target.value) setCustom({ ...custom, to: event.target.value }); }} className={dateClass} /></label>
           <span className="text-[11px] text-slate-500">UTC days, both included; up to {MAX_CUSTOM_RANGE_DAYS} days. Trending compares with the same number of days just before.</span>
           {rangeError ? <p role="alert" className="w-full text-[11px] text-rose-200">{rangeError}</p> : null}
         </div>
@@ -530,7 +539,7 @@ export function MarketView() {
           </label>
           {category || county ? <button type="button" onClick={() => { setCategory(""); setCounty(""); }} className="focus-ring rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Clear filters</button> : null}
           {data?.weights ? <span className="text-[11px] text-slate-500">Weights: {Object.entries(data.weights).map(([stage, weight]) => `${stage} ${weight}`).join(" · ")}</span> : null}
-          <span className="serial ml-auto hidden items-center gap-2 sm:inline-flex"><span className="coord-ticks w-20" aria-hidden="true" />Distinct users</span>
+          <span className="ml-auto hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 sm:inline">Distinct users</span>
         </div>
         {rankingsQuery === null ? <p className="text-sm text-slate-500">Choose a valid date range.</p> : rankings.isLoading ? <ResourceState state="loading" message="Ranking listings…" /> : rankings.isError ? <Unavailable error={rankings.error} retry={() => void rankings.refetch()} what="Rankings" /> : data ? (
           <>
@@ -599,22 +608,22 @@ export function MarketView() {
           <div className="space-y-6">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {models.data.forecasts.map((forecast) => (
-                <div key={forecast.metric} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+                <div key={forecast.metric} className="nx-inset p-4 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
                   <div className="flex items-center justify-between gap-2"><p className="font-semibold text-slate-100">{forecast.label}</p><Chip tone={forecast.validated ? "success" : "neutral"}>{forecast.validated ? "Validated" : "Withheld"}</Chip></div>
                   {forecast.validated ? <p className="mt-2 text-slate-300">Next 7 days: {formatCount(forecast.forecast.reduce((sum, day) => sum + day.expected, 0))} expected (backtest error {formatPctValue((forecast.backtest.wape ?? 0) * 100)}).</p> : <p className="mt-2 text-slate-500">{forecast.withheld_reason}</p>}
                 </div>
               ))}
             </div>
             <div className="deck-stagger grid gap-4 lg:grid-cols-3 text-xs text-slate-300">
-              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Churn risk <Chip tone={models.data.churn.validated ? "success" : "neutral"}>{models.data.churn.validated ? "Validated" : "Unvalidated"}</Chip></p><p className="mt-2">{formatCount(models.data.churn.at_risk_total)} previously active users are going quiet.</p><p className="mt-1 text-slate-500">{models.data.churn.rule}</p></div>
-              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Supply gaps</p>{models.data.supply.gaps.length ? <ul className="mt-2 space-y-1">{models.data.supply.gaps.slice(0, 4).map((gap) => <li key={gap.category}>{gap.category}: about {gap.suggested_new_listings} more listings ({gap.live_listings} live, {gap.weekly_demand}/week demand)</li>)}</ul> : <p className="mt-2 text-slate-500">No category lacks supply.</p>}</div>
-              <div className="hud-frame hud-frame--dim rounded-xl border border-white/[0.07] p-4"><p className="font-semibold text-slate-100">Payments <Chip tone={models.data.payments.status === "rising" ? "danger" : "neutral"}>{models.data.payments.status.replace("_", " ")}</Chip></p><p className="mt-2">Failure rate {formatPctValue((models.data.payments.recent_failure_rate ?? 0) * 100)} this week, {formatPctValue((models.data.payments.prior_failure_rate ?? 0) * 100)} before.</p><p className="mt-1 text-slate-500">{models.data.payments.projection}</p></div>
+              <div className="nx-inset p-4"><p className="font-semibold text-slate-100">Churn risk <Chip tone={models.data.churn.validated ? "success" : "neutral"}>{models.data.churn.validated ? "Validated" : "Unvalidated"}</Chip></p><p className="mt-2">{formatCount(models.data.churn.at_risk_total)} previously active users are going quiet.</p><p className="mt-1 text-slate-500">{models.data.churn.rule}</p></div>
+              <div className="nx-inset p-4"><p className="font-semibold text-slate-100">Supply gaps</p>{models.data.supply.gaps.length ? <ul className="mt-2 space-y-1">{models.data.supply.gaps.slice(0, 4).map((gap) => <li key={gap.category}>{gap.category}: about {gap.suggested_new_listings} more listings ({gap.live_listings} live, {gap.weekly_demand}/week demand)</li>)}</ul> : <p className="mt-2 text-slate-500">No category lacks supply.</p>}</div>
+              <div className="nx-inset p-4"><p className="font-semibold text-slate-100">Payments <Chip tone={models.data.payments.status === "rising" ? "danger" : "neutral"}>{models.data.payments.status.replace("_", " ")}</Chip></p><p className="mt-2">Failure rate {formatPctValue((models.data.payments.recent_failure_rate ?? 0) * 100)} this week, {formatPctValue((models.data.payments.prior_failure_rate ?? 0) * 100)} before.</p><p className="mt-1 text-slate-500">{models.data.payments.projection}</p></div>
             </div>
             <div>
               <Eyebrow>Recommendations</Eyebrow>
               {models.data.recommendations.length ? (
                 <ul className="mt-2 space-y-3">{models.data.recommendations.map((rec) => (
-                  <li key={rec.id} className="hud-frame hud-frame--dim rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+                  <li key={rec.id} className="nx-inset p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
                     <p className="text-sm font-semibold text-slate-100">{rec.title} <Chip tone={rec.priority === "high" || rec.priority === "critical" ? "danger" : "neutral"}>{rec.priority}</Chip></p>
                     <p className="mt-1 text-xs text-slate-300">{rec.action}</p>
                     <p className="mt-2 text-[10px] text-slate-500">Based on: {rec.evidence.map((e) => `${e.label} ${e.value ?? "—"} (${e.source})`).join(" · ")}</p>

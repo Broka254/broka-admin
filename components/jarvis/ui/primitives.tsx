@@ -74,7 +74,7 @@ export function SectionHeader({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
         <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
-          <span className="hud-sigil" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2] shadow-[0_0_8px_rgba(85,221,242,0.75)]" aria-hidden="true" />
           {eyebrow}
         </p>
         <div className="flex items-center gap-3">
@@ -109,7 +109,7 @@ export function PageHeading({
     <header className="deck-enter relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-2">
         <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
-          <span className="hud-sigil" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2] shadow-[0_0_8px_rgba(85,221,242,0.75)]" aria-hidden="true" />
           {eyebrow}
         </p>
         <h1 className="font-display text-2xl font-bold tracking-[-0.04em] text-white sm:text-3xl">{title}</h1>

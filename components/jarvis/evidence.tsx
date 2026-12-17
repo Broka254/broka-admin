@@ -50,7 +50,7 @@ export function EvidenceCard({ evidence }: { evidence: ZenoEvidence }) {
   return (
     <article
       className={cn(
-        "inset-panel hud-frame hud-frame--dim relative flex min-w-0 flex-col gap-3 p-4 transition hover:border-white/15",
+        "nx-inset relative flex min-w-0 flex-col gap-3 p-4 transition hover:border-white/15",
         unavailable && "border-dashed opacity-90",
       )}
       aria-label={`${view.label}, ${view.confidenceMeta.label.toLowerCase()}`}
@@ -140,7 +140,7 @@ export function EvidenceList({
   defaultOpen?: boolean;
 }) {
   return (
-    <details className="group hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-black/15" open={defaultOpen || undefined}>
+    <details className="group nx-inset relative" open={defaultOpen || undefined}>
       <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold text-slate-200 [&::-webkit-details-marker]:hidden">
         <span>
           {title} <span className="tabular-nums text-slate-500">({evidence.length})</span>

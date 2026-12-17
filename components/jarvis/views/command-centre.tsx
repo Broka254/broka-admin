@@ -100,19 +100,10 @@ function WindowSelect({ value, onChange }: { value: number; onChange: (days: num
 
 function Hero({ centre }: { centre: CommandCentre | undefined }) {
   return (
-    <GlassPanel raised framed as="div" className="relative overflow-hidden">
-      <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-70" />
-      <span
-        aria-hidden="true"
-        className="orbit-ring pointer-events-none"
-        style={{ width: 320, height: 320, right: -80, top: -150, borderColor: "rgba(84,215,233,0.16)" }}
-      />
-      <span
-        aria-hidden="true"
-        className="orbit-ring orbit-ring--slow orbit-ring--reverse pointer-events-none"
-        style={{ width: 210, height: 210, right: 10, top: -95, borderColor: "rgba(139,117,255,0.15)" }}
-      />
-      <span aria-hidden="true" className="deck-floor opacity-40" />
+    <GlassPanel raised as="div" className="relative overflow-hidden border-[#947bff]/25">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-55" aria-hidden="true">
+        <img src="/brand/command-banner.jpg" alt="" className="h-full w-full object-cover object-bottom opacity-60 mix-blend-screen" />
+      </div>
       <div className="relative">
         <PageHeading
           eyebrow="Jarvis Mode · Business command centre"
@@ -122,7 +113,7 @@ function Hero({ centre }: { centre: CommandCentre | undefined }) {
             centre ? (
               <>
                 <FreshnessTag kind="snapshot" label="Snapshot" at={centre.generated_at} />
-                <span className="text-[11px] text-slate-500">Window: last {formatCount(centre.window.days)} days</span>
+                <span className="text-[11px] text-slate-400">Window: last {formatCount(centre.window.days)} days</span>
               </>
             ) : null
           }
@@ -379,7 +370,7 @@ function DomainCard({ domain, count }: { domain: DomainDefinition; count: number
   return (
     <Link
       href={domain.href}
-      className="jv-glass hud-frame hud-frame--dim focus-ring group relative flex min-h-[9rem] flex-col gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/35 hover:shadow-[0_22px_48px_-20px_rgba(139,117,255,0.45)]"
+      className="jv-glass focus-ring group relative flex min-h-[9rem] flex-col gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#8b75ff]/40 hover:shadow-[0_22px_48px_-20px_rgba(139,117,255,0.45)]"
     >
       <span
         aria-hidden="true"
@@ -387,10 +378,7 @@ function DomainCard({ domain, count }: { domain: DomainDefinition; count: number
       />
       <div className="flex items-start justify-between gap-3">
         <span className="font-display text-base font-semibold text-white">{domain.title}</span>
-        <span className="flex shrink-0 items-center gap-2">
-          <span aria-hidden="true" className="serial hidden group-hover:inline">{domain.key.toUpperCase()}</span>
-          <ArrowUpRight size={15} aria-hidden="true" className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#ded8ff]" />
-        </span>
+        <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#ded8ff]" />
       </div>
       <p className="text-sm leading-6 text-slate-400">{domain.summary}</p>
       <p className="mt-auto text-xs font-semibold text-slate-500">{attentionText(count)}</p>

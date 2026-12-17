@@ -38,10 +38,10 @@ export function ResourceState({ state, message, action }: { state: ResourceState
   }[state];
   const tone = state === "error" || state === "forbidden" ? "danger" : state === "unavailable" ? "warning" : "info";
   return (
-    <div className="relative flex min-h-40 items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/10 bg-black/10 p-5 text-center" role={state === "loading" ? "status" : undefined} aria-busy={state === "loading" || undefined}>
-      <span className="orbit-ring orbit-ring--slow" style={{ width: 190, height: 190, inset: "50% auto auto 50%", margin: "-95px 0 0 -95px" }} aria-hidden="true" />
+    <div className="relative flex min-h-40 items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 text-center" role={state === "loading" ? "status" : undefined} aria-busy={state === "loading" || undefined}>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(148,123,255,0.08),transparent_62%)]" aria-hidden="true" />
       <div className="relative">
-        <div className={cn("mx-auto grid h-10 w-10 place-items-center rounded-full", toneClasses[tone])}>{icon}</div>
+        <div className={cn("mx-auto grid h-10 w-10 place-items-center rounded-full border", toneClasses[tone])}>{icon}</div>
         <p className="mt-3 text-sm font-medium text-slate-200">{message}</p>
         {action ? <div className="mt-3">{action}</div> : null}
       </div>

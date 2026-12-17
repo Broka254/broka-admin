@@ -133,7 +133,7 @@ export function ExecutiveOverview({ data, isLoading, error, onRetry }: {
       />
       <div className="deck-stagger grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {data.groups.map((group) => (
-          <section key={group.key} aria-labelledby={`group-${group.key}`} className="holo-panel hud-frame hud-frame--dim p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25 sm:p-5" data-testid={`group-${group.key}`}>
+          <section key={group.key} aria-labelledby={`group-${group.key}`} className="nx-panel-quiet p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30 sm:p-5" data-testid={`group-${group.key}`}>
             <h3 id={`group-${group.key}`} className="font-display text-sm font-bold tracking-[-0.02em] text-white">{group.title}</h3>
             <ul className="mt-2 divide-y divide-white/[0.055]">
               {group.metrics.map((metric) => <MetricRow key={metric.key} metric={metric} days={days} />)}

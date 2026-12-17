@@ -50,7 +50,7 @@ function AlertCard({ alert }: { alert: AdminAlert }) {
   const Icon = alert.severity === "critical" || alert.severity === "high" ? AlertTriangle : alert.severity === "info" ? Info : CircleAlert;
   const tone = severityTone(alert.severity);
   return (
-    <article className={cn("insight-card hud-frame hud-frame--dim relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-4 pl-5 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:shadow-[0_18px_44px_rgba(0,0,0,0.3)]", tone === "danger" ? "border-rose-400/25 bg-rose-400/[0.045]" : tone === "warning" ? "border-amber-300/20 bg-amber-300/[0.035]" : "border-white/[0.08] bg-white/[0.02]")}>
+    <article className={cn("insight-card relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-4 pl-5 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:shadow-[0_18px_44px_rgba(0,0,0,0.3)]", tone === "danger" ? "border-rose-400/25 bg-rose-400/[0.045]" : tone === "warning" ? "border-amber-300/20 bg-amber-300/[0.035]" : "border-white/[0.08] bg-white/[0.02]")}>
       <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/40 to-transparent" aria-hidden="true" />
       <span className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", tone === "danger" ? "bg-rose-400 shadow-[0_0_20px_rgba(251,113,133,0.5)]" : tone === "warning" ? "bg-amber-300" : "bg-slate-500")} aria-hidden="true" />
       <div className="flex items-start gap-3">
@@ -65,12 +65,7 @@ function AlertCard({ alert }: { alert: AdminAlert }) {
           </div>
           <p className="mt-2 text-sm font-semibold leading-snug text-slate-100">{alert.title}</p>
           {alert.body ? <p className="mt-1 text-[11px] leading-5 text-slate-400">{alert.body}</p> : null}
-          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600"><span className="rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono">{alert.kind}</span>{alert.acknowledged_by ? <span>acknowledged by <span className="font-mono text-slate-500">{alert.acknowledged_by}</span></span> : <span>not acknowledged</span>}</p>
-          <div className="mt-2 flex items-center gap-2" aria-hidden="true">
-            <span className="serial">ALERT/{String(alert.id).slice(0, 8)}</span>
-            
-            <span className="serial">{alert.severity.toUpperCase()}</span>
-          </div>
+          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500"><span className="rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono">{alert.kind}</span>{alert.acknowledged_by ? <span>acknowledged by <span className="font-mono text-slate-400">{alert.acknowledged_by}</span></span> : <span>not acknowledged</span>}</p>
         </div>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-white/[0.055] pt-2.5">
@@ -145,18 +140,13 @@ export function AlertCenter() {
         </>}
       />
 
-      <section className="grid grid-cols-3 gap-3" aria-label="Alert summary">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Alert summary">
         <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">In view</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-white">{items.length}</p><p className="mt-1 text-[10px] text-slate-500">{status === "all" ? "all statuses" : status} · {severity === "all" ? "all severities" : severity}</p></div>
         <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">High / critical</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-rose-300">{critical}</p><p className="mt-1 text-[10px] text-slate-500">in the current filter</p></div>
         <div className="nx-kpi-card nx-kpi-violet"><p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">Unread</p><p className="mt-2 font-display text-2xl font-bold tabular-nums text-[#ded8ff]">{unread}</p><p className="mt-1 text-[10px] text-slate-500">per the persisted feed</p></div>
       </section>
 
-      <section className="deck-inset hud-frame hud-frame--dim relative p-4" aria-label="Alert filters">
-        <div className="mb-3 flex items-center gap-3" aria-hidden="true">
-          <span className="serial shrink-0">FILTER · ALERTS</span>
-          
-          <span className="serial hidden shrink-0 sm:inline">{status.toUpperCase()} / {severity.toUpperCase()}</span>
-        </div>
+      <section className="nx-panel relative p-4" aria-label="Alert filters">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500"><SlidersHorizontal size={12} aria-hidden="true" />Filters</span>
           <label className="inline-flex items-center gap-2 text-xs text-slate-400">Severity

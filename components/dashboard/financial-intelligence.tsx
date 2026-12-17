@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 function MoneyCell({ label, value, detail, tone = "text-white", hint }: { label: string; value: string; detail?: string; tone?: string; hint?: string }) {
   return (
-    <div className="hud-frame hud-frame--dim inset-panel p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25">
+    <div className="nx-inset p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
       <div className="flex items-center gap-1.5">
         <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
         {hint ? <InfoTip label={`${label} definition`}>{hint}</InfoTip> : null}

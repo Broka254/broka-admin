@@ -7,16 +7,19 @@ import { DateRangePicker, type DateRangeSelection } from "@/components/dashboard
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
 import { PageHeader } from "@/components/intelligence/visuals";
 import { useAdminResource, AdminRequestError, isEndpointMissing } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useCreateProductionCostEntry } from "@/hooks/use-production-costs";
 import type { ProductionCostService } from "@/lib/api/schemas";
+
+const EMPTY_SELECTION: DateRangeSelection = { from: "", to: "", bucket: "day" };
 
 function dateOnly(date: Date): string {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
 
-function defaultSelection(): DateRangeSelection {
-  const to = new Date();
-  const from = new Date();
+function defaultSelection(now: Date = new Date()): DateRangeSelection {
+  const to = new Date(now);
+  const from = new Date(now);
   from.setDate(to.getDate() - 29);
   return { from: dateOnly(from), to: dateOnly(to), bucket: "day" };
 }
@@ -90,7 +93,7 @@ function CostEntryForm({ services, selection, onClose }: { services: ProductionC
   }
 
   return (
-    <form onSubmit={submit} className="hud-frame hud-frame--spectrum relative rounded-xl border border-[#8b75ff]/25 bg-[#8b75ff]/[0.055] p-4">
+    <form onSubmit={submit} className="nx-panel relative border-[#8b75ff]/30 bg-[#8b75ff]/[0.055] p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div><h3 className="text-sm font-semibold text-white">Record a manual cost or invoice</h3><p className="mt-1 text-xs text-slate-400">The backend records the admin actor and audit history. Existing usage and estimates are preserved.</p></div>
         <button type="button" onClick={onClose} className="text-xs text-slate-400 hover:text-white">Close</button>
@@ -135,18 +138,21 @@ function CostsHeader({ actions, meta }: { actions?: ReactNode; meta?: ReactNode 
 }
 
 export default function ProductionCostsPage() {
-  const [selection, setSelection] = useState<DateRangeSelection>(defaultSelection);
+  const now = useClientNow();
+  const [userSelection, setSelection] = useState<DateRangeSelection | null>(null);
+  const selection = userSelection ?? (now ? defaultSelection(now) : EMPTY_SELECTION);
+  const ready = Boolean(selection.from && selection.to);
   const [entryOpen, setEntryOpen] = useState(false);
-  const query = useMemo(() => rangeQuery(selection), [selection.from, selection.to]);
-  const costs = useAdminResource("productionCosts", query);
-  const summary = useAdminResource("productionCostSummary", query, Boolean(costs.data));
-  const usageEventsResource = useAdminResource("productionCostUsage", query, Boolean(costs.data));
-  const entries = useAdminResource("productionCostEntries", query, Boolean(costs.data));
-  const adjustments = useAdminResource("productionCostAdjustments", query, Boolean(costs.data));
+  const query = useMemo(() => (ready ? rangeQuery(selection) : undefined), [ready, selection.from, selection.to]);
+  const costs = useAdminResource("productionCosts", query, ready);
+  const summary = useAdminResource("productionCostSummary", query, ready && Boolean(costs.data));
+  const usageEventsResource = useAdminResource("productionCostUsage", query, ready && Boolean(costs.data));
+  const entries = useAdminResource("productionCostEntries", query, ready && Boolean(costs.data));
+  const adjustments = useAdminResource("productionCostAdjustments", query, ready && Boolean(costs.data));
   const pricingQuery = useMemo(() => new URLSearchParams("limit=500"), []);
-  const pricing = useAdminResource("productionCostPricing", pricingQuery, Boolean(costs.data));
+  const pricing = useAdminResource("productionCostPricing", pricingQuery, ready && Boolean(costs.data));
 
-  if (costs.isLoading) return <div className="space-y-6"><CostsHeader /><DateRangePicker {...selection} onChange={setSelection} showBucket={false} /><ResourceState state="loading" message="Loading provider usage and production costs." /></div>;
+  if (!ready || costs.isLoading) return <div className="space-y-6"><CostsHeader /><DateRangePicker {...selection} onChange={setSelection} showBucket={false} /><ResourceState state="loading" message="Loading provider usage and production costs." /></div>;
   if (costs.isError) {
     if (unavailable(costs.error)) return <div className="space-y-6"><CostsHeader /><DateRangePicker {...selection} onChange={setSelection} showBucket={false} /><ResourceState state="error" message="The verified backend route /admin/revenue/costs/services is not available on the connected API deployment yet." /></div>;
     return <div className="space-y-6"><CostsHeader /><DateRangePicker {...selection} onChange={setSelection} showBucket={false} /><ResourceState state="error" message={costs.error.message} action={<button onClick={() => costs.refetch()} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white">Retry</button>} /></div>;
@@ -172,20 +178,21 @@ export default function ProductionCostsPage() {
       <DateRangePicker {...selection} onChange={setSelection} showBucket={false} />
       {entryOpen ? <CostEntryForm services={data.services} selection={selection} onClose={() => setEntryOpen(false)} /> : null}
       <section className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="stat-tile hud-frame hud-frame--spectrum relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Effective production cost</p><p className="mt-2 text-xl font-bold text-white">{amountList("effective_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">{priced} priced service(s); currencies remain separate.</p></article>
-        <article className="stat-tile hud-frame hud-frame--spectrum relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Provider / invoice actuals</p><p className="mt-2 text-xl font-bold text-white">{amountList("actual_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">Invoice-backed cost, separate from estimates.</p></article>
-        <article className="stat-tile hud-frame hud-frame--spectrum relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Usage estimates</p><p className="mt-2 text-xl font-bold text-white">{amountList("estimated_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">Rate-based estimate, not provider invoice evidence.</p></article>
-        <article className="stat-tile hud-frame hud-frame--spectrum relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Usage requests</p><p className="mt-2 text-xl font-bold text-white">{usage.toLocaleString("en-KE")}</p><p className="mt-1 text-xs text-slate-500">Recorded provider operations in this period.</p></article>
+        <article className="stat-tile relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Effective production cost</p><p className="mt-2 text-xl font-bold text-white">{amountList("effective_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">{priced} priced service(s); currencies remain separate.</p></article>
+        <article className="stat-tile relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Provider / invoice actuals</p><p className="mt-2 text-xl font-bold text-white">{amountList("actual_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">Invoice-backed cost, separate from estimates.</p></article>
+        <article className="stat-tile relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Usage estimates</p><p className="mt-2 text-xl font-bold text-white">{amountList("estimated_cost_minor")}</p><p className="mt-1 text-xs text-slate-500">Rate-based estimate, not provider invoice evidence.</p></article>
+        <article className="stat-tile relative p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"><p className="text-xs text-slate-400">Usage requests</p><p className="mt-2 text-xl font-bold text-white">{usage.toLocaleString("en-KE")}</p><p className="mt-1 text-xs text-slate-500">Recorded provider operations in this period.</p></article>
       </section>
-      {notes.length ? <section className="hud-frame hud-frame--dim relative rounded-xl border border-cyan-300/15 bg-cyan-300/[0.045] p-4"><p className="text-xs font-semibold text-cyan-100">Reporting notes</p><ul className="mt-2 space-y-1">{notes.map((n) => <li key={n} className="text-xs leading-5 text-slate-300">{n}</li>)}</ul></section> : null}
+      {notes.length ? <section className="relative rounded-xl border border-cyan-300/18 bg-cyan-300/[0.045] p-4"><p className="text-xs font-semibold text-cyan-100">Reporting notes</p><ul className="mt-2 space-y-1">{notes.map((n) => <li key={n} className="text-xs leading-5 text-slate-300">{n}</li>)}</ul></section> : null}
       <section className="space-y-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Service breakdown</p><h2 className="mt-1 font-display text-xl font-bold text-white">Usage and cost by service</h2><span className="spectrum-line mt-2 block w-24" aria-hidden="true" /></div>
+        <p className="nx-table-hint items-center gap-1.5 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
         <div className="table-shell"><table className="data-table min-w-[1050px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="p-3">Service</th><th className="p-3 text-right">Requests</th><th className="p-3 text-right">Successful</th><th className="p-3 text-right">Failed</th><th className="p-3 text-right">Usage</th><th className="p-3 text-right">Actual</th><th className="p-3 text-right">Estimate</th><th className="p-3 text-right">Manual</th><th className="p-3 text-right">Effective cost</th><th className="p-3">Basis / status</th></tr></thead><tbody>{data.services.map((s) => { const Icon = SERVICE_ICONS[s.category] ?? Activity; return <tr key={s.service_key} className="border-b border-white/[0.05] last:border-0"><td className="p-3"><div className="flex items-center gap-2"><Icon size={15} className="text-slate-400" /><div><p className="font-medium text-white">{s.service_name}</p><p className="text-[11px] text-slate-500">{s.provider ?? s.service_key} · {s.service_key}</p></div></div></td><td className="p-3 text-right tabular-nums text-slate-300">{s.requests_total.toLocaleString("en-KE")}</td><td className="p-3 text-right tabular-nums text-emerald-300">{s.requests_success.toLocaleString("en-KE")}</td><td className="p-3 text-right tabular-nums text-rose-300">{s.requests_failed.toLocaleString("en-KE")}</td><td className="p-3 text-right tabular-nums text-slate-300">{s.usage_quantity.toLocaleString("en-KE")} {s.usage_unit ?? ""}</td><td className="p-3 text-right text-slate-300">{money(s.actual_cost_minor, s.currency)}</td><td className="p-3 text-right text-slate-300">{money(s.estimated_cost_minor, s.currency)}{s.maximum_estimated_cost_minor !== null ? <span className="block text-[10px] text-amber-200">max {money(s.maximum_estimated_cost_minor, s.currency)}</span> : null}</td><td className="p-3 text-right text-slate-300">{money(s.manually_entered_cost_minor, s.currency)}</td><td className="p-3 text-right font-semibold text-white">{money(s.effective_cost_minor, s.effective_currency ?? s.currency)}</td><td className="p-3"><StatusBadge tone={s.cost_status === "priced" || s.cost_status === "free" ? "success" : s.cost_status === "no_usage" ? "neutral" : "warning"}>{s.cost_source} · {s.cost_status}</StatusBadge><p className="mt-1 text-[10px] text-slate-500">{s.confidence}</p></td></tr>; })}</tbody></table></div>
       </section>
       <section className="space-y-3"><div className="flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Billing history</p><h2 className="mt-1 font-display text-xl font-bold text-white">Cost entries</h2><span className="spectrum-line mt-2 block w-24" aria-hidden="true" /></div><StatusBadge tone="neutral">{entries.data?.entries.length ?? 0} record(s)</StatusBadge></div>
-        {entries.isLoading ? <ResourceState state="loading" message="Loading invoice and manual entries." /> : entries.isError ? <ResourceState state="error" message={entries.error.message} /> : entries.data?.entries.length ? <div className="table-shell"><table className="data-table min-w-[850px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Period</th><th className="p-3">Service</th><th className="p-3">Source / notes</th><th className="p-3">Reference</th><th className="p-3 text-right">Actual</th><th className="p-3 text-right">Manual</th></tr></thead><tbody>{entries.data.entries.map((e) => <tr key={e.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{e.period_start.slice(0,10)} – {e.period_end.slice(0,10)}</td><td className="p-3 text-white">{e.service_name}</td><td className="p-3 text-slate-400">{e.cost_source}{e.notes ? <span className="block text-[11px] text-slate-500">{e.notes}</span> : null}</td><td className="p-3 text-slate-400">{e.invoice_reference ?? "—"}</td><td className="p-3 text-right text-slate-300">{money(e.actual_cost_minor,e.currency)}</td><td className="p-3 text-right text-slate-300">{money(e.manually_entered_cost_minor,e.currency)}</td></tr>)}</tbody></table></div> : <p className="deck-inset relative p-4 text-sm text-slate-500">No invoice or manual entries in this period.</p>}
+        {entries.isLoading ? <ResourceState state="loading" message="Loading invoice and manual entries." /> : entries.isError ? <ResourceState state="error" message={entries.error.message} /> : entries.data?.entries.length ? <div className="table-shell"><table className="data-table min-w-[850px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Period</th><th className="p-3">Service</th><th className="p-3">Source / notes</th><th className="p-3">Reference</th><th className="p-3 text-right">Actual</th><th className="p-3 text-right">Manual</th></tr></thead><tbody>{entries.data.entries.map((e) => <tr key={e.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{e.period_start.slice(0,10)} – {e.period_end.slice(0,10)}</td><td className="p-3 text-white">{e.service_name}</td><td className="p-3 text-slate-400">{e.cost_source}{e.notes ? <span className="block text-[11px] text-slate-500">{e.notes}</span> : null}</td><td className="p-3 text-slate-400">{e.invoice_reference ?? "—"}</td><td className="p-3 text-right text-slate-300">{money(e.actual_cost_minor,e.currency)}</td><td className="p-3 text-right text-slate-300">{money(e.manually_entered_cost_minor,e.currency)}</td></tr>)}</tbody></table></div> : <p className="nx-inset relative p-4 text-sm text-slate-500">No invoice or manual entries in this period.</p>}
       </section>
       <section className="space-y-3"><div className="flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Audit history</p><h2 className="mt-1 font-display text-xl font-bold text-white">Cost adjustments</h2><span className="spectrum-line mt-2 block w-24" aria-hidden="true" /></div><StatusBadge tone="neutral">{adjustments.data?.adjustments.length ?? 0} adjustment(s)</StatusBadge></div>
-        {adjustments.isLoading ? <ResourceState state="loading" message="Loading adjustment history." /> : adjustments.isError ? <ResourceState state="error" message={adjustments.error.message} /> : adjustments.data?.adjustments.length ? <div className="table-shell"><table className="data-table min-w-[750px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Changed</th><th className="p-3">Service</th><th className="p-3">Reason</th><th className="p-3">Admin</th><th className="p-3 text-right">Adjusted amount</th></tr></thead><tbody>{adjustments.data.adjustments.map((a) => <tr key={a.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{new Date(a.created_at).toLocaleString("en-KE")}</td><td className="p-3 text-white">{a.service_name}</td><td className="p-3 text-slate-400">{a.reason}</td><td className="p-3 text-slate-400">{a.adjusted_by}</td><td className="p-3 text-right text-white">{money(a.adjusted_amount_minor,a.currency)}</td></tr>)}</tbody></table></div> : <p className="deck-inset relative p-4 text-sm text-slate-500">No manual adjustments in this period.</p>}
+        {adjustments.isLoading ? <ResourceState state="loading" message="Loading adjustment history." /> : adjustments.isError ? <ResourceState state="error" message={adjustments.error.message} /> : adjustments.data?.adjustments.length ? <div className="table-shell"><table className="data-table min-w-[750px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Changed</th><th className="p-3">Service</th><th className="p-3">Reason</th><th className="p-3">Admin</th><th className="p-3 text-right">Adjusted amount</th></tr></thead><tbody>{adjustments.data.adjustments.map((a) => <tr key={a.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{new Date(a.created_at).toLocaleString("en-KE")}</td><td className="p-3 text-white">{a.service_name}</td><td className="p-3 text-slate-400">{a.reason}</td><td className="p-3 text-slate-400">{a.adjusted_by}</td><td className="p-3 text-right text-white">{money(a.adjusted_amount_minor,a.currency)}</td></tr>)}</tbody></table></div> : <p className="nx-inset relative p-4 text-sm text-slate-500">No manual adjustments in this period.</p>}
       </section>
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -209,7 +216,7 @@ export default function ProductionCostsPage() {
               ))}</tbody>
             </table>
           </div>
-        ) : <p className="deck-inset relative p-4 text-sm text-slate-500">No raw events were returned. Older activity may already be in daily rollups.</p>}
+        ) : <p className="nx-inset relative p-4 text-sm text-slate-500">No raw events were returned. Older activity may already be in daily rollups.</p>}
         {usageEventsResource.data?.note ? <p className="text-[11px] text-slate-500">{usageEventsResource.data.note}</p> : null}
       </section>
 
@@ -233,7 +240,7 @@ export default function ProductionCostsPage() {
               ))}</tbody>
             </table>
           </div>
-        ) : <p className="deck-inset relative p-4 text-sm text-slate-500">No unit prices have been configured.</p>}
+        ) : <p className="nx-inset relative p-4 text-sm text-slate-500">No unit prices have been configured.</p>}
       </section>
 
       <p className="text-[11px] leading-5 text-slate-600">The backend keeps actual invoices, usage-derived estimates, manual amounts and adjustments distinct. Totals are never combined across currencies. Usage-event details are available through the backend /admin/revenue/costs/usage endpoint.</p>

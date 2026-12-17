@@ -31,8 +31,8 @@ const SYNTHESIS_TEXT: Record<ZenoInvestigation["synthesis"], string> = {
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <h3 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-      <span className="hud-sigil" aria-hidden="true" />
+    <h3 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#8b75ff]" aria-hidden="true" />
       {children}
     </h3>
   );
@@ -59,7 +59,7 @@ function FindingItem({ finding, figures }: { finding: ZenoFinding; figures: Map<
   // labelled that way and never styled as one.
   const unsupported = resolved === 0;
   return (
-    <li className={cn("inset-panel hud-frame hud-frame--dim relative space-y-3 p-4", unsupported && "border-dashed")}>
+    <li className={cn("nx-inset relative space-y-3 p-4", unsupported && "border-dashed")}>
       <div className="flex flex-wrap items-center gap-2">
         <ConfidenceChip confidence={finding.confidence} />
         {unsupported ? (

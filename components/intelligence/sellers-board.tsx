@@ -26,7 +26,7 @@ export function WaitingSellers({ data }: { data: SellersResponse }) {
       {data.waiting.map((seller) => {
         const tel = telHref(seller.phone);
         return (
-          <li key={seller.seller_id} className="hud-frame hud-frame--dim group rounded-2xl border border-white/[0.07] bg-black/20 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25">
+          <li key={seller.seller_id} className="nx-inset group p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <Link href={`/users/${encodeURIComponent(seller.seller_id)}`} className="focus-ring truncate text-sm font-semibold text-white hover:text-[#ded8ff]">{seller.name || "Unnamed seller"}</Link>

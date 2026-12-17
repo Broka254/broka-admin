@@ -2,6 +2,7 @@
 
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -24,6 +25,7 @@ type WorkspaceDefinition = {
   // Self-fetching chart sections (timeseries analytics) render instead of
   // the generic resource table; they own their own loading/error states.
   custom?: "marketplaceAnalytics" | "userIntelligence";
+  redirectLink?: { href: string; label: string };
 };
 
 const ALL = { value: "all", label: "All" };
@@ -126,12 +128,12 @@ const workspaces: Record<string, WorkspaceDefinition> = {
   events: { title: "Events", eyebrow: "System administration", description: "The static event catalog: every event type by domain. Instance records are not exposed by the backend.", endpoint: "/admin/event-catalog", resource: "eventCatalog", missing: "Event catalog endpoint is unavailable." },
   "workflow-versions": { title: "Workflow Versions", eyebrow: "System administration", description: "Registered workflow rule sets and the current version.", endpoint: "/admin/workflow-versions", resource: "workflowVersions", missing: "Workflow versions endpoint is unavailable." },
   "analytics/platform": { title: "Platform Analytics", eyebrow: "Analytics", description: "Real event counters for the current process only; they reset on deploy and are per-worker.", endpoint: "/admin/event-metrics", resource: "eventMetrics", missing: "Event metrics endpoint is unavailable." },
-  escrow: { title: "Escrow", eyebrow: "Financial operations", description: "Escrow state is read-only here: finance integrity and deal detail expose balances, while money movement stays with the escrow engine.", missing: "Use Finance Integrity and Deal Detail for escrow visibility." },
-  commissions: { title: "Commissions", eyebrow: "Financial operations", description: "Recognised commission is on the Command Center and Finance Integrity pages. No time-series commission analytics endpoint exists.", missing: "Use Finance Integrity for commission reconciliation." },
-  "zeno/negotiations": { title: "Zeno Negotiations", eyebrow: "BROKA intelligence", description: "Negotiation message counts are on the Zeno Activity page from durable tables.", missing: "Per-negotiation admin detail is not exposed by the backend." },
+  escrow: { title: "Escrow", eyebrow: "Financial operations", description: "Escrow state is read-only here: finance integrity and deal detail expose balances, while money movement stays with the escrow engine.", missing: "Use Finance Integrity and Deal Detail for escrow visibility.", redirectLink: { href: "/finance-integrity", label: "Open Finance Integrity" } },
+  commissions: { title: "Commissions", eyebrow: "Financial operations", description: "Recognised commission is on the Command Center and Finance Integrity pages. No time-series commission analytics endpoint exists.", missing: "Use Finance Integrity or Revenue for commission visibility.", redirectLink: { href: "/revenue", label: "Open Revenue" } },
+  "zeno/negotiations": { title: "Zeno Negotiations", eyebrow: "BROKA intelligence", description: "Negotiation message counts are on the Zeno Activity page from durable tables.", missing: "Per-negotiation admin detail is not exposed by the backend.", redirectLink: { href: "/zeno/activity", label: "Open Zeno AI Activity" } },
   "analytics/marketplace": { title: "Marketplace Analytics", eyebrow: "Analytics", description: "GMV, deals, listings and disputes as durable time-series from the admin analytics endpoint.", missing: "No marketplace time-series analytics endpoint exists.", endpoint: "/admin/analytics/timeseries", custom: "marketplaceAnalytics" },
   "analytics/users": { title: "User intelligence", eyebrow: "Analytics", description: "Live presence, DAU, WAU and MAU, session length, retention and the account activity table.", missing: "The user activity endpoints are not available on this backend.", endpoint: "/admin/activity/engagement", custom: "userIntelligence" },
-  settings: { title: "Settings", eyebrow: "Control center", description: "Deployment settings remain server-owned and never reveal API keys or secret values.", missing: "This deployment intentionally exposes no browser-side secret or direct backend setting mutation." },
+  settings: { title: "Settings", eyebrow: "Control center", description: "Deployment settings remain server-owned and never reveal API keys or secret values.", missing: "This deployment intentionally exposes no browser-side secret or direct backend setting mutation.", redirectLink: { href: "/operations", label: "Open Operations" } },
 };
 
 function buildQuery(params: URLSearchParams, definition: WorkspaceDefinition, page: number): URLSearchParams {
@@ -171,11 +173,10 @@ function FilterToolbar({ definition, params, onSet, onSetMany }: { definition: W
   // whole query string remounted the form on every debounced keystroke and
   // threw the cursor out of the search box mid-word.
   const formKey = Array.from(params.entries()).filter(([param]) => param !== "search" && param !== "page").map(([param, value]) => `${param}=${value}`).join("&");
-  return <section className="data-panel hud-frame hud-frame--spectrum relative p-4">
-    <div className="mb-3 flex items-center gap-3" aria-hidden="true">
-      <span className="serial shrink-0">QUERY · {definition.resource?.toUpperCase() ?? "SCOPE"}</span>
-      <span className="coord-ticks min-w-0 flex-1" />
-      <span className="serial hidden shrink-0 sm:inline">{active.length ? `${active.length} FILTER${active.length === 1 ? "" : "S"} BOUND` : "URL-BOUND"}</span>
+  return <section className="nx-panel relative p-4">
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#55ddf2]">Query · {definition.title}</span>
+      <span className="hidden rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">{active.length ? `${active.length} filter${active.length === 1 ? "" : "s"} active` : "URL-bound filters"}</span>
     </div>
     <form key={formKey} className="flex flex-wrap items-center gap-3" onSubmit={(event) => event.preventDefault()}>
       {(definition.filters ?? []).map((filter) => {
@@ -251,7 +252,15 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
   if (!definition.resource) {
     return <div className="space-y-6">
       <PageHeader eyebrow={definition.eyebrow} title={definition.title} description={definition.description} actions={<StatusBadge tone="neutral">{definition.endpoint ? "Read-only surface" : "Endpoint required"}</StatusBadge>} />
-      <UnavailablePanel title={definition.endpoint ? "Redirected surface" : "Backend endpoint not present"} detail={definition.missing} />
+      <UnavailablePanel
+        title={definition.endpoint ? "Redirected surface" : "Backend endpoint not present"}
+        detail={definition.missing}
+        action={definition.redirectLink ? (
+          <Link href={definition.redirectLink.href} className="deck-button focus-ring inline-flex items-center px-3.5 py-2 text-xs">
+            {definition.redirectLink.label}
+          </Link>
+        ) : undefined}
+      />
     </div>;
   }
 
@@ -292,8 +301,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
 
     <FilterToolbar definition={definition} params={params} onSet={setParam} onSetMany={setParams} />
 
-    <section className="data-panel hud-frame hud-frame--spectrum scan-host relative overflow-hidden">
-      <span className="scan-pass" aria-hidden="true" />
+    <section className="nx-panel relative overflow-hidden">
       {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="flex items-center gap-3"><Skeleton className="h-12 flex-1" /><Skeleton className="hidden h-12 w-28 sm:block" /><Skeleton className="hidden h-12 w-16 md:block" /></div>)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
       {paginated && state === "ready" ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><span className="freshness-dot" data-state="ready" aria-hidden="true" />Page {page}{typeof total === "number" ? ` · ${total.toLocaleString()} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
     </section>

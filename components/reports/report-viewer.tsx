@@ -14,23 +14,23 @@ function asGood(direction: string): GoodDirection {
   return direction === "down" ? "down" : direction === "neutral" ? "neutral" : "up";
 }
 
-/** A section label that keeps its heading text and gains an instrument ruler. */
+/** A section label with a clean BROKA NEXUS hairline divider. */
 function SectionTitle({ index, children }: { index: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="serial shrink-0">{index}</span>
-      <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{children}</h3>
-      <span className="coord-ticks min-w-0 flex-1 opacity-60" aria-hidden="true" />
+      <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#a895ff]">{index}</span>
+      <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{children}</h3>
+      <span className="h-px min-w-0 flex-1 bg-white/[0.07]" aria-hidden="true" />
     </div>
   );
 }
 
 function CategoryList({ title, rows, empty }: { title: string; rows: CategoryBrief[]; empty: string }) {
   return (
-    <div className="hud-frame hud-frame--dim deck-inset p-4">
+    <div className="nx-inset p-4">
       <div className="flex items-center gap-3">
-        <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{title}</h4>
-        <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+        <h4 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{title}</h4>
+        <span className="h-px min-w-0 flex-1 bg-white/[0.06]" aria-hidden="true" />
       </div>
       {rows.length ? (
         <ul className="mt-3 space-y-2">
@@ -64,17 +64,9 @@ export function ReportViewer({ report }: { report: ReportDetail }) {
   }
 
   return (
-    <article className="report-sheet holo-panel hud-frame hud-frame--spectrum relative overflow-hidden" data-print-root aria-labelledby="report-title">
-      <header className="scan-host relative border-b border-white/[0.07] p-5 sm:p-6">
-        <span className="scan-pass" aria-hidden="true" />
-        <div className="orbit-ring orbit-ring--slow print-hidden" style={{ width: 340, height: 340, right: "-10%", top: "-52%" }} aria-hidden="true" />
-        <div className="cockpit-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="relative flex items-center gap-3" aria-hidden="true">
-          <span className="serial">BRK/RPT · {report.kind}</span>
-          <span className="coord-ticks min-w-0 flex-1" />
-          <span className="serial hidden sm:inline">DECK · FOUNDER</span>
-        </div>
-        <div className="relative mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <article className="report-sheet nx-panel relative overflow-hidden" data-print-root aria-labelledby="report-title">
+      <header className="relative border-b border-white/[0.07] p-5 sm:p-6">
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Chip tone="info">{report.kind}</Chip>
@@ -110,7 +102,7 @@ export function ReportViewer({ report }: { report: ReportDetail }) {
             <SectionTitle index="02 / METRICS">Key figures</SectionTitle>
             <div className="deck-stagger mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
               {payload.kpis.map((kpi) => (
-                <div key={kpi.key} className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-black/20 p-3 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+                <div key={kpi.key} className="nx-inset glint relative p-3 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">{kpi.label}</p>
                   <p className="mt-2 font-display text-xl font-bold tracking-[-0.03em] text-white tabular-nums">{formatUnitValue(kpi.value, kpi.unit)}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
@@ -140,10 +132,10 @@ export function ReportViewer({ report }: { report: ReportDetail }) {
 
         <div className="grid gap-3 lg:grid-cols-2">
           {payload.targets.length ? (
-            <section className="hud-frame hud-frame--dim rounded-2xl border border-white/[0.07] bg-black/20 p-4" aria-label="Targets">
+            <section className="nx-inset p-4" aria-label="Targets">
               <div className="flex items-center gap-3">
-                <h3 className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500"><Target size={12} aria-hidden="true" />Day-30 targets</h3>
-                <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+                <h3 className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400"><Target size={12} aria-hidden="true" />Day-30 targets</h3>
+                <span className="h-px min-w-0 flex-1 bg-white/[0.06]" aria-hidden="true" />
               </div>
               <ul className="mt-3 space-y-3">
                 {payload.targets.map((target) => (
@@ -156,10 +148,10 @@ export function ReportViewer({ report }: { report: ReportDetail }) {
               {payload.break_even ? <p className="mt-4 text-xs text-slate-400">Break-even: {formatPctValue(payload.break_even.coverage_pct, 0)} of the {formatKES(payload.break_even.fixed_monthly_cost_minor)} monthly running cost covered{payload.break_even.gap_minor > 0 ? `, ${formatKES(payload.break_even.gap_minor)} to go` : ""}.</p> : null}
             </section>
           ) : null}
-          <section className="hud-frame hud-frame--dim rounded-2xl border border-white/[0.07] bg-black/20 p-4" aria-label="Trust and money">
+          <section className="nx-inset p-4" aria-label="Trust and money">
             <div className="flex items-center gap-3">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Trust and money</h3>
-              <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Trust and money</h3>
+              <span className="h-px min-w-0 flex-1 bg-white/[0.06]" aria-hidden="true" />
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
               {payload.complaints ? (

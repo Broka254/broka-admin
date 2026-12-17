@@ -3,7 +3,7 @@
 import {
   Activity, BadgeDollarSign, BarChart3, Bell, Briefcase, ChevronDown, ChevronLeft, ChevronRight, ClipboardList,
   Cpu, CornerDownLeft, FileSearch, FileText, Gauge, Home, Landmark, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
-  Microscope, MessageSquareWarning, MoreHorizontal, Network, Orbit, PanelRight, Radar, Radio, Receipt, Search, Settings, ShieldAlert, Sparkles, Store,
+  Microscope, MessageSquareWarning, MoreHorizontal, Network, Orbit, PanelRight, Radar, Radio, Receipt, Search, Settings, ShieldAlert, Store,
   TrendingUp, Users, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -43,8 +43,8 @@ const navGroups: NavGroup[] = [
   { label: "Marketplace", entries: [{ label: "Listings", href: "/listings", icon: Store }, { label: "Deals", href: "/deals", icon: ClipboardList }, { label: "Stores", href: "/stores", icon: Store }] },
   { label: "Identity", entries: [{ label: "All Users", href: "/users", icon: Users }, { label: "Admins", href: "/users?type=admin", icon: Users }] },
   { label: "Trust & Safety", entries: [{ label: "Fraud", href: "/fraud", icon: ShieldAlert }, { label: "Disputes", href: "/disputes", icon: FileSearch }] },
-  { label: "Money", entries: [{ label: "Revenue", href: "/revenue", icon: BarChart3 }, { label: "Production Costs", href: "/production-costs", icon: Receipt }, { label: "Payments", href: "/payments", icon: Landmark }, { label: "Finance Integrity", href: "/finance-integrity", icon: BadgeDollarSign }, { label: "Transactions", href: "/transactions", icon: Landmark }, { label: "Escrow", href: "/escrow", icon: BadgeDollarSign }, { label: "Commissions", href: "/commissions", icon: BarChart3 }] },
-  { label: "Zeno", entries: [{ label: "AI Activity", href: "/zeno/activity", icon: JarvisNavIcon }, { label: "Negotiations", href: "/zeno/negotiations", icon: JarvisNavIcon }, { label: "AI Savings", href: "/zeno/savings", icon: JarvisNavIcon }] },
+  { label: "Money", entries: [{ label: "Revenue", href: "/revenue", icon: BarChart3 }, { label: "Production Costs", href: "/production-costs", icon: Receipt }, { label: "Payments", href: "/payments", icon: Landmark }, { label: "Finance Integrity", href: "/finance-integrity", icon: BadgeDollarSign }, { label: "Transactions", href: "/transactions", icon: Landmark }] },
+  { label: "Zeno", entries: [{ label: "AI Activity", href: "/zeno/activity", icon: JarvisNavIcon }, { label: "AI Savings", href: "/zeno/savings", icon: JarvisNavIcon }] },
   { label: "Analytics", entries: [{ label: "Platform", href: "/analytics/platform", icon: BarChart3 }, { label: "Marketplace", href: "/analytics/marketplace", icon: BarChart3 }, { label: "Users", href: "/analytics/users", icon: BarChart3 }] },
   { label: "System", entries: [{ label: "Service Communications", href: "/communications", icon: Megaphone }, { label: "Operations", href: "/operations", icon: Activity }, { label: "Service Health", href: "/service-health", icon: Gauge }, { label: "Audit Logs", href: "/audit-logs", icon: ClipboardList }, { label: "Diagnostics", href: "/diagnostics", icon: Gauge }, { label: "Events", href: "/events", icon: Activity }, { label: "Workflow Versions", href: "/workflow-versions", icon: Network }, { label: "Settings", href: "/settings", icon: Settings }] },
 ];
@@ -63,7 +63,7 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" aria-label="BROKA NEXUS command center" className={cn("focus-ring flex items-center rounded-xl px-1.5 py-2", compact ? "justify-center" : "gap-3")}>
       <span className="nx-brand-mark">
-        <img src="/brand/broka-mark.png" alt="" className="h-7 w-7 object-contain p-0.5" />
+        <img src="/assets/aistudio/ic_launcher_foreground_8cb57909.png" alt="" className="h-full w-full scale-[1.38] object-cover" />
       </span>
       {compact ? null : (
         <div className="min-w-0">
@@ -182,17 +182,21 @@ function RailContent({ onNavigate, complaints, collapsed = false }: { onNavigate
   );
 }
 
-function SystemStatus({ apiLabel, apiTone, streamLabel, streamRef }: {
+function SystemStatus({ apiLabel, apiTone, streamLabel, streamRef, detail }: {
   apiLabel: string;
   apiTone: "success" | "warning" | "danger" | "neutral";
   streamLabel: string;
   streamRef: React.RefObject<HTMLSpanElement | null>;
+  detail: string;
 }) {
   return (
     <div className="nx-status-card" aria-label="System status">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">System status</p>
-        <span ref={streamRef} className="nx-pulse-dot" data-tone={apiTone === "success" ? "success" : apiTone === "danger" ? "danger" : apiTone === "warning" ? "warning" : "muted"} data-live="false" aria-hidden="true" />
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">System health</p>
+        <div className="flex items-center gap-1.5">
+          <InfoTip label="System status">{detail}</InfoTip>
+          <span ref={streamRef} className="nx-pulse-dot" data-tone={apiTone === "success" ? "success" : apiTone === "danger" ? "danger" : apiTone === "warning" ? "warning" : "muted"} data-live="false" aria-hidden="true" />
+        </div>
       </div>
       <div className="mt-1.5 space-y-1">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
@@ -415,7 +419,7 @@ function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${admin.displayName}, ${admin.roleLabel}`}
-        className="focus-ring flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] py-1 pl-1 pr-2 transition hover:border-[#947bff]/40 hover:bg-white/[0.07]"
+        className="focus-ring flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] p-1 md:py-1 md:pl-1 md:pr-2 transition hover:border-[#947bff]/40 hover:bg-white/[0.07]"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] to-[#7c63ff] text-[10px] font-black text-slate-950" aria-hidden="true">
           {admin.displayName.slice(0, 1).toUpperCase()}
@@ -555,9 +559,12 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           </button>
         ) : null}
         <RailContent complaints={complaints} collapsed={collapsed} />
-        <div className={cn("space-y-2 px-3 pb-3", collapsed && "px-2")}>
-          {collapsed ? null : <SystemStatus apiLabel={apiBadge.label} apiTone={apiBadge.tone} streamLabel={streamBadge.label} streamRef={streamRef} />}
-          <InfoTip label="System status">{`${apiBadge.detail} ${streamBadge.detail}`}</InfoTip>
+        <div className={cn("px-3 pb-3", collapsed && "flex justify-center px-2")}>
+          {collapsed ? (
+            <InfoTip label="System status">{`${apiBadge.detail} ${streamBadge.detail}`}</InfoTip>
+          ) : (
+            <SystemStatus apiLabel={apiBadge.label} apiTone={apiBadge.tone} streamLabel={streamBadge.label} streamRef={streamRef} detail={`${apiBadge.detail} ${streamBadge.detail}`} />
+          )}
         </div>
         <UserFooter admin={admin} collapsed={collapsed} />
       </aside>
@@ -570,57 +577,57 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           <button className="nx-icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={17} /></button>
         </div>
         <RailContent complaints={complaints} onNavigate={() => setMobileOpen(false)} />
-        <div className="px-3 pb-3"><SystemStatus apiLabel={apiBadge.label} apiTone={apiBadge.tone} streamLabel={streamBadge.label} streamRef={streamRef} /></div>
+        <div className="px-3 pb-3"><SystemStatus apiLabel={apiBadge.label} apiTone={apiBadge.tone} streamLabel={streamBadge.label} streamRef={streamRef} detail={`${apiBadge.detail} ${streamBadge.detail}`} /></div>
         <UserFooter admin={admin} />
       </aside>
 
       <div className={cn("relative z-10 min-h-screen transition-[padding] duration-200", collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]")}>
         <header className="nx-header print-hidden">
-          <button className="nx-icon-btn lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={18} /></button>
+          <button className="nx-icon-btn max-sm:h-8 max-sm:w-8 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
 
-          <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="BROKA NEXUS">
-            <img src="/brand/broka-mark.png" alt="" className="h-6 w-6 object-contain" />
-            <span className="font-display text-sm font-black tracking-[-0.03em] text-white">BROKA <span className="bg-gradient-to-r from-[#a895ff] to-[#55ddf2] bg-clip-text text-transparent">NEXUS</span></span>
+          <Link href="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2 lg:hidden" aria-label="BROKA NEXUS">
+            <span className="h-[26px] w-[26px] shrink-0 overflow-hidden rounded-lg border border-[#947bff]/40 bg-[#040612] sm:h-7 sm:w-7">
+              <img src="/assets/aistudio/ic_launcher_foreground_8cb57909.png" alt="" className="h-full w-full scale-[1.38] object-cover" />
+            </span>
+            <span className="truncate font-display text-[12.5px] font-bold tracking-[-0.02em] text-white sm:text-sm">
+              {pathname === "/" ? (
+                <>BROKA <span className="bg-gradient-to-r from-[#a895ff] to-[#55ddf2] bg-clip-text text-transparent">NEXUS</span></>
+              ) : pageTitle}
+            </span>
           </Link>
 
           <div className="hidden min-w-0 shrink-0 lg:block">
             <Breadcrumbs pathname={pathname} group={groupLabel} title={pageTitle} />
-            <div className="mt-0.5 flex min-w-0 items-center gap-2">
-              <p className="truncate font-display text-[15px] font-bold tracking-[-0.02em] text-white">{pageTitle}</p>
-              <span className="hidden shrink-0 items-center gap-1 rounded-full border border-[#947bff]/25 bg-[#947bff]/[0.1] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#d5ccff] xl:inline-flex">
-                <Sparkles size={9} aria-hidden="true" />
-                {groupLabel ?? "BROKA operations"}
-              </span>
-            </div>
+            <p className="mt-0.5 truncate font-display text-[15px] font-bold tracking-[-0.02em] text-white">{pageTitle}</p>
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center justify-end sm:justify-center sm:px-2 lg:px-4">
-            <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring w-full max-w-xl max-sm:h-9 max-sm:w-9 max-sm:justify-center max-sm:px-0" aria-label="Open command palette to search or jump to a page">
-              <Search size={15} aria-hidden="true" />
+          <div className="ml-auto flex shrink-0 items-center justify-end sm:ml-0 sm:min-w-0 sm:flex-1 sm:justify-center sm:px-2 lg:px-4">
+            <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring sm:w-full sm:max-w-md" aria-label="Open command palette to search or jump to a page">
+              <Search size={14} aria-hidden="true" />
               <span className="hidden min-w-0 flex-1 truncate text-left text-xs sm:block">Search across BROKA…</span>
               <kbd className="hidden rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-slate-400 sm:inline">⌘ K</kbd>
             </button>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-200 xl:inline-flex">
               <span className="nx-pulse-dot" data-tone={apiBadge.tone === "success" ? "success" : apiBadge.tone === "danger" ? "danger" : apiBadge.tone === "warning" ? "warning" : "muted"} data-live={apiBadge.tone === "success" ? "true" : "false"} aria-hidden="true" />
               {apiBadge.label}
               <InfoTip label="Backend connectivity">{apiBadge.detail}</InfoTip>
             </span>
-            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-9 max-sm:px-2" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
-              <JarvisOrbBadge size={20} tone={streamBadge.label === "Live" ? "live" : "idle"} />
+            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-8 max-sm:px-1.5" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
+              <JarvisOrbBadge size={18} tone={streamBadge.label === "Live" ? "live" : "idle"} />
               <span className="hidden sm:inline">Jarvis</span>
               <span className="nx-pulse-dot hidden sm:inline-block" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
             </button>
             {complaints && complaints.count > 0 ? (
-              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
-                <MessageSquareWarning size={16} aria-hidden="true" />
+              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative max-sm:h-8 max-sm:w-8", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
+                <MessageSquareWarning size={14} aria-hidden="true" />
                 <span className={cn("absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-black text-white", complaints.urgent ? "bg-rose-500" : "bg-[#7c63ff]")} aria-hidden="true">{complaints.count > 99 ? "99+" : complaints.count}</span>
               </Link>
             ) : null}
-            <Link href="/alerts" className="nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
-              <Bell size={16} aria-hidden="true" />
+            <Link href="/alerts" className="nx-icon-btn focus-ring relative max-sm:h-8 max-sm:w-8" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
+              <Bell size={14} aria-hidden="true" />
               {unreadCount > 0 ? <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
             </Link>
             <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Toggle Jarvis context panel" aria-expanded={jarvisOpen}>
@@ -630,15 +637,8 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
           </div>
         </header>
 
-        <div className="px-3.5 pb-1 pt-3 lg:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate font-display text-[15px] font-bold text-white">{pageTitle}</p>
-            <span className="shrink-0 rounded-full border border-[#947bff]/25 bg-[#947bff]/[0.1] px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#d5ccff]">{groupLabel ?? "BROKA"}</span>
-          </div>
-        </div>
-
         {/* Keyed by route so each page plays one deck entrance, never on query changes. */}
-        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-24 pt-3 sm:px-5 lg:px-7 lg:py-6">
+        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-24 pt-4 sm:px-5 lg:px-7 lg:py-6">
           <div key={pathname} className="deck-enter">
             {children}
           </div>

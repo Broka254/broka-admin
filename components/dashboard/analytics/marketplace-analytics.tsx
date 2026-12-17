@@ -17,19 +17,29 @@ import { DateRangePicker, type DateRangeSelection } from "@/components/dashboard
 import { DataFreshness } from "@/components/intelligence/visuals";
 import { ResourceState, UnavailablePanel } from "@/components/ui/primitives";
 import { AdminRequestError, isEndpointMissing } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useTimeseries } from "@/hooks/use-timeseries";
 import { useUrlDateRange } from "@/hooks/use-url-date-range";
 import { formatCompact, formatShortDate } from "@/lib/format";
 import type { TimeseriesPoint } from "@/lib/api/revenue";
 
-function defaultRange(): DateRangeSelection {
-  const to = new Date();
-  const from = new Date();
+const EMPTY_SELECTION: DateRangeSelection = { from: "", to: "", bucket: "day" };
+
+function defaultRange(now: Date = new Date()): DateRangeSelection {
+  const to = new Date(now);
+  const from = new Date(now);
   from.setDate(to.getDate() - 30);
   return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10), bucket: "day" };
 }
 
 export function AnalyticsWindowNote({ selection }: { selection: DateRangeSelection }) {
+  if (!selection.from || !selection.to) {
+    return (
+      <p className="text-[10px] leading-4 text-slate-600">
+        {selection.bucket} buckets · stored in the URL so a reload or a shared link reopens it.
+      </p>
+    );
+  }
   return (
     <p className="text-[10px] leading-4 text-slate-600">
       Window {formatShortDate(selection.from)} → {formatShortDate(selection.to)} · {selection.bucket} buckets · stored in the URL so a reload or a shared link reopens it.
@@ -38,17 +48,19 @@ export function AnalyticsWindowNote({ selection }: { selection: DateRangeSelecti
 }
 
 export function MarketplaceAnalytics() {
-  const fallback = useMemo(defaultRange, []);
+  const now = useClientNow();
+  const fallback = useMemo(() => (now ? defaultRange(now) : EMPTY_SELECTION), [now]);
   const [selection, setSelection] = useUrlDateRange(fallback);
-  const query = useTimeseries(selection);
+  const ready = Boolean(selection.from && selection.to);
+  const query = useTimeseries(selection, ready);
   return (
     <section aria-label="Marketplace analytics" className="space-y-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <DateRangePicker {...selection} onChange={setSelection} />
         <DataFreshness
           label="Server-computed series"
-          state={query.isLoading ? "loading" : query.isError ? "error" : "ready"}
-          windowLabel={`${selection.from} → ${selection.to} · ${selection.bucket}`}
+          state={!ready || query.isLoading ? "loading" : query.isError ? "error" : "ready"}
+          windowLabel={ready ? `${selection.from} → ${selection.to} · ${selection.bucket}` : undefined}
           source="GET /admin/analytics/timeseries. Buckets with no recorded activity are absent; this view never fills them with zeros."
         />
       </div>
@@ -59,7 +71,7 @@ export function MarketplaceAnalytics() {
         </Link>
       </div>
       <TimeseriesBody
-        isLoading={query.isLoading}
+        isLoading={!ready || query.isLoading}
         isError={query.isError}
         error={query.error}
         series={query.data?.series}
@@ -168,13 +180,13 @@ export function SeriesChart({ def, points }: { def: AnalyticsChartDef; points: T
   const additive = def.additive !== false;
   const summary = `${def.title}: ${points.length} ${points.length === 1 ? "bucket" : "buckets"} from ${formatShortDate(first.t)} to ${formatShortDate(last.t)}.${additive ? ` Total ${formatValue(total)}.` : ""} Highest ${formatValue(highest)}.`;
   return (
-    <figure className="data-panel hud-frame hud-frame--dim group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+    <figure className="nx-panel group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
       <figcaption className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a895ff]">{def.title}</p>
           <h3 className="mt-1 font-display text-[15px] font-bold tracking-[-0.02em] text-white">{def.subtitle}</h3>
         </div>
-        <span className="serial shrink-0 rounded-full border border-white/[0.08] bg-black/25 px-2 py-0.5 tabular-nums">{points.length} pts</span>
+        <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/25 px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-400">{points.length} pts</span>
       </figcaption>
       <div className="spectrum-line mt-2.5" aria-hidden="true" />
       <div

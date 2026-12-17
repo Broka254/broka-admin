@@ -268,7 +268,7 @@ export function CommunicationFormDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="form-dialog-title">
-      <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
+      <div className="nx-panel relative w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl">
         <button
           onClick={onClose}
           disabled={busy}
@@ -432,7 +432,7 @@ export function CommunicationFormDialog({
           </div>
 
           {/* Audience Targeting */}
-          <div className="deck-inset hud-frame hud-frame--dim relative p-4 space-y-3">
+          <div className="nx-inset relative p-4 space-y-3">
             <div className="flex items-center justify-between">
               <label className="font-semibold text-slate-200 flex items-center gap-1.5">
                 <Users size={14} className="text-[#a895ff]" />
@@ -553,7 +553,7 @@ export function CommunicationFormDialog({
           </div>
 
           {error && (
-            <div className="hud-frame hud-frame--amber relative rounded-xl border border-rose-400/20 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
+            <div className="relative rounded-xl border border-rose-400/25 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>

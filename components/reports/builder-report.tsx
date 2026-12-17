@@ -24,9 +24,8 @@ function Block({ title, children, note }: { title: string; children: ReactNode; 
   return (
     <section className="space-y-3 border-t border-white/[0.06] pt-5 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-3">
-        <span className="hud-sigil" aria-hidden="true" />
         <h3 className="font-display text-base font-bold text-white">{title}</h3>
-        <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+        <span className="h-px min-w-0 flex-1 bg-white/[0.07]" aria-hidden="true" />
       </div>
       {children}
       {note ? <p className="text-[11px] leading-4 text-slate-500">{note}</p> : null}
@@ -37,7 +36,7 @@ function Block({ title, children, note }: { title: string; children: ReactNode; 
 function KpiCard({ kpi }: { kpi: BuilderKpi }) {
   const change = changeText(kpi);
   return (
-    <div className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30" data-testid={`kpi-${kpi.key}`}>
+    <div className="nx-inset glint relative p-3 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35" data-testid={`kpi-${kpi.key}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-semibold text-slate-300" title={kpi.definition}>{kpi.label}</p>
         {kpi.filtered ? <Chip tone="info">filtered</Chip> : null}
@@ -82,10 +81,9 @@ function SeriesChart({ series }: { series: BuilderSeries }) {
   }
   const axis = { tick: { fill: "#8491ac", fontSize: 11 }, tickLine: false };
   return (
-    <figure className="hud-frame hud-frame--dim deck-inset relative space-y-2 p-3" data-testid={`series-${series.key}`}>
+    <figure className="nx-inset relative space-y-2 p-3" data-testid={`series-${series.key}`}>
       <figcaption className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
-        <span className="serial shrink-0">SERIES</span>
-        <span className="min-w-0 text-slate-400">{series.label} by {series.bucket}{money ? " (KES)" : ""} · {measured} of {series.points.length} measured{series.note ? ` · ${series.note}` : ""}</span>
+        <span className="min-w-0 text-slate-300">{series.label} by {series.bucket}{money ? " (KES)" : ""} · {measured} of {series.points.length} measured{series.note ? ` · ${series.note}` : ""}</span>
       </figcaption>
       <div className="h-52" role="img" aria-label={`${series.label} by ${series.bucket}`}>
         <ResponsiveContainer width="100%" height="100%">
@@ -148,14 +146,7 @@ export function BuilderReportView({ payload, runId, stored, actions }: {
   const pdfHref = stored && runId ? `/api/broka/report-builder/runs/${encodeURIComponent(runId)}/pdf` : null;
 
   return (
-    <article className="holo-panel hud-frame hud-frame--spectrum scan-host relative space-y-6 overflow-hidden p-5 sm:p-6" data-print-root aria-labelledby="builder-report-title">
-      <span className="scan-pass" aria-hidden="true" />
-      <div className="orbit-ring orbit-ring--slow print-hidden" style={{ width: 420, height: 420, right: "-12%", top: "-38%" }} aria-hidden="true" />
-      <div className="relative flex items-center gap-3" aria-hidden="true">
-        <span className="serial">BRK/RPT-B · BUILDER</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial hidden sm:inline">DECK · FOUNDER</span>
-      </div>
+    <article className="nx-panel relative space-y-6 overflow-hidden p-5 sm:p-6" data-print-root aria-labelledby="builder-report-title">
       <header className="relative flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

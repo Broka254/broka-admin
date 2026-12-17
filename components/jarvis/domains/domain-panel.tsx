@@ -9,6 +9,7 @@ import { TrendChart, type TrendSeries } from "@/components/jarvis/ui/trend-chart
 import { ProgressBar } from "@/components/intelligence/visuals";
 import { Skeleton, ResourceState } from "@/components/ui/primitives";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import { buildRevenueQuery } from "@/lib/api/revenue";
 import { formatKES } from "@/lib/format";
 import { formatCount, humanizeKey } from "@/lib/intelligence";
@@ -24,11 +25,13 @@ import {
 
 /** The last 30 UTC days of the analytics time-series. Shared by every panel, so it is requested once. */
 export function useTimeseries(days = 30) {
+  const now = useClientNow();
   const query = useMemo(() => {
-    const range = lastDaysRange(days, new Date());
+    if (!now) return undefined;
+    const range = lastDaysRange(days, now);
     return buildRevenueQuery({ from: range.from, to: range.to, bucket: "day" });
-  }, [days]);
-  return useAdminResource("timeseries", query);
+  }, [days, now]);
+  return useAdminResource("timeseries", query, Boolean(query));
 }
 
 /** Money series are shown in shillings; every other series is a count. */
@@ -176,7 +179,7 @@ export function OperationsAnomalies() {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {data.anomalies.map((item) => (
-            <li key={`${item.key}-${item.date}`} className="jv-glass hud-frame hud-frame--amber relative space-y-2 p-4 transition hover:border-amber-300/25">
+            <li key={`${item.key}-${item.date}`} className="jv-glass relative space-y-2 border-amber-300/20 p-4 transition hover:border-amber-300/35">
               <span aria-hidden="true" className="absolute inset-y-4 left-0 w-px rounded-full bg-amber-300/70" />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-100">
@@ -235,7 +238,7 @@ export function TargetsList({ centre }: { centre: CommandCentre | undefined }) {
       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Targets for this window</p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {targets.map((target) => (
-          <li key={target.key} className="jv-glass hud-frame hud-frame--dim relative space-y-2 p-4 transition hover:border-white/20">
+          <li key={target.key} className="jv-glass relative space-y-2 p-4 transition hover:border-[#8b75ff]/30">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-slate-100">{target.label}</span>
               <span className={target.met ? "text-xs font-semibold text-emerald-200" : "text-xs font-semibold text-amber-100"}>
@@ -274,7 +277,7 @@ export function ComplaintsQueue() {
   return (
     <dl className="grid gap-3 sm:grid-cols-3">
       {items.map((item) => (
-        <div key={item.label} className="jv-glass hud-frame hud-frame--dim relative p-4">
+        <div key={item.label} className="jv-glass relative p-4">
           <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{item.label}</dt>
           <dd className="mt-2 font-display text-2xl font-bold tabular-nums text-white">{item.value === null ? "—" : formatCount(item.value)}</dd>
         </div>

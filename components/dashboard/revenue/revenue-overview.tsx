@@ -43,7 +43,7 @@ function KpiCard({ label, value, sublabel, tone = "neutral", icon, hint }: {
 }) {
   const valueClass = tone === "positive" ? "text-emerald-300" : tone === "negative" ? "text-rose-300" : "text-white";
   return (
-    <div className="stat-tile hud-frame hud-frame--spectrum relative transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
+    <div className="stat-tile relative transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</p>
@@ -66,7 +66,7 @@ function CostConfidence({ data }: { data: RevenueResponse }) {
   const estimatedShare = hasPricedCostTotal ? (estimated / data.costs.total_minor) * 100 : 0;
   const recordedShare = hasPricedCostTotal ? 100 - estimatedShare : 0;
   return (
-    <div className="data-panel hud-frame hud-frame--dim relative mt-3 p-4">
+    <div className="nx-panel relative mt-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Cost confidence</p>
@@ -108,11 +108,11 @@ export function RevenueOverview({ data, previousData, comparisonStatus }: {
       <CostConfidence data={data} />
 
       {hasEstimated ? (
-        <div className="hud-frame hud-frame--amber relative rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-xs leading-5 text-amber-100/90">Estimates are included in reported costs and profit. Treat the result as an operating indicator, not an audited net-profit figure.</div>
+        <div className="relative rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-xs leading-5 text-amber-100/90">Estimates are included in reported costs and profit. Treat the result as an operating indicator, not an audited net-profit figure.</div>
       ) : null}
 
       {data.notes.length > 0 ? (
-        <div className="hud-frame hud-frame--dim relative rounded-xl border border-cyan-300/15 bg-cyan-300/[0.06] p-4">
+        <div className="relative rounded-xl border border-cyan-300/18 bg-cyan-300/[0.06] p-4">
           <div className="flex items-start gap-2.5">
             <Info size={15} className="mt-0.5 shrink-0 text-cyan-200" aria-hidden="true" />
             <div>

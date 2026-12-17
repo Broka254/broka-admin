@@ -34,7 +34,6 @@ const SEVERITY_ICON: Record<InsightSeverity, typeof ShieldAlert> = {
   positive: Sparkles,
 };
 
-// Static classes so Tailwind emits them; never build a class name at runtime.
 const SEVERITY_ICON_CLASS: Record<InsightSeverity, string> = {
   critical: "border-rose-400/30 text-rose-300",
   warning: "border-amber-300/30 text-amber-200",
@@ -44,13 +43,9 @@ const SEVERITY_ICON_CLASS: Record<InsightSeverity, string> = {
 };
 
 /**
- * Jarvis, in context rather than as a chat window bolted onto a page.
- *
- * The rail shows the backend's own rule signals for the current 7/30-day
- * window — measured conditions with their evidence and the workspace that
- * explains them. The composer does not fabricate an answer here: it opens
- * Jarvis in the Zeno workspace with the question prefilled, where the
- * authorized assistant answers from verified figures and states its method.
+ * Jarvis contextual dock / slide-over. Shows the holographic BROKA core,
+ * honest rule signals from the current workspace window, prompt suggestions,
+ * and a quick composer that hands off to /assistant with ?ask=... prefilled.
  */
 export function JarvisContextPanel({
   contextLabel = "this workspace",
@@ -62,9 +57,7 @@ export function JarvisContextPanel({
 }: {
   contextLabel?: string;
   windowDays?: number;
-  /** Backend insight areas this workspace owns. Omitted = every area. */
   areas?: readonly string[] | null;
-  /** Workspace questions that prefill the composer. Never auto-sent. */
   prompts?: readonly string[];
   onClose?: () => void;
   className?: string;
@@ -76,8 +69,6 @@ export function JarvisContextPanel({
 
   const ranked = useMemo(() => {
     const all = insights.data?.insights ?? [];
-    // Workspace scope: a signal from another domain is not evidence here, so it
-    // is not shown as if it applied to this route.
     const list = areas ? all.filter((insight) => areas.includes(insight.area)) : [...all];
     return list
       .map((insight, index) => ({ insight, index }))
@@ -86,19 +77,30 @@ export function JarvisContextPanel({
         return severity !== 0 ? severity : a.index - b.index;
       })
       .map(({ insight }) => insight);
-  }, [insights.data]);
+  }, [insights.data, areas]);
 
   const attention = ranked.filter((insight) => insight.severity === "critical" || insight.severity === "warning").length;
   const missing = isEndpointMissing(insights.error);
   const state = insights.isLoading ? "loading" : missing ? "unavailable" : insights.isError ? "error" : ranked.length ? "ready" : "empty";
 
   const statusCopy = {
-    loading: "Reading rule signals",
-    unavailable: "Insight feed not deployed",
-    error: "Insight feed unreachable",
-    empty: "No rule signal in this window",
-    ready: attention ? `${attention} signal${attention === 1 ? "" : "s"} need attention` : "No critical or warning signal",
+    loading: "Checking signals",
+    unavailable: "Feed unavailable",
+    error: "Feed unreachable",
+    empty: "No signals",
+    ready: attention ? `${attention} need attention` : "Ready",
   }[state];
+
+  const orbTone =
+    state === "error"
+      ? "attention"
+      : state === "unavailable"
+        ? "unavailable"
+        : state === "loading"
+          ? "checking"
+          : state === "ready"
+            ? "live"
+            : "idle";
 
   function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,49 +111,62 @@ export function JarvisContextPanel({
 
   return (
     <aside className={cn("nx-jarvis flex flex-col", className)} aria-labelledby="jarvis-context-title">
-      <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-60" />
-      <div className="relative flex items-start justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-<JarvisOrbBadge size={40} tone={state === "error" ? "attention" : state === "unavailable" ? "unavailable" : state === "loading" ? "checking" : "idle"} />
-          <div className="min-w-0">
-            <h2 id="jarvis-context-title" className="flex items-center gap-1.5 font-display text-[13px] font-bold tracking-[-0.01em] text-white">
-              Jarvis
-              <span className="rounded border border-[#947bff]/30 bg-[#947bff]/12 px-1 py-px text-[8px] font-bold uppercase tracking-[0.14em] text-[#cfc6ff]">Beta</span>
-            </h2>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-500">
-              <span className="nx-pulse-dot" data-tone={state === "ready" ? "muted" : state === "error" ? "danger" : state === "unavailable" ? "warning" : "muted"} data-live={state === "ready" ? "true" : "false"} aria-hidden="true" />
-              {statusCopy}
-            </p>
-          </div>
+      <div className="relative flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <JarvisOrbBadge size={22} tone={orbTone} />
+          <h2 id="jarvis-context-title" className="font-display text-[13px] font-bold tracking-[-0.01em] text-white">
+            JARVIS
+          </h2>
         </div>
-        {onClose ? (
-          <button type="button" onClick={onClose} className="focus-ring rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close Jarvis panel">
-            <X size={15} aria-hidden="true" />
-          </button>
-        ) : null}
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-200">
+            <span
+              className="nx-pulse-dot"
+              data-tone={state === "ready" ? "success" : state === "error" ? "danger" : state === "unavailable" ? "warning" : "muted"}
+              data-live={state === "ready" ? "true" : "false"}
+              aria-hidden="true"
+            />
+            {statusCopy}
+          </span>
+          {onClose ? (
+            <button type="button" onClick={onClose} className="focus-ring rounded-md p-1 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close Jarvis panel">
+              <X size={15} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Prominent holographic core showcase */}
+      <div className="relative flex flex-col items-center border-b border-white/[0.06] bg-[radial-gradient(ellipse_at_50%_42%,rgba(148,123,255,0.2),rgba(85,221,242,0.06)_48%,transparent_75%)] px-4 pb-4 pt-5 text-center">
+        <div className="relative grid place-items-center">
+          <span className="pointer-events-none absolute -inset-3 rounded-full border border-[#55ddf2]/20" aria-hidden="true" />
+          <JarvisOrbBadge size={88} tone={orbTone} />
+        </div>
+        <p className="mt-3 font-display text-sm font-bold text-white">BROKA Intelligence</p>
+        <p className="mt-1 text-[11px] leading-4 text-slate-400">
+          {state === "loading" ? (
+            <span className="inline-flex items-center gap-1.5"><Loader2 size={11} className="animate-spin" aria-hidden="true" />Reading rule engine…</span>
+          ) : state === "unavailable" ? (
+            <>Insight feed not deployed yet for {contextLabel}.</>
+          ) : state === "error" ? (
+            <>Insight feed unreachable for {contextLabel}.</>
+          ) : state === "empty" ? (
+            <>No rule signals flagged in {contextLabel} ({windowDays}d).</>
+          ) : (
+            <>
+              {attention ? (
+                <><strong className="text-white">{attention} signal{attention === 1 ? "" : "s"}</strong> need review in {contextLabel}.</>
+              ) : (
+                <>No critical or warning signals in {contextLabel}.</>
+              )}
+            </>
+          )}
+        </p>
       </div>
 
       <div className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3.5">
-        <div className="flex items-start gap-2.5">
-<JarvisOrbBadge size={30} tone="idle" className="mt-0.5" />
-          <p className="nx-jarvis-bubble min-w-0">
-            {state === "loading" ? (
-              <span className="inline-flex items-center gap-2 text-slate-400"><Loader2 size={12} className="animate-spin" aria-hidden="true" />Reading the rule engine…</span>
-            ) : state === "unavailable" ? (
-              <>The backend does not serve its insight endpoint yet, so Jarvis has no verified signal to quote for {contextLabel}. Measured panels elsewhere on this page are unaffected.</>
-            ) : state === "error" ? (
-              <>The insight feed could not be reached. Jarvis will not guess at what {contextLabel} looks like without a response.</>
-            ) : state === "empty" ? (
-              <>For the last {windowDays} days, no rule signal is flagged in {contextLabel}. That is the literal result of the checks, not a forecast.</>
-            ) : (
-              <>Here is what BROKA&apos;s rule engine reports for {contextLabel}: {attention ? <strong className="text-white">{attention} signal{attention === 1 ? "" : "s"} need a decision</strong> : <strong className="text-white">no critical or warning signal</strong>}. Each item opens the workspace that explains it.</>
-            )}
-          </p>
-        </div>
-
         {state === "loading" ? (
           <div className="space-y-2" aria-busy="true">
-            <div className="skeleton h-12" />
             <div className="skeleton h-12" />
             <div className="skeleton h-12" />
           </div>
@@ -165,16 +180,17 @@ export function JarvisContextPanel({
 
         {prompts.length ? (
           <div className="space-y-1.5">
-            <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-600">Ask about {contextLabel}</p>
-            <div className="deck-stagger flex flex-wrap gap-1.5">
+            <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">Suggested questions</p>
+            <div className="deck-stagger space-y-1.5">
               {prompts.slice(0, 3).map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => setQuestion(prompt)}
-                  className="focus-ring rounded-full border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-left text-[10px] font-medium leading-4 text-slate-400 transition hover:border-[#947bff]/40 hover:text-slate-100"
+                  className="nx-jarvis-chip focus-ring"
                 >
-                  {prompt}
+                  <Sparkles size={12} className="shrink-0 text-[#a895ff]" aria-hidden="true" />
+                  <span className="truncate">{prompt}</span>
                 </button>
               ))}
             </div>
@@ -182,7 +198,7 @@ export function JarvisContextPanel({
         ) : null}
 
         <div className="space-y-1.5 pt-1">
-          <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-600">Go deeper</p>
+          <p className="px-1 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">Workspaces</p>
           <div className="deck-stagger space-y-1.5">
             <Link href="/intelligence#insights" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
               <Sparkles size={13} className="text-[#c9beff]" aria-hidden="true" /> All founder insights <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
@@ -194,7 +210,7 @@ export function JarvisContextPanel({
               <Store size={13} className="text-[#8fe6f5]" aria-hidden="true" /> Marketplace intelligence <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
             </Link>
             <Link href="/assistant" className="nx-jarvis-chip focus-ring transition hover:-translate-y-px">
-              <JarvisOrbBadge size={16} /> Open the Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
+              <JarvisOrbBadge size={16} /> Open Jarvis workspace <ArrowUpRight size={12} className="ml-auto text-slate-500" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -203,20 +219,21 @@ export function JarvisContextPanel({
       <form onSubmit={ask} className="border-t border-white/[0.07] px-4 py-3">
         <label htmlFor="jarvis-context-question" className="sr-only">Ask Jarvis a question</label>
         <div className="nx-jarvis-input transition focus-within:border-[#947bff]/50 focus-within:shadow-[0_0_26px_rgba(139,117,255,0.2)]">
+          <Sparkles size={13} className="shrink-0 text-[#55ddf2]" aria-hidden="true" />
           <input
             id="jarvis-context-question"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask Jarvis anything…"
+            placeholder="Ask JARVIS anything…"
             autoComplete="off"
           />
           <button type="submit" className="nx-jarvis-send" aria-label="Ask Jarvis in the Jarvis workspace">
-            <Send size={15} aria-hidden="true" />
+            <Send size={14} aria-hidden="true" />
           </button>
         </div>
-        <p className="mt-2 flex items-start gap-1 text-[9.5px] leading-4 text-slate-600">
+        <p className="mt-2 flex items-start gap-1 text-[9.5px] leading-4 text-slate-500">
           <InfoTip label="How this question is answered">Opens Jarvis with your question prefilled. Jarvis answers from verified backend figures and states its method; nothing is generated on this page.</InfoTip>
-          <span className="pl-0.5">Answers come from verified figures. Sending opens the Jarvis workspace.</span>
+          <span className="pl-0.5">Verified figures only. Sending opens Jarvis.</span>
         </p>
       </form>
     </aside>
@@ -247,7 +264,6 @@ function InsightRow({ insight }: { insight: Insight }) {
   return <li>{body}</li>;
 }
 
-/** The compact strip that contextually names what Jarvis can see on this route. */
 export function JarvisContextLine({ label, detail }: { label: string; detail: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#947bff]/20 bg-[#947bff]/[0.06] px-3 py-2">

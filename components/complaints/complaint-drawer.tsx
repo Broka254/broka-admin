@@ -56,11 +56,10 @@ function telHref(phone: string | null | undefined): string | null {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="hud-frame hud-frame--dim deck-inset relative overflow-hidden p-4">
+    <section className="nx-inset relative overflow-hidden p-4">
       <div className="flex items-center gap-3">
-        <span className="hud-sigil" aria-hidden="true" />
-        <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{title}</h3>
-        <span className="coord-ticks min-w-0 flex-1 opacity-50" aria-hidden="true" />
+        <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{title}</h3>
+        <span className="h-px min-w-0 flex-1 bg-white/[0.06]" aria-hidden="true" />
       </div>
       <div className="mt-3">{children}</div>
     </section>
@@ -146,11 +145,11 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
   }
 
   return (
-    <form onSubmit={submit} className="hud-frame hud-frame--spectrum relative overflow-hidden rounded-2xl border border-[#8b75ff]/25 bg-[#8b75ff]/[0.05] p-4" aria-label="Reply and update status">
+    <form onSubmit={submit} className="nx-inset relative overflow-hidden border-[#8b75ff]/25 bg-[#8b75ff]/[0.055] p-4" aria-label="Reply and update status">
       <div className="spectrum-line mb-3" aria-hidden="true" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={replyId} className="text-xs font-semibold text-slate-100">Reply to the reporter</label>
-        <span className={cn("serial tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString()} / {REPLY_LIMIT.toLocaleString()}</span>
+        <span className={cn("font-mono text-[10px] tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString()} / {REPLY_LIMIT.toLocaleString()}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Reply templates">
         {REPLY_TEMPLATES.map((template) => (
@@ -174,7 +173,7 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
       />
       <div className="micro-bar mt-2" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${Math.min(100, (reply.length / REPLY_LIMIT) * 100)}%` }} /></div>
       {preview ? (
-        <div className="hud-frame hud-frame--dim deck-inset mt-3 flex items-start gap-3 p-3" aria-label="Push notification preview">
+        <div className="nx-inset mt-3 flex items-start gap-3 p-3" aria-label="Push notification preview">
           <span className="hologram grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#8b75ff]/20 text-[#ded8ff]" aria-hidden="true"><Smartphone size={14} /></span>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-white">{preview.title}</p>
@@ -248,9 +247,8 @@ export function ComplaintDrawer({ id, preview, onClose }: { id: string; preview?
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onKeyDown={onKeyDown}>
       <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" aria-label="Close complaint" tabIndex={-1} onClick={onClose} />
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="drawer-panel hud-frame hud-frame--spectrum relative flex h-full w-full max-w-[640px] flex-col border-l border-white/[0.08] bg-[#080a14] shadow-2xl">
-        <header className="scan-host relative flex items-start gap-3 border-b border-white/[0.07] p-5">
-          <span className="scan-pass" aria-hidden="true" />
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="drawer-panel relative flex h-full w-full max-w-[640px] flex-col border-l border-white/[0.08] bg-[#080a16] shadow-2xl">
+        <header className="relative flex items-start gap-3 border-b border-white/[0.07] p-5">
           <span className="hologram grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/25 bg-amber-300/10 text-amber-200" aria-hidden="true"><MessageSquareWarning size={18} /></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">

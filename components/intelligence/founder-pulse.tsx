@@ -75,10 +75,10 @@ function NorthStarPercent({ label, href, rate, target, numerator, denominator, p
 }) {
   const met = rate !== null && rate !== undefined && rate >= target;
   return (
-    <article className={accent === "violet" ? "gauge-card hud-frame hud-frame--spectrum relative !items-stretch text-left" : "gauge-card hud-frame hud-frame--cyan relative !items-stretch text-left"}>
+    <article className={accent === "violet" ? "gauge-card relative !items-stretch border-[#947bff]/28 text-left" : "gauge-card relative !items-stretch border-[#55ddf2]/28 text-left"}>
       <div className="pointer-events-none relative z-10">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
           {definition ? <span className="pointer-events-auto"><InfoTip label={`How ${label} is calculated`}>{definition}</InfoTip></span> : null}
         </div>
         <div className="mt-3 flex flex-col items-center gap-2 xl:flex-row xl:items-center xl:gap-3">
@@ -94,8 +94,8 @@ function NorthStarPercent({ label, href, rate, target, numerator, denominator, p
           <div className="min-w-0 text-center xl:text-left">
             <p className="text-[11px] font-semibold text-slate-200">Target {formatPctValue(target, 0)}</p>
             <p className="mt-0.5 text-[10.5px] tabular-nums text-slate-400">{formatCount(numerator)} / {formatCount(denominator)}</p>
-            <p className="mt-0.5 text-[10px] text-slate-600">previous {formatPctValue(previous)}</p>
-            {median !== undefined ? <p className="text-[10px] text-slate-600">median {formatMinutes(median)}</p> : null}
+            <p className="mt-0.5 text-[10px] text-slate-500">previous {formatPctValue(previous)}</p>
+            {median !== undefined ? <p className="text-[10px] text-slate-500">median {formatMinutes(median)}</p> : null}
           </div>
         </div>
         <div className="mt-3">
@@ -103,7 +103,7 @@ function NorthStarPercent({ label, href, rate, target, numerator, denominator, p
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
           <Chip tone={met ? "success" : "warning"}>{met ? "Target met" : rate === null || rate === undefined ? "No cohort yet" : "Below target"}</Chip>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">Explore <ArrowUpRight size={11} aria-hidden="true" /></span>
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400">Explore <ArrowUpRight size={11} aria-hidden="true" /></span>
         </div>
       </div>
       <Link href={href} className="focus-ring absolute inset-0 z-0 rounded-[1.1rem]" aria-label={`Open the analysis behind ${label}`} />
@@ -124,33 +124,31 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
   const replyRate = reply?.current.rate_pct ?? null;
   const replyTarget = reply?.target_pct ?? 50;
   return (
-    <section className="nx-hero scan-host px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="pulse-hero-title">
-      <span className="beam" aria-hidden="true" />
-      <span className="scan-pass" aria-hidden="true" />
-      <div className="nx-hero-grid" aria-hidden="true" />
-      <div className="nx-planet" aria-hidden="true" />
-      <div className="nx-planet-ring hidden sm:block" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,8,18,0.92)_0%,rgba(6,8,18,0.6)_48%,transparent_78%)]" aria-hidden="true" />
-      <div className="relative grid gap-7 xl:grid-cols-[minmax(0,1.02fr)_minmax(0,1.18fr)] xl:items-center">
+    <section className="nx-hero px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="pulse-hero-title">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[url('/brand/command-banner.jpg')] bg-cover bg-right bg-no-repeat opacity-45 mix-blend-screen"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(95deg,rgba(5,7,17,0.96)_0%,rgba(6,8,19,0.82)_46%,rgba(8,10,24,0.45)_100%)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_90%_at_92%_10%,rgba(148,123,255,0.16),transparent_65%)]" aria-hidden="true" />
+      <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1.12fr)] xl:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="nx-hero-badge">
               <Sparkles size={10} aria-hidden="true" />
-              BROKA NEXUS · Founder command center
+              Command Centre
             </span>
-            {pulse ? <span className="text-[10px] text-slate-500">figures generated {relativeTime(pulse.generated_at)}</span> : null}
-            <span className="serial ml-auto hidden items-center gap-2 sm:inline-flex"><span className="coord-ticks w-16" aria-hidden="true" />CMD/PL</span>
+            {pulse ? <span className="text-[10.5px] text-slate-400">Updated {relativeTime(pulse.generated_at)}</span> : null}
           </div>
-          <div className="spectrum-line mt-3" aria-hidden="true" />
-          <h1 id="pulse-hero-title" className="mt-3 font-display text-3xl font-bold tracking-[-0.055em] text-white sm:text-[2.35rem]">
+          <h1 id="pulse-hero-title" className="mt-3.5 font-display text-3xl font-bold tracking-[-0.045em] text-white sm:text-[2.3rem]">
             {now ? greetingFor(now) : "Welcome back"}, {adminName}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300/80">
             <span className="inline-flex items-center gap-1.5"><Clock3 size={12} className="text-[#a895ff]" aria-hidden="true" />{now ? `${formatLocalDate(now)} · ${now.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : "\u00a0"}</span>
-            <span className="hidden h-3 w-px bg-white/10 sm:block" aria-hidden="true" />
-            <span>{range === "7" ? "7-day pulse window" : "30-day pulse window"}</span>
-            <span className="hidden h-3 w-px bg-white/10 sm:block" aria-hidden="true" />
-            <span>Africa/Nairobi · EAT (UTC+3)</span>
+            <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
+            <span>{range === "7" ? "7-day window" : "30-day window"}</span>
+            <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
+            <span>Africa/Nairobi (EAT)</span>
           </div>
           <p className="mt-4 max-w-2xl text-[14px] leading-7 text-slate-200">
             {metrics ? (
@@ -167,7 +165,7 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
                 )}
               </>
             ) : (
-              <span className="text-slate-500">Reading the marketplace…</span>
+              <span className="text-slate-400">Reading the marketplace…</span>
             )}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -175,18 +173,16 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
             {status}
           </div>
           <div className="relative mt-4 flex flex-wrap items-center gap-2">
-            <Link href="/intelligence" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-[11.5px] font-semibold text-slate-200 transition hover:border-[#947bff]/45 hover:text-white">
+            <Link href="/intelligence" className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-white/[0.14] bg-white/[0.05] px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:border-[#947bff]/50 hover:bg-white/[0.08] hover:text-white">
               Explore intelligence <ArrowUpRight size={12} aria-hidden="true" />
             </Link>
-            <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#947bff]/35 bg-[#947bff]/12 px-3 py-1.5 text-[11.5px] font-semibold text-[#efeaff] transition hover:bg-[#947bff]/20">
+            <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#947bff]/45 bg-[#947bff]/18 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_24px_rgba(148,123,255,0.22)] transition hover:bg-[#947bff]/28">
               <Sparkles size={12} aria-hidden="true" /> Ask Jarvis
             </Link>
           </div>
-          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500">
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-slate-400">
             <span>Every figure excludes administrator accounts.</span>
-            <Link href="/service-health" className="focus-ring inline-flex items-center gap-1 font-semibold text-amber-200/80 hover:text-amber-100">Service health <ArrowUpRight size={10} aria-hidden="true" /></Link>
-            <span className="hidden sm:inline">·</span>
-            <span title={pulse?.generated_at}>Generated {pulse ? relativeTime(pulse.generated_at) : "—"}</span>
+            <Link href="/service-health" className="focus-ring inline-flex items-center gap-1 font-semibold text-cyan-200/90 hover:text-cyan-100">Service health <ArrowUpRight size={10} aria-hidden="true" /></Link>
           </p>
         </div>
 
@@ -215,20 +211,20 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
             definition={pulse?.definitions.seller_reply ?? "The share of buyer conversations that received a human seller reply within 24 hours. Zeno replies do not count. Target 50%."}
             accent="cyan"
           />
-          <article className="gauge-card hud-frame hud-frame--amber relative !items-stretch text-left">
+          <article className="gauge-card relative !items-stretch border-[#dbb75d]/25 text-left">
             <div className="pointer-events-none relative z-10">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Buyer ↔ seller balance</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Buyer ↔ seller balance</p>
                 <span className="pointer-events-auto"><InfoTip label="How market balance is calculated">{pulse?.definitions.active_buyers ?? "Distinct buyers active in the window, divided by distinct sellers active in the same window. A ratio above 1 means more buyers than sellers."}</InfoTip></span>
               </div>
-              <div className="mt-3 grid place-items-center rounded-2xl border border-[#dbb75d]/15 bg-[radial-gradient(circle,rgba(219,183,93,0.12),transparent_70%)] py-3">
+              <div className="mt-3 grid place-items-center rounded-2xl border border-[#dbb75d]/20 bg-[radial-gradient(circle,rgba(219,183,93,0.14),transparent_72%)] py-3">
                 <p className="font-display text-[2.1rem] font-bold leading-none tracking-[-0.04em] text-white tabular-nums">{pulse?.balance.buyers_per_seller ?? "—"}</p>
-                <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500">buyers per seller</p>
+                <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">buyers per seller</p>
               </div>
-              <p className="mt-3 text-[11px] leading-5 text-slate-400">
+              <p className="mt-3 text-[11px] leading-5 text-slate-300">
                 {pulse ? <>{formatCount(pulse.balance.active_buyers)} active buyers<br />{formatCount(pulse.balance.active_sellers)} active sellers</> : "—"}
               </p>
-              <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-600">Point-in-time demand balance <ArrowUpRight size={10} aria-hidden="true" /></p>
+              <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-400">Point-in-time demand balance <ArrowUpRight size={10} aria-hidden="true" /></p>
             </div>
             <Link href="/intelligence#geography" className="focus-ring absolute inset-0 z-0 rounded-[1.1rem]" aria-label="Open county market balance analysis" />
           </article>
@@ -323,8 +319,7 @@ export function TargetsPanel({ pulse }: { pulse: Pulse }) {
             </li>
           ))}
         </ul>
-        <div className="deck-inset scan-host p-4">
-          <span className="scan-pass" aria-hidden="true" />
+        <div className="nx-inset p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-200"><Gauge size={14} className="text-[#dbb75d]" aria-hidden="true" />Break-even (trailing 30 days)</div>
           <p className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-white tabular-nums">{coverage === null ? "—" : formatPctValue(Math.max(-999, coverage), 0)}</p>
           <p className="mt-1 text-xs text-slate-400">of the {formatKES(breakEven.fixed_monthly_cost_minor)} monthly running cost covered</p>

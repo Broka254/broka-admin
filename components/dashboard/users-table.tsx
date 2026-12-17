@@ -269,11 +269,10 @@ export function UsersTable({ users, filter = "all" }: { users: AdminUser[]; filt
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-2" aria-hidden="true">
-        <span className="serial shrink-0">IDENTITY REGISTER</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial shrink-0 tabular-nums">
-          {visibleUsers.length} ROW{visibleUsers.length === 1 ? "" : "S"}
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] bg-white/[0.015] px-4 py-2.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#55ddf2]">Identity register</span>
+        <span className="text-[11px] font-medium tabular-nums text-slate-400">
+          {visibleUsers.length} account{visibleUsers.length === 1 ? "" : "s"}
         </span>
       </div>
       {feedback ? (
@@ -285,7 +284,7 @@ export function UsersTable({ users, filter = "all" }: { users: AdminUser[]; filt
 
       {target ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label={ACTION_TITLE[kind]}>
-          <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-md space-y-4 p-5 shadow-2xl">
+          <div className="nx-panel relative w-full max-w-md space-y-4 p-5 shadow-2xl">
             <div>
               <p className="font-display text-base font-semibold text-slate-100">{ACTION_TITLE[kind]}</p>
               <p className="mt-1 text-xs text-slate-400">

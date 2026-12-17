@@ -47,10 +47,10 @@ export function CategoryScatter({ rows, selected, onSelect }: { rows: CategoryRo
     liquidity: row.liquidity.rate_pct, median: row.median_price_kes,
   })), [rows]);
   const max = Math.max(1, ...points.flatMap((point) => [point.x, point.y]));
-  if (!points.length) return <p className="deck-inset p-6 text-center text-sm text-slate-500">No category has listings or buyer demand in this window yet.</p>;
+  if (!points.length) return <p className="nx-inset p-6 text-center text-sm text-slate-500">No category has listings or buyer demand in this window yet.</p>;
   return (
     <div>
-      <div className="chart-aura deck-inset relative h-80 w-full p-2" role="img" aria-label="Scatter chart of buyer demand against live listings by category. Above the diagonal means demand exceeds live supply. Select a category to synchronise the chart and table.">
+      <div className="chart-aura nx-inset relative h-80 w-full p-2" role="img" aria-label="Scatter chart of buyer demand against live listings by category. Above the diagonal means demand exceeds live supply. Select a category to synchronise the chart and table.">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 12, right: 16, bottom: 26, left: 0 }}>
             <CartesianGrid stroke="rgba(190,203,232,0.08)" />
@@ -214,13 +214,13 @@ export function CategoryDetail({ row, definitions, onClose }: { row: CategoryRow
           ["Demand / listing", row.demand_per_listing === null ? "—" : row.demand_per_listing.toFixed(2)],
           ["Median price", row.median_price_kes === null ? "—" : `KES ${formatCount(row.median_price_kes)}`],
         ].map(([label, value]) => (
-          <div key={label} className="deck-inset p-2.5">
+          <div key={label} className="nx-inset p-2.5">
             <dt className="text-[9px] uppercase tracking-[0.1em] text-slate-600">{label}</dt>
             <dd className="mt-1 text-sm font-semibold tabular-nums text-slate-100">{value}</dd>
           </div>
         ))}
       </dl>
-      <div className="deck-inset p-3">
+      <div className="nx-inset p-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Liquidity cohort</p>
         <p className="mt-1 text-sm font-semibold text-white">{formatPctValue(row.liquidity.rate_pct)} <span className="text-[11px] font-normal text-slate-500">{row.liquidity.eligible ? `${row.liquidity.with_buyer_contact} of ${row.liquidity.eligible} listings contacted` : "no eligible cohort"}</span></p>
       </div>

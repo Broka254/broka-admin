@@ -27,8 +27,8 @@ function EvidenceTile({ label, value, caption, accent = "text-white", tone = "de
   share?: number;
 }) {
   return (
-    <div className={cn("hud-frame hud-frame--dim relative rounded-xl border p-3 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0", tone === "amber" ? "border-amber-400/20 bg-amber-400/[0.03]" : "border-white/[0.07] bg-white/[0.02] hover:border-[#8b75ff]/25")}>
-      <span className={cn("serial block", tone === "amber" && "text-amber-300/80")}>{label}</span>
+    <div className={cn("nx-inset relative p-3 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0", tone === "amber" ? "border-amber-400/20 bg-amber-400/[0.04]" : "hover:border-[#8b75ff]/30")}>
+      <span className={cn("block text-[10px] font-bold uppercase tracking-[0.12em]", tone === "amber" ? "text-amber-300/85" : "text-slate-400")}>{label}</span>
       <span className={cn("mt-1 block font-mono text-base font-bold", accent)}>{value}</span>
       {share !== undefined ? <div className="micro-bar mt-1.5" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${share}%` }} /></div> : null}
       <span className="mt-1 block text-[10px] text-slate-500">{caption}</span>

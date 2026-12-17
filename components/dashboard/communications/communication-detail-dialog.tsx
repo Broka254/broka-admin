@@ -193,7 +193,7 @@ export function CommunicationDetailDialog({
   return (
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm" role="dialog" aria-modal="true">
-        <div className="deck-surface deck-surface--raised hud-frame hud-frame--spectrum relative w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl sm:p-7">
+        <div className="nx-panel relative w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl sm:p-7">
           <button
             onClick={onClose}
             className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
@@ -239,7 +239,6 @@ export function CommunicationDetailDialog({
                   <div>
                     <h2 className="font-display text-xl font-bold text-white">{comm.title}</h2>
                     <p className="text-xs text-slate-400 mt-1 font-mono">{comm.id}</p>
-                    <div className="mt-2 flex max-w-sm items-center gap-3" aria-hidden="true"><span className="serial shrink-0">COMM · RECORD</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">v{comm.version}</span></div>
                   </div>
 
                   {/* Consequential action buttons */}
@@ -313,7 +312,7 @@ export function CommunicationDetailDialog({
 
               {/* Message Content & Metadata Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div className="deck-inset relative md:col-span-2 p-4 space-y-3">
+                <div className="nx-inset relative md:col-span-2 p-4 space-y-3">
                   <h3 className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
                     Message Content
                   </h3>
@@ -336,7 +335,7 @@ export function CommunicationDetailDialog({
                   )}
                 </div>
 
-                <div className="deck-inset relative p-4 space-y-3">
+                <div className="nx-inset relative p-4 space-y-3">
                   <h3 className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
                     Audience &amp; Routing
                   </h3>
@@ -421,13 +420,13 @@ export function CommunicationDetailDialog({
                 <DeliveryEvidenceGrid delivery={delivery} />
 
                 {retryNotice && (
-                  <div className="hud-frame hud-frame--spectrum relative rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-3 text-xs text-cyan-200">
+                  <div className="nx-inset relative border-cyan-400/20 bg-cyan-400/[0.06] p-3 text-xs text-cyan-200">
                     {retryNotice}
                   </div>
                 )}
 
                 {/* Recipient Ledger Table */}
-                <div className="deck-inset relative p-4 space-y-3">
+                <div className="nx-inset relative p-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <h4 className="font-semibold text-slate-200 text-xs uppercase tracking-wider">

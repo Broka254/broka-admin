@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { resolveBrokaApiUrl } from "@/lib/api/url";
 import { expireSessionCookies, sessionCookieOptions } from "@/lib/auth/cookies";
 
 const ACCESS_COOKIE = "broka_admin_access";
@@ -14,7 +15,7 @@ function loginRedirect(request: NextRequest, reason: "restricted" | "forbidden" 
 }
 
 function baseUrl() {
-  return process.env.BROKA_API_URL?.replace(/\/$/, "");
+  return resolveBrokaApiUrl(process.env.BROKA_API_URL);
 }
 
 async function requestMe(api: string, accessToken: string) {
@@ -93,5 +94,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|favicon.ico|brand|manus-routes.json).*)"],
+  matcher: ["/((?!api|_next|favicon.ico|brand|jarvis|assets|manus-routes.json).*)"],
 };

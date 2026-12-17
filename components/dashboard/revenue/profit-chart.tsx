@@ -24,8 +24,7 @@ export function ProfitChart({ data }: { data: RevenueResponse | undefined }) {
   const rows = data.series.map((bucket) => ({ ...bucket, label: bucket.bucket_start }));
   const totalProfit = data.series.reduce((sum, bucket) => sum + bucket.profit_minor, 0);
   return (
-    <div className="data-panel hud-frame hud-frame--spectrum relative p-4 sm:p-5">
-      <div className="mb-2 flex items-center gap-3" aria-hidden="true"><span className="serial shrink-0">SERIES · P/L</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">{data.bucket.toUpperCase()} BUCKETS</span></div>
+    <div className="nx-panel relative p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Performance by period</p>

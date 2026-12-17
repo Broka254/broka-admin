@@ -87,8 +87,8 @@ function Row({ item, onOpen, active }: { item: FeedbackAdminItem; onOpen: () => 
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "focus-ring hud-frame hud-frame--dim glint group relative grid w-full gap-3 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center",
-          active ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.09] shadow-[0_0_30px_rgba(139,117,255,0.14)]" : sla.overdue ? "border-rose-400/25 bg-rose-400/[0.04] hover:border-rose-400/45" : "border-white/[0.07] bg-[linear-gradient(140deg,rgba(19,24,43,0.7),rgba(8,10,20,0.9))] hover:border-[#8b75ff]/35",
+          "focus-ring glint group relative grid w-full gap-3 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center",
+          active ? "border-[#8b75ff]/45 bg-[#8b75ff]/[0.09] shadow-[0_0_30px_rgba(139,117,255,0.14)]" : sla.overdue ? "border-rose-400/25 bg-rose-400/[0.04] hover:border-rose-400/45" : "border-white/[0.08] bg-[linear-gradient(155deg,rgba(14,19,44,0.84),rgba(7,9,24,0.94))] hover:border-[#8b75ff]/35",
         )}
         data-testid={`complaint-row-${item.id}`}
       >
@@ -121,7 +121,7 @@ function Sidebar({ stats }: { stats: FeedbackStats }) {
         {stats.repeat_reported_users.length ? (
           <ul className="deck-stagger space-y-2.5">
             {stats.repeat_reported_users.map((user) => (
-              <li key={user.user_id} className="hud-frame hud-frame--dim glint relative flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/20 px-3 py-2 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+              <li key={user.user_id} className="nx-inset glint relative flex items-center justify-between gap-3 px-3 py-2 transition hover:-translate-y-0.5 hover:border-[#8b75ff]/35">
                 <Link href={`/users/${encodeURIComponent(user.user_id)}`} className="focus-ring min-w-0 truncate text-xs font-semibold text-slate-100 hover:text-[#ded8ff]">{user.name || `${user.user_id.slice(0, 8)}…`}</Link>
                 <Link href={`/complaints?about=${encodeURIComponent(user.user_id)}&queue=all`} className="focus-ring shrink-0"><Chip tone="danger">{user.complaints_90d} complaints</Chip></Link>
               </li>
@@ -222,9 +222,9 @@ export function ComplaintsDesk() {
       ) : null}
 
       {s ? (
-        <section aria-label="First-reply deadlines" className="hud-frame hud-frame--dim deck-inset relative overflow-hidden px-4 py-3">
+        <section aria-label="First-reply deadlines" className="nx-inset relative overflow-hidden px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="serial shrink-0">SLA / HEAT</span>
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[#a895ff]">SLA targets</span>
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
               {SLA_BANDS.map((band) => {
                 const count = s.open_by_severity[band.key] ?? 0;
@@ -236,7 +236,7 @@ export function ComplaintsDesk() {
                 );
               })}
             </div>
-            <span className="serial hidden shrink-0 sm:inline">open · first reply</span>
+            <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 sm:inline">open · first reply</span>
           </div>
         </section>
       ) : null}
@@ -245,12 +245,7 @@ export function ComplaintsDesk() {
 
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
-          <div className="hud-frame hud-frame--dim deck-surface relative px-3 py-2.5">
-            <div className="mb-2 flex items-center gap-3" aria-hidden="true">
-              <span className="serial shrink-0">TRIAGE QUEUE</span>
-              
-              <span className="serial hidden shrink-0 sm:inline">{QUEUES.find((entry) => entry.value === queue)?.label ?? queue}</span>
-            </div>
+          <div className="nx-panel relative px-3 py-2.5">
             <nav className="flex flex-wrap gap-2" aria-label="Queues">
               {QUEUES.map((entry) => {
                 const count = queueCount(s, entry.value, queue, list.data?.total, filtersActive);
@@ -272,35 +267,36 @@ export function ComplaintsDesk() {
             </nav>
           </div>
 
-          <div className="holo-panel hud-frame hud-frame--spectrum scan-host relative flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
-            <span className="scan-pass" aria-hidden="true" />
+          <div className="nx-panel relative flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
             <SearchBox initial={search} onCommit={(value) => update({ search: value })} />
-            <label className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-400">
-              <ListFilter size={13} aria-hidden="true" /><span className="sr-only">Kind</span>
-              <select value={kind ?? "all"} onChange={(event) => update({ kind: event.target.value === "all" ? null : event.target.value })} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Kind">
-                <option value="all">All kinds</option><option value="complaint">Complaints</option><option value="feedback">Feedback</option>
-              </select>
-            </label>
-            <label className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-400">
-              <span className="sr-only">Severity</span>
-              <select value={severity ?? "all"} onChange={(event) => update({ severity: event.target.value === "all" ? null : event.target.value })} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Severity">
-                <option value="all">Any severity</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
-              </select>
-            </label>
-            <label className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-400">
-              <span className="sr-only">Category</span>
-              <select value={category ?? "all"} onChange={(event) => update({ category: event.target.value === "all" ? null : event.target.value })} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Category">
-                <option value="all">Any category</option>
-                {Object.entries(FEEDBACK_CATEGORY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
-            </label>
-            <label className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/20 px-3 py-2 text-xs text-slate-400">
-              <ArrowUpDown size={13} aria-hidden="true" /><span className="sr-only">Sort</span>
-              <select value={sort} onChange={(event) => update({ sort: event.target.value === "priority" ? null : event.target.value })} className="bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Sort">
-                <option value="priority">Most urgent first</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option>
-              </select>
-            </label>
-            {filtersActive ? <button type="button" onClick={() => update({ kind: null, severity: null, category: null, search: null, user: null, about: null })} className="focus-ring inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white"><X size={12} aria-hidden="true" />Clear</button> : null}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-slate-400">
+                <ListFilter size={13} className="shrink-0" aria-hidden="true" /><span className="sr-only">Kind</span>
+                <select value={kind ?? "all"} onChange={(event) => update({ kind: event.target.value === "all" ? null : event.target.value })} className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Kind">
+                  <option value="all">All kinds</option><option value="complaint">Complaints</option><option value="feedback">Feedback</option>
+                </select>
+              </label>
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-slate-400">
+                <span className="sr-only">Severity</span>
+                <select value={severity ?? "all"} onChange={(event) => update({ severity: event.target.value === "all" ? null : event.target.value })} className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Severity">
+                  <option value="all">Any severity</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
+                </select>
+              </label>
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-slate-400">
+                <span className="sr-only">Category</span>
+                <select value={category ?? "all"} onChange={(event) => update({ category: event.target.value === "all" ? null : event.target.value })} className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Category">
+                  <option value="all">Any category</option>
+                  {Object.entries(FEEDBACK_CATEGORY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+              <label className="inline-flex min-w-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-slate-400">
+                <ArrowUpDown size={13} className="shrink-0" aria-hidden="true" /><span className="sr-only">Sort</span>
+                <select value={sort} onChange={(event) => update({ sort: event.target.value === "priority" ? null : event.target.value })} className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]" aria-label="Sort">
+                  <option value="priority">Most urgent first</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+                </select>
+              </label>
+              {filtersActive ? <button type="button" onClick={() => update({ kind: null, severity: null, category: null, search: null, user: null, about: null })} className="focus-ring col-span-2 inline-flex items-center justify-center gap-1 rounded-lg border border-white/[0.08] px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white sm:col-span-1"><X size={12} aria-hidden="true" />Clear</button> : null}
+            </div>
           </div>
 
           {reporterId || aboutId ? (
@@ -314,8 +310,7 @@ export function ComplaintsDesk() {
           {list.isLoading ? <ResourceState state="loading" message="Loading the queue…" /> : list.isError && !missing ? (
             <ResourceState state="error" message={list.error.message} action={<button type="button" onClick={() => void list.refetch()} className="focus-ring rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200">Retry</button>} />
           ) : list.data && items.length === 0 ? (
-            <div className="hud-frame hud-frame--dim deck-inset relative grid place-items-center overflow-hidden rounded-2xl border border-dashed border-white/10 p-10 text-center">
-              <span className="orbit-ring orbit-ring--slow" style={{ width: 220, height: 220, inset: "50% auto auto 50%", margin: "-110px 0 0 -110px" }} aria-hidden="true" />
+            <div className="nx-inset relative grid place-items-center overflow-hidden border-dashed p-10 text-center">
               <Inbox size={22} className="relative text-emerald-300" aria-hidden="true" />
               <p className="relative mt-3 text-sm font-semibold text-slate-200">{queue === "unanswered" || queue === "overdue" ? "Nothing is waiting for a reply." : "No submissions match."}</p>
               <p className="relative mt-1 text-xs text-slate-500">{filtersActive ? "Try clearing the filters." : "New complaints from the app land here and in the Alert Centre when urgent."}</p>

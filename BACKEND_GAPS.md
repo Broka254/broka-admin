@@ -122,7 +122,7 @@ and verified.
 | In-app reads | `read_count` counts in-app read acknowledgements. It is not push or device-delivery evidence. |
 | Worker diagnostics | The response documents sweep/claim timing, batch/concurrency configuration, process-local counters for the last pass, and durable backlog counts. The `last_pass` counters are process-local and reset on process restart; they are not a durable delivery history. |
 
-### 4. Production service-cost API — implemented in current backend source
+### 4. Production service-cost API — implemented in current backend source, lacks idempotency
 
 The current backend source mounts
 `api.domains.service_costs.router` from `backend/main.py` at
@@ -132,9 +132,10 @@ branch has been updated to consume these actual paths and payload shapes.
 
 The backend contract does not provide the former
 `/admin/production-costs` or `/manual-entries` endpoints. Cost-entry creation
-uses `POST /admin/revenue/costs/entries` and currently has no
-`X-Idempotency-Key` guarantee. The dashboard does not claim retry-safe
-idempotency and handles backend conflicts.
+uses `POST /admin/revenue/costs/entries` and currently has **no
+`X-Idempotency-Key` server deduplication guarantee**. A timeout followed by a
+retry can create duplicate ledger entries. The dashboard does not claim
+retry-safe idempotency here and surfaces backend conflicts as-is.
 
 Remaining provider coverage is intentionally reported as unpriced/unavailable
 where no usage or trustworthy billing amount exists. Provider invoices can be
@@ -142,19 +143,26 @@ recorded through cost entries; pricing is maintained through effective-dated
 pricing records. The live deployed API and database migration still need
 staging verification before production readiness can be claimed.
 
-## Other open platform gaps
+## Architectural, Authorization & Contract Weaknesses
 
-| Gap | Impact |
-|---|---|
-| Hardened backend not deployed | The inspected source must be reviewed, merged, deployed, and verified in staging before the frontend can rely on it. |
-| No persisted admin Alert Centre | `/alerts` remains a derived view over ops/health responses; there is no unread state or acknowledgement endpoint. |
-| No post-publication withdrawal | Published notices can expire or be marked delivery-complete, but cannot be recalled through a supported endpoint. |
-| FCM configuration dependency | Push attempts require backend Firebase credentials. In-app publication remains available when push is not configured. |
-| Production environment protection not verifiable from the repository | The manual deploy workflow requires the `production` environment and reads Railway credentials from its environment secrets, but required reviewers and deployment protection rules are GitHub repository settings that must be configured and verified manually. |
+| Weakness | Evidence & Observed Impact | Required Backend Remediation |
+|---|---|---|
+| **No granular RBAC differentiation in practice** | Backend `api/core/permissions.py` defines a `Permission` enum and `require_permission` checks, but admin accounts effectively carry all flags without differentiated operational roles (e.g. read-only analyst vs support triage vs finance approver). | Define and enforce least-privilege admin sub-roles so the dashboard can gate mutations and sensitive views per role. |
+| **Manual OpenAPI / schema mirroring** | Published backend OpenAPI lacks complete typed admin schemas, forcing the frontend to hand-mirror contracts across 6 Zod files (`lib/api/*schemas.ts`) with optional compatibility fields. | Export generated OpenAPI / JSON Schema artifacts from FastAPI in CI so frontend schemas can be validated or generated automatically. |
+| **Process-local telemetry counters** | `/admin/ai-savings`, `/admin/event-metrics`, and `worker` `last_pass` counters live in worker memory, reset on deploy, and reflect only one API process under multi-worker scaling. | Persist or aggregate worker counters in Redis/DB if cross-worker durability is required for operational alerting. |
+| **Missing dedicated admin endpoints** | `/escrow` (direct escrow intervention), `/commissions` (commission time-series), `/zeno/negotiations` (per-negotiation admin inspection), and user search analytics have no backend endpoints; `/alerts` was previously unpersisted (now resolved via `admin_alerts` + `/admin/alerts/stream`). | Decide whether each surface requires a backend read endpoint or should remain consolidated under Finance Integrity, Revenue, and Zeno Activity. |
+| **Auth verification overhead per request** | `GET /auth/me` is required synchronously on middleware and server checks because access tokens carry no short-lived admin verification or edge-cacheable session claim; upstream latency directly slows every dashboard route transition and fails closed at 5s. | Consider compact admin role claims with revocation checking or low-latency `/auth/me` caching on the backend edge. |
+| **No post-publication communication withdrawal** | Published notices can expire or be marked delivery-complete, but cannot be recalled or retracted via an admin endpoint. | Add an explicit withdrawal/retraction endpoint if post-publication recall is an operational requirement. |
+| **FCM configuration dependency** | Push attempts require backend Firebase credentials; in-app publication still succeeds silently when push is unconfigured. | Surface explicit FCM readiness status in `/admin/health/services` so operators know before publishing. |
+| **Hardened backend & staging verification** | Hardened backend changes and production environment secrets/reviewers (`production` environment in GitHub Actions) must be deployed and verified end-to-end against seeded non-production data and `https://api.production.broka.co.ke`. | Complete staging smoke verification with live Redis and real PostgreSQL data before approving production release. |
+
+## Verified vs Resolved Status Note
+
+- **Admin Alert Centre (`admin_alerts` + `/admin/alerts/stream`)**: Previously listed here as missing; now implemented on the backend and wired to `/alerts` with acknowledgement/resolution and SSE fallback polling.
 
 ## Production decision
 
-Production approval is **not** justified while blockers 1-3 remain open. The
+Production approval is **not** justified while blockers 1–3 (and `POST /admin/revenue/costs/entries` idempotency) remain open. The
 frontend is intentionally honest about these limitations, but honesty is not a
 substitute for backend idempotency, reliable device evidence, or an explicit
 incident-resolution lifecycle.

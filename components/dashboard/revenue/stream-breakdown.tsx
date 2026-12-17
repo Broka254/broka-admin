@@ -42,25 +42,30 @@ function sharePercent(amount: number, total: number): string {
 export function StreamBreakdown({ data }: { data: RevenueResponse }) {
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      <section className="data-panel hud-frame hud-frame--spectrum relative p-4" aria-labelledby="income-stream-heading">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Income streams</p>
+      <section className="nx-panel relative p-4 sm:p-5" aria-labelledby="income-stream-heading">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Income streams</p>
         <h3 id="income-stream-heading" className="mt-1 font-display text-lg font-bold text-white">Where platform income comes from</h3>
         <CompositionStrip data={data} />
         {data.income.streams.length === 0 ? <p className="text-sm text-slate-400">No income streams recorded in this range.</p> : (
-          <div className="overflow-x-auto">
+          <>
+          <p className="nx-table-hint items-center gap-1.5 pb-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+          <div className="table-shell overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm [&_tbody_tr]:transition [&_tbody_tr:hover]:bg-white/[0.025]">
               <thead><tr className="text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="pb-2 font-semibold">Stream</th><th className="pb-2 text-right font-semibold">Events</th><th className="pb-2 text-right font-semibold">Avg / event</th><th className="pb-2 text-right font-semibold">Amount</th><th className="pb-2 text-right font-semibold">Share</th></tr></thead>
               <tbody>{data.income.streams.map((stream) => <tr key={stream.key} className="border-t border-white/[0.06]"><td className="py-3 pr-3 font-medium text-slate-200">{stream.label}</td><td className="py-3 text-right tabular-nums text-slate-300">{stream.count.toLocaleString("en-KE")}</td><td className="py-3 text-right tabular-nums text-slate-400">{averagePerRow(stream.amount_minor, stream.count) === null ? "—" : formatKES(averagePerRow(stream.amount_minor, stream.count) as number, data.currency)}</td><td className="py-3 text-right font-semibold tabular-nums text-white">{formatKES(stream.amount_minor, data.currency)}</td><td className="py-3 pl-3"><ShareCell amount={stream.amount_minor} total={data.income.total_minor} /></td></tr>)}</tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 
-      <section className="data-panel hud-frame hud-frame--spectrum relative p-4" aria-labelledby="cost-kind-heading">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Cost kinds</p>
+      <section className="nx-panel relative p-4 sm:p-5" aria-labelledby="cost-kind-heading">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Cost kinds</p>
         <h3 id="cost-kind-heading" className="mt-1 font-display text-lg font-bold text-white">Where platform costs go</h3>
         {data.costs.kinds.length === 0 ? <p className="mt-3 text-sm text-slate-400">No cost kinds recorded in this range.</p> : (
-          <div className="mt-3 overflow-x-auto">
+          <>
+          <p className="nx-table-hint items-center gap-1.5 pt-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+          <div className="table-shell mt-2 overflow-x-auto">
             <table className="w-full min-w-[580px] text-sm [&_tbody_tr]:transition [&_tbody_tr:hover]:bg-white/[0.025]">
               <thead><tr className="text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="pb-2 font-semibold">Cost type</th><th className="pb-2 text-right font-semibold">Rows</th><th className="pb-2 text-right font-semibold">Avg / row</th><th className="pb-2 text-right font-semibold">Amount</th><th className="pb-2 text-right font-semibold">Share</th></tr></thead>
               <tbody>{data.costs.kinds.map((kind) => {
@@ -69,6 +74,7 @@ export function StreamBreakdown({ data }: { data: RevenueResponse }) {
               })}</tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </div>

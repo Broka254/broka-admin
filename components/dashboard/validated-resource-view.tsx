@@ -52,8 +52,8 @@ function Timestamp({ iso }: { iso: string | null | undefined }) {
 
 function Metric({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "danger" | "success" | "warning" }) {
   return (
-    <div className="stat-tile hud-frame hud-frame--spectrum relative p-3.5 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
-      <div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>{hint ? <InfoTip label={`${label} definition`}>{hint}</InfoTip> : null}</div>
+    <div className="nx-metric nx-panel relative p-3.5 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
+      <div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>{hint ? <InfoTip label={`${label} definition`}>{hint}</InfoTip> : null}</div>
       <p className={cn("mt-2 font-display text-lg font-bold tabular-nums", tone === "danger" ? "text-rose-300" : tone === "success" ? "text-emerald-300" : tone === "warning" ? "text-amber-200" : "text-slate-100")}>{value}</p>
     </div>
   );
@@ -61,13 +61,12 @@ function Metric({ label, value, hint, tone }: { label: string; value: React.Reac
 
 function DetailSection({ title, description, children, action }: { title: string; description?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="deck-inset hud-frame hud-frame--dim relative p-4">
+    <section className="nx-inset relative p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><p className="text-sm font-semibold text-slate-200">{title}</p>{description ? <p className="mt-0.5 text-[11px] text-slate-500">{description}</p> : null}</div>
         {action}
       </div>
       <div className="mt-3">{children}</div>
-      <div className="coord-ticks mt-3 opacity-60" aria-hidden="true" />
     </section>
   );
 }
@@ -227,8 +226,8 @@ function ServiceHealth({ data }: { data: AdminResourcePayloads["serviceHealth"] 
       </div>
       <div className="grid gap-2 lg:grid-cols-2">
         {data.checks.map((check) => (
-          <div key={check.name} className="hud-frame hud-frame--dim relative flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 transition duration-200 hover:border-[#8b75ff]/25 hover:bg-white/[0.035] sm:flex-row sm:items-center sm:justify-between">
-            <div><p className="text-sm font-semibold text-slate-200">{check.name} <span className="ml-2 text-[9px] uppercase tracking-[0.12em] text-slate-600">{check.kind}</span></p><p className="mt-1 text-[11px] leading-4 text-slate-500">{check.detail}</p><p className="mt-1 text-[10px] text-slate-600">checked {date(check.checked_at)}</p></div>
+          <div key={check.name} className="nx-inset relative flex flex-col gap-2 rounded-xl p-4 transition duration-200 hover:border-[#947bff]/30 hover:bg-white/[0.035] sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm font-semibold text-slate-200">{check.name} <span className="ml-2 text-[9px] uppercase tracking-[0.12em] text-slate-500">{check.kind}</span></p><p className="mt-1 text-[11px] leading-4 text-slate-500">{check.detail}</p><p className="mt-1 text-[10px] text-slate-600">checked {date(check.checked_at)}</p></div>
             <div className="flex shrink-0 items-center gap-3"><span className="text-[11px] tabular-nums text-slate-500">{check.latency_ms !== null ? `${check.latency_ms} ms` : "no latency"}</span><StatusBadge tone={check.status === "ok" ? "success" : check.status === "warning" || check.status === "degraded" ? "warning" : check.status === "not_configured" ? "neutral" : "danger"}>{check.status}</StatusBadge></div>
           </div>
         ))}
@@ -236,7 +235,7 @@ function ServiceHealth({ data }: { data: AdminResourcePayloads["serviceHealth"] 
       <div>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Provider configuration · no live call made</p>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          {data.providers.map((provider) => <div key={provider.name} className="deck-inset relative p-3 transition duration-200 hover:border-[#8b75ff]/25"><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold text-slate-200">{provider.name}</p><StatusBadge tone={provider.status === "configured" ? "success" : "neutral"}>{provider.status === "configured" ? "configured" : "not configured"}</StatusBadge></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{provider.detail}</p></div>)}
+          {data.providers.map((provider) => <div key={provider.name} className="nx-inset relative p-3 transition duration-200 hover:border-[#947bff]/30"><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold text-slate-200">{provider.name}</p><StatusBadge tone={provider.status === "configured" ? "success" : "neutral"}>{provider.status === "configured" ? "configured" : "not configured"}</StatusBadge></div><p className="mt-2 text-[11px] leading-5 text-slate-500">{provider.detail}</p></div>)}
         </div>
         <p className="mt-3 text-[10px] text-slate-600">{data.note}</p>
       </div>
@@ -253,7 +252,7 @@ function ZenoActivity({ data }: { data: AdminResourcePayloads["zenoActivity"] })
         <Metric label="Negotiation messages" value={data.durable.messages_total.toLocaleString("en-KE")} hint={`${data.durable.messages_current} this window vs ${data.durable.messages_previous} previous`} />
         <Metric label="Zeno audit events" value={data.durable.zeno_audit_events_total.toLocaleString("en-KE")} hint={data.durable.zeno_last_audit_at ? `Last ${date(data.durable.zeno_last_audit_at)}` : "No audit rows yet"} />
       </div>
-      <div className="hud-frame hud-frame--amber relative rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4">
+      <div className="nx-panel relative rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-4">
         <div className="flex items-center gap-2"><ShieldQuestion size={15} className="text-amber-200" aria-hidden="true" /><p className="text-sm font-semibold text-slate-100">Process-local counters ({data.process_local.durability})</p></div>
         <p className="mt-1 text-xs text-slate-400">{data.process_local.note}</p>
         <div className="deck-stagger mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -266,7 +265,7 @@ function ZenoActivity({ data }: { data: AdminResourcePayloads["zenoActivity"] })
       <DetailSection title="Explicitly not instrumented" description="The backend names these gaps rather than estimating them.">
         <div className="grid gap-2 lg:grid-cols-2">{data.not_instrumented.map((entry) => <div key={entry.metric} className="rounded-lg border border-white/[0.055] bg-black/20 p-3 transition hover:border-amber-300/25"><p className="text-[11px] font-semibold text-slate-300">{entry.metric}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{entry.reason}</p></div>)}</div>
       </DetailSection>
-      <div className="hud-frame hud-frame--dim relative flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"><p className="text-[10px] text-slate-500">Source: {data.durable.source}. Generated {date(data.generated_at)}.</p><Link href="/zeno/savings" className="focus-ring inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200 hover:text-amber-100">AI savings detail <ArrowUpRight size={11} aria-hidden="true" /></Link></div>
+      <div className="nx-inset relative flex items-center justify-between rounded-xl p-3"><p className="text-[10px] text-slate-500">Source: {data.durable.source}. Generated {date(data.generated_at)}.</p><Link href="/zeno/savings" className="focus-ring inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200 hover:text-amber-100">AI savings detail <ArrowUpRight size={11} aria-hidden="true" /></Link></div>
     </div>
   );
 }
@@ -342,11 +341,11 @@ export function ValidatedResourceView({ resource, data }: { resource: ApiResourc
   }
   if (resource === "eventCatalog") {
     const row = data as AdminResourcePayloads["eventCatalog"];
-    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(row.by_domain).map(([domain, events]) => <div key={domain} className="hud-frame hud-frame--dim relative rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/25"><p className="text-sm font-semibold text-slate-200">{domain}</p><p className="mt-2 text-[11px] leading-5 text-slate-500">{events.join(" · ")}</p></div>)}</div>;
+    return <div className="deck-stagger grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(row.by_domain).map(([domain, events]) => <div key={domain} className="nx-inset relative rounded-xl p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#947bff]/35"><p className="text-sm font-semibold text-slate-200">{domain}</p><p className="mt-2 text-[11px] leading-5 text-slate-500">{events.join(" · ")}</p></div>)}</div>;
   }
   if (resource === "workflowVersions") {
     const row = data as AdminResourcePayloads["workflowVersions"];
-    return <div className="p-4"><Metric label="Current workflow version" value={<span className="font-mono">{row.current_version}</span>} /><pre className="deck-inset scroll-thin mt-4 max-h-72 overflow-auto p-4 text-xs text-slate-400">{JSON.stringify(row.versions, null, 2)}</pre></div>;
+    return <div className="p-4"><Metric label="Current workflow version" value={<span className="font-mono">{row.current_version}</span>} /><pre className="nx-inset scroll-thin mt-4 max-h-72 overflow-auto p-4 text-xs text-slate-400">{JSON.stringify(row.versions, null, 2)}</pre></div>;
   }
   if (resource === "econfirmDiagnostics") {
     const row = data as AdminResourcePayloads["econfirmDiagnostics"];

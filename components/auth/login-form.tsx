@@ -46,9 +46,6 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="nx-panel relative w-full max-w-md overflow-hidden p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7">
-      <span className="scan-pass" aria-hidden="true" />
-      <span className="beam" aria-hidden="true" />
-      
       <div className="spectrum-rule pointer-events-none absolute inset-x-16 top-0" aria-hidden="true" />
 
 
@@ -67,10 +64,10 @@ export function LoginForm() {
         <button disabled={status === "loading"} className="glint deck-button h-11 w-full justify-center px-4 text-sm font-bold disabled:cursor-wait disabled:opacity-70">{status === "loading" ? "Verifying access…" : "Continue to Control Center"}<ArrowRight size={16} /></button>
       </div>
       <div className={`mt-5 flex items-start gap-2.5 border-t border-white/[0.07] pt-4 text-[11.5px] leading-5 text-slate-400 ${styles.step} ${styles["step-5"]}`}><ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-300" /><p className="min-w-0 flex-1">Only accounts verified by <code className="rounded bg-white/[0.07] px-1.5 py-0.5 text-slate-200">/auth/me</code> with administrative access can enter. Access tokens remain in HttpOnly cookies.</p></div>
-      <p className={`mt-4 flex items-center gap-2 serial ${styles.step} ${styles["step-5"]}`} aria-hidden="true">
+      <p className={`mt-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 ${styles.step} ${styles["step-5"]}`} aria-hidden="true">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
         BROKA NEXUS · COMMAND PLATFORM
-        <span className={`inline-block h-3 w-1.5 bg-[#54d7e9]/80 ${styles.cursor}`} />
+        <span className={`inline-block h-3 w-1.5 bg-[#55ddf2]/80 ${styles.cursor}`} />
       </p>
     </form>
   );

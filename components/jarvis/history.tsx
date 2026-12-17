@@ -65,9 +65,8 @@ function DeleteConfirmation({
             onCancel();
           }
         }}
-        className="drawer-panel hud-frame hud-frame--spectrum relative w-full max-w-md rounded-2xl border border-rose-400/25 bg-[#080a14] p-5 shadow-[0_30px_90px_rgba(0,0,0,0.6)]"
+        className="drawer-panel relative w-full max-w-md rounded-2xl border border-rose-400/25 bg-[#080a14] p-5 shadow-[0_30px_90px_rgba(0,0,0,0.6)]"
       >
-        <span aria-hidden="true" className="spectrum-line absolute inset-x-5 top-0 opacity-50" />
         <h3 id="jarvis-delete-title" className="font-display text-base font-bold text-white">
           Delete this investigation?
         </h3>
@@ -176,7 +175,6 @@ export function ConversationHistory({
           <p className="mt-0.5 text-[11px] text-slate-500">
             {loading && summaries.length === 0 ? "Loading" : `${count} saved`}
           </p>
-          <span aria-hidden="true" className="serial mt-1 block">ZENO / HISTORY</span>
         </div>
         <button
           type="button"
@@ -188,9 +186,7 @@ export function ConversationHistory({
         </button>
       </div>
 
-      <span aria-hidden="true" className="spectrum-line mt-3 block opacity-50" />
-
-      <div className="scroll-thin mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+      <div className="scroll-thin mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto border-t border-white/[0.06] pt-3 pr-1">
         {loading && summaries.length === 0 ? (
           <div aria-busy="true">
             <p className="sr-only" role="status">
@@ -310,9 +306,8 @@ export function HistoryDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Investigation history"
-        className="drawer-panel hud-frame hud-frame--spectrum relative flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]"
+        className="drawer-panel relative flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]"
       >
-        <span aria-hidden="true" className="spectrum-line absolute inset-x-0 top-0 opacity-60" />
         <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">Jarvis Mode</p>
           <button

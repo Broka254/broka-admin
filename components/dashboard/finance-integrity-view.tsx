@@ -21,7 +21,7 @@ function ControlCard({ title, description, failed, count, children, href }: {
   href?: string;
 }) {
   return (
-    <section className={cn("hud-frame hud-frame--dim relative rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0", failed ? "border-rose-400/25 bg-rose-400/[0.045]" : "border-emerald-400/15 bg-emerald-400/[0.025]")}>
+    <section className={cn("nx-panel relative rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0", failed ? "border-rose-400/30 bg-rose-400/[0.045]" : "border-emerald-400/20 bg-emerald-400/[0.025]")}>
       <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/35 to-transparent" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -101,7 +101,7 @@ export function FinanceIntegrityView({ data }: { data: FinanceIntegrity }) {
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">Reconciliation controls</p>
           <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] text-white">{failed.length ? `${failed.length} control${failed.length === 1 ? "" : "s"} need attention` : "All financial controls pass"}</h2>
           <p className="mt-1 text-xs text-slate-400">Generated {data.generated_at ? formatDateTime(data.generated_at) : "—"}. Correctness takes priority over presentation: a failed control is never hidden behind an average.</p>
-          <div className="mt-2 flex max-w-sm items-center gap-3" aria-hidden="true"><span className="serial shrink-0">CONTROLS</span><span className="coord-ticks min-w-0 flex-1" /><span className="serial shrink-0">{controls.length - failed.length}/{controls.length} PASS</span></div>
+          <p className="mt-2 text-[11px] font-semibold text-slate-300">{controls.length - failed.length} of {controls.length} controls passing</p>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge tone={failed.length ? "danger" : "success"}>{failed.length ? "Action required" : "Controls clear"}</StatusBadge>
@@ -138,14 +138,14 @@ export function FinanceIntegrityView({ data }: { data: FinanceIntegrity }) {
       </div>
 
       <div className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="stat-tile hud-frame hud-frame--spectrum relative p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Commission recognised</p><InfoTip label="Commission definition">Recognised from released deals. Not necessarily posted to the ledger yet; compare with revenue credits.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.commission.released_deals_kes)}</p><p className="mt-1 text-[10px] text-slate-500">Deal.status = released</p></div>
-        <div className="inset-panel p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Ledger revenue credits</p><InfoTip label="Revenue credits">BROKA_REVENUE credits actually posted to the ledger.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.commission.ledger_revenue_credits_kes)}</p><p className={cn("mt-1 text-[10px]", data.commission.gap_kes !== 0 ? "text-rose-300" : "text-emerald-300")}>Gap {formatKesAmount(data.commission.gap_kes)}</p></div>
-        <div className="inset-panel p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Escrow held externally</p><InfoTip label="Escrow definition">Buyer funds held in external escrow. This is not BROKA cash and must never be reported as platform revenue.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.escrow_held_kes)}</p><p className="mt-1 text-[10px] text-slate-500">Not BROKA cash</p></div>
-        <div className="inset-panel p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Refund payable</p><InfoTip label="Refund payable">Recorded refunds not yet returned to the buyer.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-amber-100">{formatKesAmount(data.refund_payable_kes)}</p><p className="mt-1 text-[10px] text-slate-500">Recorded, not necessarily returned</p></div>
+        <div className="nx-kpi-card nx-kpi-violet relative p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Commission recognised</p><InfoTip label="Commission definition">Recognised from released deals. Not necessarily posted to the ledger yet; compare with revenue credits.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.commission.released_deals_kes)}</p><p className="mt-1 text-[10px] text-slate-400">Deal.status = released</p></div>
+        <div className="nx-inset p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Ledger revenue credits</p><InfoTip label="Revenue credits">BROKA_REVENUE credits actually posted to the ledger.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.commission.ledger_revenue_credits_kes)}</p><p className={cn("mt-1 text-[10px]", data.commission.gap_kes !== 0 ? "text-rose-300" : "text-emerald-300")}>Gap {formatKesAmount(data.commission.gap_kes)}</p></div>
+        <div className="nx-inset p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Escrow held externally</p><InfoTip label="Escrow definition">Buyer funds held in external escrow. This is not BROKA cash and must never be reported as platform revenue.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-white">{formatKesAmount(data.escrow_held_kes)}</p><p className="mt-1 text-[10px] text-slate-500">Not BROKA cash</p></div>
+        <div className="nx-inset p-3.5"><div className="flex items-center gap-1.5"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Refund payable</p><InfoTip label="Refund payable">Recorded refunds not yet returned to the buyer.</InfoTip></div><p className="mt-2 font-display text-lg font-bold tabular-nums text-amber-100">{formatKesAmount(data.refund_payable_kes)}</p><p className="mt-1 text-[10px] text-slate-500">Recorded, not necessarily returned</p></div>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <section className="inset-panel relative p-4 transition hover:border-[#8b75ff]/25">
+        <section className="nx-inset relative p-4 transition hover:border-[#947bff]/30">
           <div className="flex items-center gap-2"><Landmark size={14} className="text-cyan-200" aria-hidden="true" /><p className="text-xs font-semibold text-slate-200">Payment provider state</p></div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
             {Object.entries(data.payments).map(([provider, counts]) => (
@@ -156,14 +156,14 @@ export function FinanceIntegrityView({ data }: { data: FinanceIntegrity }) {
             ))}
           </div>
         </section>
-        <section className="inset-panel relative p-4 transition hover:border-[#8b75ff]/25">
+        <section className="nx-inset relative p-4 transition hover:border-[#947bff]/30">
           <div className="flex items-center gap-2"><Scale size={14} className="text-[#dbb75d]" aria-hidden="true" /><p className="text-xs font-semibold text-slate-200">E-Confirm escrow status</p></div>
           <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{Object.entries(data.econfirm.by_status).map(([status, count]) => <span key={status} className="rounded-full border border-white/[0.07] px-2.5 py-1 text-slate-300">{status} <strong className="font-semibold tabular-nums text-white">{count}</strong></span>)}{!Object.keys(data.econfirm.by_status).length ? <span className="text-slate-600">No escrow rows</span> : null}</div>
           <p className="mt-3 flex items-center gap-1.5 text-[10px] text-slate-600"><AlertTriangle size={10} aria-hidden="true" />Escrow balances are external; no transfer is initiated from this dashboard.</p>
         </section>
       </div>
 
-      <details className="inset-panel p-4">
+      <details className="nx-inset p-4">
         <summary className="focus-ring cursor-pointer text-xs font-semibold text-slate-300">Control definitions</summary>
         <dl className="mt-3 grid gap-2 lg:grid-cols-2">{Object.entries(data.definitions).map(([key, definition]) => <div key={key}><dt className="font-mono text-[10px] text-[#a895ff]">{key}</dt><dd className="mt-0.5 text-[11px] leading-5 text-slate-500">{definition}</dd></div>)}</dl>
       </details>

@@ -31,7 +31,7 @@ function Eyebrow({ children }: { children: ReactNode }) {
 function MetricTile({ metric }: { metric: OpsMetric }) {
   const change = opsChange(metric);
   return (
-    <div className="hud-frame hud-frame--dim glint relative rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30" data-testid={`ops-${metric.key}`}>
+    <div className="nx-inset relative rounded-xl p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#947bff]/35" data-testid={`ops-${metric.key}`}>
       <p className="text-[11px] font-semibold text-slate-300" title={metric.definition}>{metric.label}</p>
       {metric.available ? (
         <>
@@ -63,9 +63,9 @@ function Metrics({ section }: { section: OperationsSection }) {
 function Trend({ title, points, unit, hours }: { title: string; points: Array<{ t: string; v: number | null }>; unit: string; hours: number }) {
   const measured = points.filter((p) => p.v !== null).length;
   return (
-    <figure className="hud-frame hud-frame--dim deck-inset relative space-y-2 p-3">
+    <figure className="nx-inset relative space-y-2 p-3.5">
       <figcaption className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
-        <span className="serial shrink-0">TREND</span>
+        <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[#55ddf2]">Trend</span>
         <span className="min-w-0">{title} · {measured} of {points.length} periods sampled (UTC)</span>
       </figcaption>
       <div className="h-40" role="img" aria-label={title}>
@@ -88,8 +88,10 @@ function EndpointTable({ title, rows }: { title: string; rows: OperationsEndpoin
     <div>
       <Eyebrow>{title}</Eyebrow>
       {rows.length ? (
-        <div className="table-shell mt-2">
-          <table className="data-table w-full min-w-[560px] text-xs">
+        <>
+          <p className="nx-table-hint items-center gap-1.5 pt-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+          <div className="table-shell mt-2">
+            <table className="data-table w-full min-w-[560px] text-xs">
             <caption className="sr-only">{title}</caption>
             <thead><tr><Th>Endpoint</Th><Th right>Requests</Th><Th right>5xx</Th><Th right>4xx</Th><Th right>p95</Th><Th right>Max</Th></tr></thead>
             <tbody>
@@ -106,6 +108,7 @@ function EndpointTable({ title, rows }: { title: string; rows: OperationsEndpoin
             </tbody>
           </table>
         </div>
+        </>
       ) : <p className="mt-2 text-sm text-slate-500">None in this window.</p>}
     </div>
   );
@@ -158,19 +161,24 @@ function PaymentsPanel({ section, data }: { section: OperationsSection; data: Op
         <div>
           <Eyebrow>By provider</Eyebrow>
           {section.providers?.length ? (
-            <table className="data-table mt-2 w-full text-xs">
-              <caption className="sr-only">Payments by provider</caption>
-              <thead><tr><Th>Provider</Th><Th right>Succeeded</Th><Th right>Failed</Th><Th right>Pending</Th><Th right>Success rate</Th></tr></thead>
-              <tbody>{section.providers.map((p) => (
-                <tr key={p.source} className="border-t border-white/[0.06]">
-                  <td className="px-2 py-1.5 text-slate-200">{p.source === "mpesa" ? "M-Pesa (Daraja)" : p.source === "zetupay" ? "ZetuPay" : p.source}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.success)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.failed)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.pending)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatPctValue(p.success_pct)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+            <>
+              <p className="nx-table-hint items-center gap-1.5 pt-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+              <div className="table-shell mt-2">
+                <table className="data-table w-full min-w-[460px] text-xs">
+                  <caption className="sr-only">Payments by provider</caption>
+                  <thead><tr><Th>Provider</Th><Th right>Succeeded</Th><Th right>Failed</Th><Th right>Pending</Th><Th right>Success rate</Th></tr></thead>
+                  <tbody>{section.providers.map((p) => (
+                    <tr key={p.source} className="border-t border-white/[0.06]">
+                      <td className="px-2 py-1.5 text-slate-200">{p.source === "mpesa" ? "M-Pesa (Daraja)" : p.source === "zetupay" ? "ZetuPay" : p.source}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.success)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.failed)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(p.pending)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatPctValue(p.success_pct)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </>
           ) : <p className="mt-2 text-sm text-slate-500">No payment attempt in this window.</p>}
         </div>
         <div>
@@ -208,7 +216,8 @@ function BackgroundPanel({ section, data }: { section: OperationsSection; data: 
   return (
     <Panel id="background" eyebrow="Background" title="Loops, queues and failed jobs" tag="SYS/BG" description={data.definitions.loop}>
       <Metrics section={section} />
-      <div className="table-shell mt-5">
+      <p className="nx-table-hint items-center gap-1.5 pt-4 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+      <div className="table-shell mt-2 md:mt-5">
         <table className="data-table w-full min-w-[640px] text-xs">
           <caption className="sr-only">Background loops</caption>
           <thead><tr><Th>Loop</Th><Th>Status</Th><Th right>Last pass</Th><Th right>Took</Th><Th right>Passes</Th><Th right>Failures</Th><Th>Failing tasks</Th></tr></thead>
@@ -232,19 +241,24 @@ function BackgroundPanel({ section, data }: { section: OperationsSection; data: 
         <div>
           <Eyebrow>In-process queues</Eyebrow>
           {section.queues?.length ? (
-            <table className="data-table mt-2 w-full text-xs">
-              <caption className="sr-only">Queues</caption>
-              <thead><tr><Th>Queue</Th><Th right>Waiting</Th><Th right>Done</Th><Th right>Failed</Th><Th right>Dropped</Th></tr></thead>
-              <tbody>{section.queues.map((q) => (
-                <tr key={q.name} className="border-t border-white/[0.06]">
-                  <td className="px-2 py-1.5 text-slate-200">{q.name}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.depth)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.done)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.failed)}</td>
-                  <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.dropped)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+            <>
+              <p className="nx-table-hint items-center gap-1.5 pt-2 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
+              <div className="table-shell mt-2">
+                <table className="data-table w-full min-w-[420px] text-xs">
+                  <caption className="sr-only">Queues</caption>
+                  <thead><tr><Th>Queue</Th><Th right>Waiting</Th><Th right>Done</Th><Th right>Failed</Th><Th right>Dropped</Th></tr></thead>
+                  <tbody>{section.queues.map((q) => (
+                    <tr key={q.name} className="border-t border-white/[0.06]">
+                      <td className="px-2 py-1.5 text-slate-200">{q.name}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.depth)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.done)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.failed)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{formatCount(q.dropped)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </>
           ) : <p className="mt-2 text-sm text-slate-500">No queued job in this window.</p>}
         </div>
         <div>
@@ -292,7 +306,7 @@ function AnomaliesPanel() {
           {data.anomalies.length ? (
             <ul className="deck-stagger space-y-3">
               {data.anomalies.map((a) => (
-                <li key={a.key} data-testid={`anomaly-${a.key}`} className="hud-frame hud-frame--dim glint relative overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
+                <li key={a.key} data-testid={`anomaly-${a.key}`} className="nx-inset relative overflow-hidden rounded-xl p-3.5 text-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#947bff]/35">
                   <span className={cn("absolute inset-y-3 left-0 w-[2px] rounded-full", a.severity === "high" ? "bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.6)]" : "bg-amber-300")} aria-hidden="true" />
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-100">{a.what_happened}</p>
@@ -310,6 +324,7 @@ function AnomaliesPanel() {
           ) : (
             <p className="text-sm text-slate-400">No figure moved outside its usual range on {data.evaluated_day} (UTC).</p>
           )}
+          <p className="nx-table-hint items-center gap-1.5 text-[11px] text-slate-400">Swipe horizontally to inspect all columns →</p>
           <div className="table-shell">
             <table className="data-table w-full min-w-[560px] text-xs">
               <caption className="sr-only">Each figure against its history</caption>
@@ -371,11 +386,10 @@ export function OperationsView() {
           : <ResourceState state="error" message={operations.error instanceof Error ? operations.error.message : "Operations could not be loaded."} action={<button type="button" onClick={() => void operations.refetch()} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200"><RefreshCw size={12} aria-hidden="true" />Retry</button>} />
       ) : data && coverage ? (
         <>
-          <section className="hud-frame hud-frame--dim deck-inset relative overflow-hidden px-4 py-3 text-xs text-slate-400" aria-label="Sampling coverage">
-            <div className="mb-2 flex items-center gap-3" aria-hidden="true">
-              <span className="serial shrink-0">SAMPLING</span>
-              <span className="coord-ticks min-w-0 flex-1" />
-              {coverage.sampling_started_at && coverage.instances_in_window > 0 ? <span className="serial shrink-0">{formatCount(coverage.instances_reporting)} / {formatCount(coverage.instances_in_window)} reporting</span> : null}
+          <section className="nx-panel relative overflow-hidden px-4 py-3.5 text-xs text-slate-400" aria-label="Sampling coverage">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#55ddf2]">Sampling coverage</span>
+              {coverage.sampling_started_at && coverage.instances_in_window > 0 ? <span className="rounded-full border border-[#55ddf2]/25 bg-[#55ddf2]/10 px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#55ddf2]">{formatCount(coverage.instances_reporting)} / {formatCount(coverage.instances_in_window)} reporting</span> : null}
             </div>
             {coverage.sampling_started_at ? (
               <>

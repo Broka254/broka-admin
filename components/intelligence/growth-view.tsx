@@ -7,6 +7,7 @@ import { DataFreshness, PageHeader, Panel, Segmented, StatTile } from "@/compone
 import { InfoTip } from "@/components/ui/tooltip";
 import { ResourceState } from "@/components/ui/primitives";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import type { CohortsResponse, FunnelStep } from "@/lib/api/intelligence-schemas";
 import { formatShortDate } from "@/lib/format";
 import { formatCount, formatDuration, formatPctValue } from "@/lib/intelligence";
@@ -53,7 +54,7 @@ function Funnel({ steps, accent }: { steps: FunnelStep[]; accent: "violet" | "cy
             <li key={step.key}>
               <div className={cn("rounded-xl border p-2.5 transition", isDrop ? "border-rose-400/25 bg-rose-400/[0.04]" : "border-transparent")}>
                 <div className="flex items-center gap-3">
-                  <div className="deck-inset relative h-10 flex-1 overflow-hidden rounded-lg">
+                  <div className="nx-inset relative h-10 flex-1 overflow-hidden rounded-lg">
                     <div className={cn("progress-shimmer absolute inset-y-0 left-0 rounded-lg bg-gradient-to-r opacity-80", bar)} style={{ width: `${Math.min(100, width)}%` }} />
                     <div className="relative flex h-full items-center justify-between gap-2 px-3 text-xs">
                       <span className="truncate font-semibold text-white drop-shadow">{step.label}</span>
@@ -77,7 +78,7 @@ function Funnel({ steps, accent }: { steps: FunnelStep[]; accent: "violet" | "cy
         })}
       </ol>
       {drop && drop.lostPct > 0 ? (
-        <p className="hud-frame hud-frame--amber mt-3 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/[0.05] p-3 text-xs leading-5 text-rose-100">
+        <p className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.05] p-3 text-xs leading-5 text-rose-100">
           <TrendingDown size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {formatPctValue(drop.lostPct)} of people who {drop.from.label.toLowerCase()} did not go on to {drop.to.label.toLowerCase()}. Fixing this step moves the whole funnel.
         </p>
@@ -118,7 +119,8 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
         <span className="inline-flex items-center gap-1.5"><InfoTip label="How retention is calculated">{data.definitions.activity ?? "A user is retained in a week when they record activity in that week."} {data.definitions.week ?? ""}</InfoTip>Darker means a larger share of the signup week was active.</span>
         <span className="inline-flex items-center gap-1.5"><CalendarDays size={11} aria-hidden="true" />Signup weeks are UTC-aligned · {data.weeks} weeks shown</span>
       </div>
-      <div className="hud-frame hud-frame--dim overflow-x-auto rounded-xl p-2">
+      <p className="nx-table-hint items-center gap-1.5 text-[11px] text-slate-400">Swipe horizontally to inspect all weeks →</p>
+      <div className="nx-inset overflow-x-auto p-2">
         <table className="w-full min-w-[640px] border-separate border-spacing-1 text-xs">
           <caption className="sr-only">Weekly retention by signup cohort. Each cell shows the percentage of that signup week active in the week after signup.</caption>
           <thead>
@@ -163,7 +165,7 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
         </table>
       </div>
       {deterioration ? (
-        <p className="hud-frame hud-frame--amber rounded-xl border border-amber-300/15 bg-amber-300/[0.045] p-3 text-[11px] leading-5 text-amber-100/90">
+        <p className="rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-3 text-[11px] leading-5 text-amber-100/90">
           Retention deteriorates most between week {deterioration.from} and week {deterioration.to}: the average falls by {formatPctValue(deterioration.drop)} points. Weeks with no observed users are excluded from the average.
         </p>
       ) : null}
@@ -173,12 +175,14 @@ export function CohortHeatmap({ data }: { data: CohortsResponse }) {
 }
 
 export function GrowthView() {
+  const now = useClientNow();
   const [range, setRange] = useState<Range>("90");
   const [weeks, setWeeks] = useState<"8" | "12">("8");
-  const funnelQuery = useMemo(() => new URLSearchParams({ from: rangeStart(Number(range)) }), [range]);
+  const funnelQuery = useMemo(() => (now ? new URLSearchParams({ from: rangeStart(Number(range), now) }) : undefined), [now, range]);
   const cohortQuery = useMemo(() => new URLSearchParams({ weeks }), [weeks]);
-  const funnel = useAdminResource("intelligenceFunnel", funnelQuery);
+  const funnel = useAdminResource("intelligenceFunnel", funnelQuery, Boolean(funnelQuery));
   const cohorts = useAdminResource("intelligenceCohorts", cohortQuery);
+  const funnelLoading = !funnelQuery || funnel.isLoading;
 
   const failure = (error: unknown, retry: () => void, what: string) => isEndpointMissing(error)
     ? <ResourceState state="unavailable" message={`${what} needs the upgraded BROKA API. It appears automatically after the backend deploy.`} />
@@ -195,7 +199,7 @@ export function GrowthView() {
         title="Who arrives, who acts, who comes back"
         description="People who signed up in the range, followed through both sides of the marketplace to today, and weekly cohorts by how many stay active."
         meta={<DataFreshness
-          state={funnel.isLoading ? "loading" : funnel.isError ? "error" : funnel.data ? "ready" : "unavailable"}
+          state={funnelLoading ? "loading" : funnel.isError ? "error" : funnel.data ? "ready" : "unavailable"}
           generatedAt={funnel.data?.generated_at}
           windowLabel="signups since the range start"
           source="GET /admin/intelligence/funnel for journeys and timing; GET /admin/intelligence/cohorts for weekly retention."
@@ -215,7 +219,7 @@ export function GrowthView() {
       {funnel.data && (sellerDrop || buyerDrop) ? (
         <section className="deck-stagger grid gap-3 lg:grid-cols-2" aria-label="Biggest conversion drop-offs">
           {[sellerDrop ? { label: "Seller journey", drop: sellerDrop, href: "/intelligence#categories" } : null, buyerDrop ? { label: "Buyer journey", drop: buyerDrop, href: "/intelligence#sellers" } : null].filter(Boolean).map((entry) => entry ? (
-            <div key={entry.label} className="hud-frame hud-frame--amber flex items-start gap-3 rounded-xl border border-rose-400/18 bg-rose-400/[0.045] p-4 transition duration-200 hover:-translate-y-0.5">
+            <div key={entry.label} className="flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.05] p-4 transition duration-200 hover:-translate-y-0.5">
               <TrendingDown size={16} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-200">{entry.label}</p>
@@ -229,10 +233,10 @@ export function GrowthView() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel eyebrow="Supply side" title="Seller journey" description={funnel.data?.definitions.became_seller}>
-          {funnel.isLoading ? <ResourceState state="loading" message="Following sellers…" /> : funnel.isError ? failure(funnel.error, () => void funnel.refetch(), "The growth funnel") : funnel.data ? <Funnel steps={funnel.data.seller_journey} accent="violet" /> : null}
+          {funnelLoading ? <ResourceState state="loading" message="Following sellers…" /> : funnel.isError ? failure(funnel.error, () => void funnel.refetch(), "The growth funnel") : funnel.data ? <Funnel steps={funnel.data.seller_journey} accent="violet" /> : null}
         </Panel>
         <Panel eyebrow="Demand side" title="Buyer journey" description={funnel.data?.definitions.engaged}>
-          {funnel.isLoading ? <ResourceState state="loading" message="Following buyers…" /> : funnel.isError ? failure(funnel.error, () => void funnel.refetch(), "The growth funnel") : funnel.data ? <Funnel steps={funnel.data.buyer_journey} accent="cyan" /> : null}
+          {funnelLoading ? <ResourceState state="loading" message="Following buyers…" /> : funnel.isError ? failure(funnel.error, () => void funnel.refetch(), "The growth funnel") : funnel.data ? <Funnel steps={funnel.data.buyer_journey} accent="cyan" /> : null}
         </Panel>
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { CORE_LABEL, ZenoCore, coreStateFor, type CoreState } from "@/components/jarvis/core/zeno-core";
 import { ConversationHistory, HistoryDrawer } from "@/components/jarvis/history";
 import { ConfidenceChip } from "@/components/jarvis/evidence";
 import { InvestigationPanel, QUESTION_INPUT_ID } from "@/components/jarvis/investigation";
@@ -15,20 +16,28 @@ import { describeEvidence } from "@/lib/jarvis/presentation";
  * The figures and checks behind the answer on screen. The answer's findings and
  * next steps are in the transcript, so they are not repeated here.
  */
-function Inspector({ evidence, checks }: { evidence: ZenoEvidence[] | null; checks: string[] | null }) {
+function Inspector({ evidence, checks, coreState }: { evidence: ZenoEvidence[] | null; checks: string[] | null; coreState: CoreState }) {
   return (
-    <GlassPanel as="aside" framed labelledBy="studio-inspector" className="space-y-5 p-5">
+    <GlassPanel as="aside" labelledBy="studio-inspector" className="space-y-5 p-5">
+      <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/25 p-3">
+        <ZenoCore state={coreState} size="sm" />
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a895ff]">JARVIS Intelligence</p>
+          <p className="truncate text-xs font-medium text-slate-200">{CORE_LABEL[coreState]}</p>
+        </div>
+      </div>
+
       <SectionHeader
         id="studio-inspector"
         eyebrow="Inspector"
         title="Evidence for this answer"
-        description="The figures Zeno read, with their period and source, and the checks it ran. Nothing here is inferred beyond the figures themselves."
-        
+        description="The figures Zeno read, with their period and source, and the checks it ran."
       />
       {evidence === null ? (
         <div className="space-y-3">
-          <div className="relative mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-[#55ddf2]/25 bg-[#060917]/80 shadow-[0_0_30px_rgba(85,221,242,0.12)]">
-            <img src="/jarvis/nexus-radar.webp" alt="" className="h-full w-full object-cover opacity-85" />
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#050814]">
+            <img src="/brand/studio-mesh.jpg" alt="" className="h-32 w-full object-cover opacity-80" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060814] via-transparent to-transparent" aria-hidden="true" />
           </div>
           <EmptyNote>Ask a question, or open an investigation, to inspect its evidence here.</EmptyNote>
         </div>
@@ -205,7 +214,11 @@ export function InvestigationStudioView() {
         />
 
         <div className="hidden xl:sticky xl:top-[9.5rem] xl:block">
-          <Inspector evidence={evidence} checks={checks} />
+          <Inspector
+            evidence={evidence}
+            checks={checks}
+            coreState={coreStateFor({ availability: jarvis.availability, investigating: investigation.pendingQuestion !== null })}
+          />
         </div>
       </div>
 

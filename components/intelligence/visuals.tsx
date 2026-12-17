@@ -273,14 +273,18 @@ export function Panel({ id, eyebrow, title, description, actions, children, clas
 }) {
   return (
     <section id={id} className={cn("nx-panel scroll-mt-24 p-5 sm:p-6", className)} aria-labelledby={id ? `${id}-title` : undefined}>
-      {tag ? <span className="hud-tag hud-tag--right" aria-hidden="true">{tag}</span> : null}
       <div className="relative mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          {eyebrow ? (
-            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
-              <span className="hud-sigil" aria-hidden="true" />
-              {eyebrow}
-            </p>
+          {(eyebrow || tag) ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {eyebrow ? (
+                <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2] shadow-[0_0_8px_rgba(85,221,242,0.75)]" aria-hidden="true" />
+                  {eyebrow}
+                </p>
+              ) : null}
+              {tag ? <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">{tag}</span> : null}
+            </div>
           ) : null}
           <h2 id={id ? `${id}-title` : undefined} className="mt-1 font-display text-lg font-bold tracking-[-0.03em] text-white">{title}</h2>
           {description ? <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">{description}</p> : null}
@@ -301,8 +305,9 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
 }) {
   return (
     <header className={`nx-page-header nx-accent-${accent} deck-enter px-5 py-5 sm:px-6`}>
-      <div className="nx-hero-grid opacity-60" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 opacity-40 constellation sm:block" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-45" aria-hidden="true">
+        <img src="/brand/nexus-aurora.webp" alt="" className="h-full w-full object-cover object-right opacity-55 mix-blend-screen" />
+      </div>
       <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -310,12 +315,12 @@ export function PageHeader({ eyebrow, title, description, actions, icon, meta, a
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#c9beff]">{eyebrow}</p>
           </div>
           <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.045em] text-white sm:text-[1.95rem]">{title}</h1>
-          {description ? <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
+          {description ? <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
           {meta ? <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#947bff]/35 bg-[#947bff]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#ded8ff] transition hover:bg-[#947bff]/18" title="Open Jarvis, which answers from verified figures and shows its method">
+          <Link href="/assistant" className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-[#947bff]/35 bg-[#947bff]/12 px-3 py-1.5 text-[11px] font-semibold text-[#ded8ff] transition hover:bg-[#947bff]/22" title="Open Jarvis, which answers from verified figures and shows its method">
             <JarvisOrbBadge size={16} /> Ask Jarvis
           </Link>
         </div>
@@ -517,7 +522,7 @@ export function DetailDrawer({ open, onClose, title, subtitle, children, footer 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <aside role="dialog" aria-modal="true" aria-label={title} className="drawer-panel hud-frame hud-frame--spectrum flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]">
+      <aside role="dialog" aria-modal="true" aria-label={title} className="drawer-panel flex h-full w-full max-w-md flex-col border-l border-[#8b75ff]/25 bg-[#080a14] shadow-[-30px_0_90px_rgba(0,0,0,0.55)]">
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a895ff]">Context</p>

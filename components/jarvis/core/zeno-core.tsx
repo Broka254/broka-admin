@@ -6,8 +6,6 @@ import type { ZenoAvailability } from "@/components/jarvis/provider";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
-import styles from "./core.module.css";
-
 // JARVIS / Zeno's visible presence. The holographic BROKA core sits inside
 // accessible orbital telemetry rings that reflect real readiness and active
 // investigation state. Motion is CSS transform only and stops for reduced-motion.
@@ -32,50 +30,74 @@ export function coreStateFor(input: { availability: ZenoAvailability; investigat
   return input.investigating ? "analysing" : "ready";
 }
 
-const COLOURS: Record<CoreState, { from: string; to: string; core: string; dot: string }> = {
-  checking: { from: "#947bff", to: "#64748b", core: "#94a3b8", dot: "#cbd5e1" },
-  ready: { from: "#55ddf2", to: "#947bff", core: "#55ddf2", dot: "#e0fbff" },
-  analysing: { from: "#947bff", to: "#55ddf2", core: "#947bff", dot: "#ded8ff" },
-  attention: { from: "#e7bd68", to: "#ff718d", core: "#e7bd68", dot: "#fff3c4" },
-  disabled: { from: "#475569", to: "#334155", core: "#475569", dot: "#94a3b8" },
-  unavailable: { from: "#ff718d", to: "#7f1d1d", core: "#ff718d", dot: "#ffe4e6" },
+const COLOURS: Record<CoreState, { from: string; to: string; glow: string }> = {
+  checking: { from: "#947bff", to: "#64748b", glow: "rgba(148,123,255,0.28)" },
+  ready: { from: "#55ddf2", to: "#947bff", glow: "rgba(85,221,242,0.34)" },
+  analysing: { from: "#947bff", to: "#55ddf2", glow: "rgba(148,123,255,0.52)" },
+  attention: { from: "#e7bd68", to: "#ff718d", glow: "rgba(231,189,104,0.35)" },
+  disabled: { from: "#475569", to: "#334155", glow: "rgba(71,85,105,0.16)" },
+  unavailable: { from: "#ff718d", to: "#7f1d1d", glow: "rgba(255,113,141,0.32)" },
 };
 
-const TICKS = Array.from({ length: 24 }, (_, index) => index);
+const SIZE_CLASSES = {
+  sm: "h-11 w-11",
+  lg: "h-44 w-44",
+  hero: "h-52 w-52 sm:h-60 sm:w-60",
+} as const;
 
-export function ZenoCore({ state, size = "sm", className }: { state: CoreState; size?: "sm" | "lg"; className?: string }) {
+export function ZenoCore({
+  state,
+  size = "sm",
+  voiceActive = false,
+  className,
+}: {
+  state: CoreState;
+  size?: "sm" | "lg" | "hero";
+  voiceActive?: boolean;
+  className?: string;
+}) {
   const idBase = useId().replace(/[^A-Za-z0-9_-]/g, "");
   const ringGradientId = `jv-ring-${idBase}`;
-  const haloGradientId = `jv-halo-${idBase}`;
   const reduced = useReducedMotion();
   const colours = COLOURS[state];
   const moving = !reduced;
 
-  const outerMotion = moving && (state === "analysing" ? "jv-orbit" : state === "ready" ? "jv-orbit-slow" : undefined);
-  const innerMotion = moving && state !== "disabled" && state !== "unavailable" ? "jv-orbit-reverse" : undefined;
-  const dotMotion = moving && (state === "ready" || state === "checking" || state === "analysing") ? "jv-breathe" : undefined;
-
   const isDimmed = state === "disabled" || state === "unavailable";
-  const coreSrc = size === "lg" ? "/jarvis/jarvis-core.webp" : "/jarvis/jarvis-orb-sm.webp";
+  const isLarge = size === "lg" || size === "hero";
+  const coreSrc = isLarge ? "/jarvis/jarvis-core.webp" : "/jarvis/jarvis-orb-sm.webp";
+
+  const outerMotion = moving && (state === "analysing" || voiceActive ? "jv-orbit" : state === "ready" ? "jv-orbit-slow" : undefined);
+  const innerMotion = moving && !isDimmed ? "jv-orbit-reverse" : undefined;
 
   return (
     <div
       className={cn(
-        "relative inline-grid shrink-0 place-items-center",
-        size === "lg" ? "h-44 w-44" : "h-11 w-11",
+        "jv-core-stage shrink-0",
+        SIZE_CLASSES[size],
         className,
       )}
     >
-      {/* Custom holographic BROKA intelligence core */}
+      {/* Ambient radial halo */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute -inset-2 rounded-full blur-xl transition-opacity duration-500",
+          moving && (state === "analysing" || voiceActive) && "jv-breathe",
+          isDimmed ? "opacity-20" : "opacity-85",
+        )}
+        style={{ background: `radial-gradient(circle, ${colours.glow} 0%, transparent 72%)` }}
+      />
+
+      {/* Luminous holographic BROKA core artwork */}
       <div
         className={cn(
-          "pointer-events-none absolute overflow-hidden rounded-full border",
-          size === "lg" ? "inset-5" : "inset-1.5",
+          "pointer-events-none absolute overflow-hidden rounded-full border bg-[#03040a]",
+          size === "hero" ? "inset-5" : size === "lg" ? "inset-4" : "inset-1",
           isDimmed
             ? "border-slate-500/30 opacity-45 grayscale"
             : state === "attention"
-              ? "border-amber-300/40 sepia-[.25]"
-              : "border-[#947bff]/40 shadow-[0_0_28px_rgba(148,123,255,0.4)]",
+              ? "border-amber-300/45 shadow-[0_0_26px_rgba(231,189,104,0.35)]"
+              : "border-[#55ddf2]/45 shadow-[0_0_32px_rgba(148,123,255,0.45)]",
         )}
         aria-hidden="true"
       >
@@ -86,7 +108,7 @@ export function ZenoCore({ state, size = "sm", className }: { state: CoreState; 
         />
       </div>
 
-      {/* Accessible orbital telemetry rings */}
+      {/* Clean orbital energy arcs & accessible state description */}
       <svg
         viewBox="0 0 120 120"
         role="img"
@@ -98,65 +120,47 @@ export function ZenoCore({ state, size = "sm", className }: { state: CoreState; 
             <stop offset="0" stopColor={colours.from} />
             <stop offset="1" stopColor={colours.to} />
           </linearGradient>
-          <radialGradient id={haloGradientId}>
-            <stop offset="0" stopColor={colours.core} stopOpacity="0.18" />
-            <stop offset="0.6" stopColor={colours.from} stopOpacity="0.08" />
-            <stop offset="1" stopColor={colours.to} stopOpacity="0" />
-          </radialGradient>
         </defs>
 
-        <circle cx="60" cy="60" r="58" fill={`url(#${haloGradientId})`} className={cn(moving && styles.halo)} />
-        <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(195,202,226,0.12)" strokeWidth="1" />
-
-        <g className={cn(moving && styles.tickRing)}>
-          {TICKS.map((index) => {
-            const angle = (index / TICKS.length) * Math.PI * 2 - Math.PI / 2;
-            const major = index % 6 === 0;
-            const inner = major ? 46.5 : 48;
-            const outer = 51;
-            return (
-              <line
-                key={index}
-                x1={60 + inner * Math.cos(angle)}
-                y1={60 + inner * Math.sin(angle)}
-                x2={60 + outer * Math.cos(angle)}
-                y2={60 + outer * Math.sin(angle)}
-                stroke={major ? colours.from : "rgba(195,202,226,0.28)"}
-                strokeOpacity={major ? 0.65 : 0.8}
-                strokeWidth={major ? 1.1 : 0.6}
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </g>
+        <circle
+          cx="60"
+          cy="60"
+          r="56"
+          fill="none"
+          stroke={isDimmed ? "rgba(148,163,184,0.14)" : "rgba(85,221,242,0.18)"}
+          strokeWidth={isLarge ? "0.9" : "1.1"}
+        />
 
         <g className={cn("jv-spin-origin", outerMotion)}>
           <circle
             cx="60"
             cy="60"
-            r="52"
+            r="53"
             fill="none"
             stroke={`url(#${ringGradientId})`}
-            strokeWidth="2.4"
+            strokeWidth={isLarge ? "1.8" : "2.4"}
             strokeLinecap="round"
-            strokeDasharray={state === "analysing" ? "96 230" : "70 256"}
+            strokeDasharray={state === "analysing" || voiceActive ? "125 210" : "92 245"}
+            opacity={isDimmed ? 0.35 : 0.95}
           />
-          <circle cx="112" cy="60" r="2.2" fill={colours.dot} opacity="0.95" />
+          {!isDimmed ? <circle cx="113" cy="60" r={isLarge ? "2" : "2.4"} fill={colours.from} /> : null}
         </g>
 
-        <g className={cn("jv-spin-origin", innerMotion)}>
-          <circle cx="60" cy="60" r="43" fill="none" stroke={colours.from} strokeOpacity="0.45" strokeWidth="1" strokeDasharray="2 7" />
-          <circle cx="60" cy="17" r="1.5" fill={colours.from} opacity="0.85" />
-        </g>
-
-        <circle
-          cx="60"
-          cy="108"
-          r="2.4"
-          fill={colours.dot}
-          className={cn("origin-center", dotMotion)}
-          style={{ transformOrigin: "60px 108px" }}
-        />
+        {isLarge ? (
+          <g className={cn("jv-spin-origin", innerMotion)}>
+            <circle
+              cx="60"
+              cy="60"
+              r="47"
+              fill="none"
+              stroke={colours.to}
+              strokeOpacity={isDimmed ? 0.16 : 0.36}
+              strokeWidth="1"
+              strokeDasharray="58 240"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : null}
       </svg>
     </div>
   );

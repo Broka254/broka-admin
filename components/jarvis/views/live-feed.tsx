@@ -76,7 +76,7 @@ export function AlertRow({ alert, live }: { alert: AdminAlert; live: boolean }) 
   return (
     <li
       className={cn(
-        "jv-glass hud-frame hud-frame--dim relative flex flex-col gap-2 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/20",
+        "jv-glass relative flex flex-col gap-2 p-4 pl-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/20",
         live && "border-cyan-300/30 shadow-[0_0_30px_-10px_rgba(84,215,233,0.4)]",
       )}
     >
@@ -126,7 +126,6 @@ export function LiveFeedView() {
   const stream = STREAM_TAG[streamStatus];
   const updatedIso = alerts.dataUpdatedAt > 0 ? new Date(alerts.dataUpdatedAt).toISOString() : null;
   const snapshotSignals = attentionInsights(centre.data).slice(0, 4);
-  const visibility = `${visible.length} SHOWN / ${items.length} RECORDED`;
 
   return (
     <div className="deck-stagger space-y-6">
@@ -142,15 +141,12 @@ export function LiveFeedView() {
         }
       />
 
-      <div aria-hidden="true" className="flex items-center gap-3 px-1">
-        <span className="serial shrink-0">FEED / ALERTS</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial shrink-0">{visibility}</span>
-      </div>
-
       {/* A narrow screen scrolls the filter inside its own box, so the page itself never overflows. */}
-      <div className="max-w-full overflow-x-auto pb-1">
-        <Segmented value={severity} options={[...SEVERITY_FILTERS]} onChange={setSeverity} label="Filter by severity" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-full overflow-x-auto pb-1">
+          <Segmented value={severity} options={[...SEVERITY_FILTERS]} onChange={setSeverity} label="Filter by severity" />
+        </div>
+        <span className="text-[11px] font-medium text-slate-400 tabular-nums">{visible.length} shown · {items.length} recorded</span>
       </div>
 
       {alerts.isPending ? (

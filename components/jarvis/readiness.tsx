@@ -119,7 +119,7 @@ const DOT: Record<Tone, string> = {
 
 function Tile({ label, value, tone }: { label: string; value: string; tone: Tone }) {
   return (
-    <div className="inset-panel hud-frame hud-frame--dim relative min-w-0 space-y-1.5 overflow-hidden p-3">
+    <div className="nx-inset relative min-w-0 space-y-1.5 overflow-hidden p-3">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-[#54d7e9]/40 to-transparent" />
       <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-slate-500">
         <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[tone])} aria-hidden="true" />
@@ -191,7 +191,7 @@ export function ReadinessStrip({ status }: { status: ReturnType<typeof useJarvis
   ];
 
   return (
-    <section aria-labelledby="jarvis-readiness-title" className="data-panel hud-frame hud-frame--spectrum relative p-4">
+    <section aria-labelledby="jarvis-readiness-title" className="nx-panel relative p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="jarvis-readiness-title" className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a895ff]">
           System readiness

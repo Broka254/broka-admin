@@ -115,7 +115,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
           </div>
 
           <div className="min-w-0 space-y-3">
-            <div className="deck-inset p-3.5">
+            <div className="nx-inset p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Persisted alerts</p>
                 <span className="inline-flex items-center gap-1 text-[10px] text-slate-500"><BellRing size={11} aria-hidden="true" />{persisted.data ? `${formatCount(persisted.data.unread)} unread` : "—"}</span>
@@ -140,7 +140,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
               <Link href="/alerts" className="focus-ring mt-2.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">Open Alert Centre <ArrowUpRight size={10} aria-hidden="true" /></Link>
             </div>
 
-            <div className="deck-inset p-3.5">
+            <div className="nx-inset p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Trust & service</p>
                 <HeartPulse size={12} className={unhealthy.length ? "text-rose-300" : "text-emerald-300"} aria-hidden="true" />

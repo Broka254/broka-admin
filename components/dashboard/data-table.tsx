@@ -42,13 +42,13 @@ export function DataTable<T>({ rows, columns, rowKey, label, empty, selectedKey,
 }) {
   if (!rows.length) {
     return <>{empty ?? (
-      <div className="deck-inset m-3 flex items-center gap-3 p-4">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-slate-500" aria-hidden="true">
+      <div className="nx-inset m-3 flex items-center gap-3 p-4">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-slate-400" aria-hidden="true">
           <span className="h-2 w-2 rounded-full border border-current" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm text-slate-400">No records match the current backend filters.</p>
-          <p className="mt-0.5 serial">EMPTY RESULT · BACKEND-FILTERED</p>
+          <p className="text-sm text-slate-300">No records match the current backend filters.</p>
+          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">Empty result · Backend-filtered</p>
         </div>
       </div>
     )}</>;

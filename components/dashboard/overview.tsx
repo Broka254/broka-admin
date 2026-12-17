@@ -24,6 +24,7 @@ import { NexusPlatformOverview } from "@/components/nexus/platform-overview";
 import { NexusQuickActions } from "@/components/nexus/quick-actions";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
 import { useAlertsStream } from "@/hooks/use-alerts-stream";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useTimeseries } from "@/hooks/use-timeseries";
 import { trendRange } from "@/components/dashboard/command-center/engagement-trends";
 import type { AdminIdentity } from "@/types/broka";
@@ -55,9 +56,14 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
   const serviceHealth = useAdminResource("serviceHealth");
   const stream = useAlertsStream();
 
+  const now = useClientNow();
   // The same range EngagementTrends and MarketplaceActivity request, so React
   // Query serves one response to all three panels.
-  const trendSeries = useTimeseries(useMemo(() => trendRange(windowDays), [windowDays]));
+  const trendRangeValue = useMemo(
+    () => (now ? trendRange(windowDays, now) : { from: "", to: "", bucket: "day" as const }),
+    [windowDays, now],
+  );
+  const trendSeries = useTimeseries(trendRangeValue, Boolean(now));
 
   const pulseData = command.data?.pulse ?? legacyPulse.data;
   const pulseLoading = command.isLoading || (legacy && legacyPulse.isLoading);
@@ -226,13 +232,58 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
         series={trendSeries.data?.series}
         windowDays={windowDays}
         onWindowChange={(days) => changeRange(days === 30 ? "30" : "7")}
-        isLoading={trendSeries.isLoading}
+        isLoading={!now || trendSeries.isLoading}
         isError={trendSeries.isError}
         error={trendSeries.error}
         onRetry={() => void trendSeries.refetch()}
         health={serviceHealth.data}
         generatedAt={trendSeries.data?.to ?? command.data?.generated_at}
       />
+
+      <section aria-label="Platform highlights" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <Link href="/alerts" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#947bff]/35">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Attention &amp; alerts</p>
+            <p className="mt-1.5 font-display text-base font-bold text-white">
+              {insightsData ? `${insightsData.counts.critical ?? 0} critical · ${insightsData.counts.warning ?? 0} warnings` : "Inspect alert queue"}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+              {snapshot.data ? `${snapshot.data.disputes.cases_active} active disputes · ${snapshot.data.fraud.events_open} open fraud` : "Real-time backend signal ledger"}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">View →</span>
+        </Link>
+
+        <Link href="/market" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#55ddf2]/35">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Marketplace supply</p>
+            <p className="mt-1.5 font-display text-base font-bold text-white">
+              {pulseData ? `${pulseData.balance.active_sellers.toLocaleString("en-KE")} active sellers` : "Marketplace rankings"}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+              {pulseData ? `${pulseData.balance.active_buyers.toLocaleString("en-KE")} buyers in ${windowDays}d window` : "Listings, conversion & county balance"}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">Open →</span>
+        </Link>
+
+        <Link href="/service-health" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-emerald-300/35">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">System activity</p>
+            <p className="mt-1.5 font-display text-base font-bold text-white">
+              {serviceHealth.data
+                ? `${serviceHealth.data.checks.filter((c) => c.status === "ok").length} of ${serviceHealth.data.checks.length} checks healthy`
+                : apiState === "healthy"
+                  ? "Core API verified"
+                  : "Check service health"}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+              {stream.status === "connected" ? "Live alert stream connected" : "Dependency probes & worker diagnostics"}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">Inspect →</span>
+        </Link>
+      </section>
 
       <section id="decisions" aria-labelledby="decisions-title" className="deck-enter scroll-mt-24 space-y-3">
         <SectionHeading

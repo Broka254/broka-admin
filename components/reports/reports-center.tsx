@@ -9,6 +9,7 @@ import { ReportViewer } from "@/components/reports/report-viewer";
 import { Chip, DataFreshness, PageHeader, Segmented } from "@/components/intelligence/visuals";
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
 import { isEndpointMissing, useAdminDetail, useAdminResource } from "@/hooks/use-admin-resource";
+import { useClientNow } from "@/hooks/use-client-now";
 import { useGenerateReport } from "@/hooks/use-intelligence";
 import type { ReportKind, ReportMeta } from "@/lib/api/intelligence-schemas";
 import { formatDateTime } from "@/lib/format";
@@ -27,8 +28,7 @@ function asKind(value: string | null): ReportKind {
   return value === "daily" || value === "monthly" ? value : "weekly";
 }
 
-function todayLocal(): string {
-  const now = new Date();
+function todayLocal(now: Date = new Date()): string {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
@@ -46,7 +46,10 @@ function ArchiveItem({ report, active, onOpen }: { report: ReportMeta; active: b
       >
         <span className={cn("absolute inset-y-3 left-0 w-[2px] rounded-full", active ? "bg-gradient-to-b from-[#8b75ff] to-[#54d7e9]" : "bg-white/[0.08]")} aria-hidden="true" />
         <span className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#a895ff]"><span className="hud-sigil" aria-hidden="true" />{report.kind}</span>
+          <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#a895ff]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2]" aria-hidden="true" />
+            {report.kind}
+          </span>
           <span className="text-[10px] text-slate-600">{relativeTime(report.generated_at)}</span>
         </span>
         <span className="mt-1.5 block text-sm font-semibold text-white">{report.period_label ?? report.title}</span>
@@ -69,6 +72,7 @@ export function ReportsCenter() {
   const kind = asKind(searchParams.get("kind"));
   const selectedId = searchParams.get("id");
   const preview = searchParams.get("view") === "preview";
+  const now = useClientNow();
   const [periodDate, setPeriodDate] = useState("");
 
   const listQuery = useMemo(() => new URLSearchParams({ kind, limit: "30" }), [kind]);
@@ -124,26 +128,14 @@ export function ReportsCenter() {
 
       {missing ? <ResourceState state="unavailable" message="Reports need the upgraded BROKA API (GET /admin/reports). They start appearing after the backend deploy and the first closed period." /> : null}
 
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="serial shrink-0">RPT · ARCHIVE</span>
-        <span className="coord-ticks min-w-0 flex-1" />
-        <span className="serial hidden shrink-0 sm:inline">FOUNDER DECK</span>
-      </div>
-
       <div className="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
         <aside className="space-y-4" aria-label="Report archive">
-          <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="serial shrink-0">INDEX</span>
-            <span className="coord-ticks min-w-0 flex-1" />
-            <span className="deck-chip">{kind}</span>
-          </div>
           <button
             type="button"
             onClick={() => update({ view: preview ? null : "preview", id: null })}
             aria-pressed={preview}
             className={cn("focus-ring glint group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5", preview ? "border-cyan-300/45 bg-cyan-300/[0.08] shadow-[0_0_30px_rgba(84,215,233,0.14)]" : "border-white/[0.07] bg-black/20 hover:border-cyan-300/30")}
           >
-            <span className="orbit-ring orbit-ring--slow" style={{ width: 150, height: 150, right: -46, top: -62 }} aria-hidden="true" />
             <span className="hologram relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200" aria-hidden="true"><Radar size={18} /></span>
             <span className="relative">
               <span className="block text-sm font-semibold text-white">This {KIND_NOUN[kind]} so far</span>
@@ -151,14 +143,14 @@ export function ReportsCenter() {
             </span>
           </button>
 
-          <form onSubmit={submit} className="hud-frame hud-frame--dim deck-inset relative overflow-hidden p-4">
+          <form onSubmit={submit} className="nx-inset relative overflow-hidden p-4">
             <div className="spectrum-line mb-3" aria-hidden="true" />
             <p className="flex items-center gap-2 text-xs font-semibold text-slate-200"><Sparkles size={13} className="text-[#a895ff]" aria-hidden="true" />Generate a {kind} report</p>
             <p className="mt-1 text-[11px] leading-4 text-slate-500">Leave the date empty for the last closed {KIND_NOUN[kind]}, or pick any day inside a past {KIND_NOUN[kind]}. Re-generating replaces that period&apos;s report.</p>
             <div className="mt-3 flex flex-wrap items-end gap-2">
               <label className="text-[11px] text-slate-400">
                 <span className="flex items-center gap-1"><CalendarDays size={11} aria-hidden="true" />Day in the period</span>
-                <input type="date" value={periodDate} max={todayLocal()} onChange={(event) => setPeriodDate(event.target.value)} className="mt-1 block rounded-lg border border-white/10 bg-[#080a14] px-3 py-2 text-xs text-slate-100 [color-scheme:dark]" />
+                <input type="date" value={periodDate} max={now ? todayLocal(now) : undefined} onChange={(event) => setPeriodDate(event.target.value)} className="mt-1 block rounded-lg border border-white/10 bg-[#080a14] px-3 py-2 text-xs text-slate-100 [color-scheme:dark]" />
               </label>
               <button type="submit" disabled={generate.isPending} className="focus-ring deck-button glint text-xs disabled:opacity-50">
                 {generate.isPending ? <RefreshCw size={12} className="animate-spin" aria-hidden="true" /> : <CalendarClock size={12} aria-hidden="true" />}
@@ -183,11 +175,6 @@ export function ReportsCenter() {
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-2 flex items-center gap-3" aria-hidden="true">
-            <span className="serial shrink-0">{preview ? "LIVE STAGE" : "REPORT STAGE"}</span>
-            <span className="coord-ticks min-w-0 flex-1" />
-            <span className="serial hidden shrink-0 sm:inline">PRINT-SAFE</span>
-          </div>
           {shown.isLoading ? <ResourceState state="loading" message={preview ? `Computing this ${KIND_NOUN[kind]} so far…` : "Opening the report…"} /> : shown.isError ? (
             <ResourceState state="error" message={shown.error.message} />
           ) : shown.data ? (

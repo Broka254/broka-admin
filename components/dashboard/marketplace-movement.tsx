@@ -19,7 +19,7 @@ function MovementCard({ label, href, current, previous, icon, tone }: {
   tone: string;
 }) {
   return (
-    <article className="hud-frame hud-frame--dim inset-panel p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/25">
+    <article className="nx-inset p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#8b75ff]/30">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
         <span className={`grid h-7 w-7 place-items-center rounded-lg border border-white/[0.07] bg-white/[0.035] ${tone}`} aria-hidden="true">{icon}</span>
@@ -60,7 +60,6 @@ export function MarketplaceMovement({ snapshot, state }: { snapshot?: Snapshot; 
       )}
       {snapshot ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3 text-[11px] text-slate-500">
-          <span className="serial inline-flex items-center gap-2"><span className="coord-ticks w-12" aria-hidden="true" />FLOW</span>
           <span className="inline-flex items-center gap-1.5"><Coins size={12} className="text-[#dbb75d]" aria-hidden="true" />Commission recognised this window: <strong className="font-semibold tabular-nums text-slate-200">{formatKesAmount(snapshot.commission.released_current_kes)}</strong></span>
           <span className="inline-flex items-center gap-1"><DeltaChip change={snapshot.commission.released_previous_kes > 0 ? ((snapshot.commission.released_current_kes - snapshot.commission.released_previous_kes) / snapshot.commission.released_previous_kes) * 100 : null} /> vs previous window</span>
           <span className="ml-auto inline-flex items-center gap-1 text-slate-600">{snapshot.commission.released_previous_kes >= 0 ? <ArrowDownRight size={11} aria-hidden="true" /> : null}Released deals only · not bank cash</span>

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { resolveBrokaApiUrl } from "@/lib/api/url";
+
 export const ACCESS_COOKIE = "broka_admin_access";
 export const REFRESH_COOKIE = "broka_admin_refresh";
 
@@ -22,7 +24,7 @@ export class BrokaApiError extends Error {
 }
 
 function apiBaseUrl() {
-  const value = process.env.BROKA_API_URL?.trim();
+  const value = resolveBrokaApiUrl(process.env.BROKA_API_URL);
   if (!value) {
     throw new BrokaApiError(
       "The BROKA API URL has not been configured for this deployment.",
@@ -48,7 +50,7 @@ function apiTimeout() {
 }
 
 export function isApiConfigured() {
-  return Boolean(process.env.BROKA_API_URL?.trim());
+  return Boolean(resolveBrokaApiUrl(process.env.BROKA_API_URL));
 }
 
 export async function upstreamFetch(

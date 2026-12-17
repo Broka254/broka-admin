@@ -24,6 +24,10 @@ export const metadata: Metadata = {
   title: { default: "BROKA Admin — Command Center", template: "%s · BROKA Admin" },
   description: "BROKA marketplace intelligence and operations command center.",
   robots: { index: false, follow: false },
+  icons: {
+    icon: "/assets/aistudio/ic_launcher_foreground_8cb57909.png",
+    apple: "/assets/aistudio/ic_launcher_foreground_8cb57909.png",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -168,8 +168,7 @@ export function PriorityQueue({ insights, insightsLoading, insightsError, onRetr
   const loading = insightsLoading && !snapshot;
 
   return (
-    <section className="instrument-panel scan-host p-5 sm:p-6" aria-labelledby="priority-heading">
-      <span className="scan-pass" aria-hidden="true" />
+    <section className="nx-panel p-5 sm:p-6" aria-labelledby="priority-heading">
       <SectionHeading
         id="priority-heading"
         eyebrow="Needs attention"
@@ -234,12 +233,12 @@ export function PriorityQueue({ insights, insightsLoading, insightsError, onRetr
               {filtered.slice(0, 8).map((signal, index) => <PriorityRow key={signal.id} signal={signal} rank={index + 1} />)}
             </ol>
           ) : signals.length ? (
-            <div className="hud-frame hud-frame--dim mt-3 rounded-xl border border-dashed border-white/10 bg-black/15 p-5">
+            <div className="mt-3 rounded-xl border border-dashed border-white/10 bg-black/15 p-5">
               <p className="flex items-center gap-2 text-xs font-semibold text-slate-200"><CircleAlert size={14} className="text-slate-400" aria-hidden="true" />No item matches this filter for the last {windowDays} days.</p>
               <p className="mt-1 text-[11px] leading-5 text-slate-500">This is not a claim that the marketplace is healthy; it only means no backend signal currently carries this severity.</p>
             </div>
           ) : (
-            <div className="hud-frame hud-frame--spectrum mt-3 flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-4">
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-4">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-emerald-300/25 bg-emerald-400/10 text-emerald-200"><BadgeCheck size={15} aria-hidden="true" /></span>
               <div>
                 <p className="text-sm font-semibold text-slate-100">No item met a threshold in this period</p>

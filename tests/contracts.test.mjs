@@ -302,3 +302,8 @@ test("communications client keeps targeted retries explicit and the proxy reject
   assert.match(schemas, /CommunicationUpdateInSchema[\s\S]{0,1400}?\}\)\.strict\(\)/, "update request schema must reject unknown fields");
   assert.match(schemas, /RetryInSchema[\s\S]{0,400}?\}\)\.strict\(\)/, "retry request schema must reject unknown fields");
 });
+
+test("pnpm-workspace.yaml configures build script approval for pnpm v11 CI and Docker builds", async () => {
+  const workspace = loadYaml(await readFile(resolve(root, "pnpm-workspace.yaml"), "utf8"));
+  assert.equal(typeof workspace?.allowBuilds?.["unrs-resolver"], "boolean");
+});

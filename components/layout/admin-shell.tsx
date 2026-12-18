@@ -412,16 +412,16 @@ function HeaderProfileMenu({ admin }: { admin: AdminIdentity }) {
   }
 
   return (
-    <div ref={menuRef} className="relative ml-0.5">
+    <div ref={menuRef} className="relative ml-1 sm:ml-0.5">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${admin.displayName}, ${admin.roleLabel}`}
-        className="focus-ring flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] p-1 md:py-1 md:pl-1 md:pr-2 transition hover:border-[#947bff]/40 hover:bg-white/[0.07]"
+        className="focus-ring flex items-center gap-2 rounded-full border border-[#947bff]/35 bg-[#7C3AED]/[0.12] p-0.5 md:py-1 md:pl-1 md:pr-2.5 transition hover:border-[#947bff]/60 hover:bg-[#7C3AED]/[0.2]"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] to-[#7c63ff] text-[10px] font-black text-slate-950" aria-hidden="true">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#cfc6ff] via-[#947bff] to-[#6366f1] text-[11px] font-black text-slate-950 shadow-[0_0_14px_rgba(124,58,237,0.45)] sm:h-7 sm:w-7 sm:text-[10px]" aria-hidden="true">
           {admin.displayName.slice(0, 1).toUpperCase()}
         </span>
         <span className="hidden max-w-24 truncate text-[11px] font-semibold text-slate-200 md:inline">{admin.displayName}</span>
@@ -583,13 +583,13 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
 
       <div className={cn("relative z-10 min-h-screen transition-[padding] duration-200", collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]")}>
         <header className="nx-header print-hidden">
-          <button className="nx-icon-btn max-sm:h-8 max-sm:w-8 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
+          <button className="nx-icon-btn max-sm:h-9 max-sm:w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
 
           <Link href="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2 lg:hidden" aria-label="BROKA NEXUS">
-            <span className="h-[26px] w-[26px] shrink-0 overflow-hidden rounded-lg border border-[#947bff]/40 bg-[#040612] sm:h-7 sm:w-7">
+            <span className="h-[28px] w-[28px] shrink-0 overflow-hidden rounded-lg border border-[#947bff]/45 bg-[#040612] shadow-[0_0_16px_rgba(124,58,237,0.35)] sm:h-7 sm:w-7">
               <img src="/assets/aistudio/ic_launcher_foreground_8cb57909.png" alt="" className="h-full w-full scale-[1.38] object-cover" />
             </span>
-            <span className="truncate font-display text-[12.5px] font-bold tracking-[-0.02em] text-white sm:text-sm">
+            <span className="truncate font-display text-[13px] font-bold tracking-[-0.02em] text-white sm:text-sm">
               {pathname === "/" ? (
                 <>BROKA <span className="bg-gradient-to-r from-[#a895ff] to-[#55ddf2] bg-clip-text text-transparent">NEXUS</span></>
               ) : pageTitle}
@@ -603,32 +603,32 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
 
           <div className="ml-auto flex shrink-0 items-center justify-end sm:ml-0 sm:min-w-0 sm:flex-1 sm:justify-center sm:px-2 lg:px-4">
             <button type="button" onClick={() => setPaletteOpen(true)} className="nx-search focus-ring sm:w-full sm:max-w-md" aria-label="Open command palette to search or jump to a page">
-              <Search size={14} aria-hidden="true" />
+              <Search size={15} aria-hidden="true" />
               <span className="hidden min-w-0 flex-1 truncate text-left text-xs sm:block">Search across BROKA…</span>
               <kbd className="hidden rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-slate-400 sm:inline">⌘ K</kbd>
             </button>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-200 xl:inline-flex">
               <span className="nx-pulse-dot" data-tone={apiBadge.tone === "success" ? "success" : apiBadge.tone === "danger" ? "danger" : apiBadge.tone === "warning" ? "warning" : "muted"} data-live={apiBadge.tone === "success" ? "true" : "false"} aria-hidden="true" />
               {apiBadge.label}
               <InfoTip label="Backend connectivity">{apiBadge.detail}</InfoTip>
             </span>
-            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-8 max-sm:px-1.5" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
-              <JarvisOrbBadge size={18} tone={streamBadge.label === "Live" ? "live" : "idle"} />
+            <button type="button" onClick={() => setJarvisOpen(true)} className="nx-jarvis-btn focus-ring max-sm:h-9 max-sm:w-9 max-sm:justify-center max-sm:px-0" aria-label="Open Jarvis context panel" aria-expanded={jarvisOpen}>
+              <JarvisOrbBadge size={20} tone={streamBadge.label === "Live" ? "live" : "idle"} />
               <span className="hidden sm:inline">Jarvis</span>
               <span className="nx-pulse-dot hidden sm:inline-block" data-tone={streamBadge.label === "Live" ? "success" : "muted"} data-live={streamBadge.label === "Live" ? "true" : "false"} aria-hidden="true" />
             </button>
             {complaints && complaints.count > 0 ? (
-              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative max-sm:h-8 max-sm:w-8", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
-                <MessageSquareWarning size={14} aria-hidden="true" />
-                <span className={cn("absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-black text-white", complaints.urgent ? "bg-rose-500" : "bg-[#7c63ff]")} aria-hidden="true">{complaints.count > 99 ? "99+" : complaints.count}</span>
+              <Link href="/complaints" className={cn("nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9", complaints.urgent && "!border-rose-400/40 !text-rose-200")} aria-label={`Open complaints, ${complaints.count} awaiting a reply`}>
+                <MessageSquareWarning size={15} aria-hidden="true" />
+                <span className={cn("absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-black text-white ring-2 ring-[#050713]", complaints.urgent ? "bg-rose-500" : "bg-[#7c63ff]")} aria-hidden="true">{complaints.count > 99 ? "99+" : complaints.count}</span>
               </Link>
             ) : null}
-            <Link href="/alerts" className="nx-icon-btn focus-ring relative max-sm:h-8 max-sm:w-8" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
-              <Bell size={14} aria-hidden="true" />
-              {unreadCount > 0 ? <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+            <Link href="/alerts" className="nx-icon-btn focus-ring relative max-sm:h-9 max-sm:w-9" aria-label={unreadCount > 0 ? `Open alert centre, ${unreadCount} unread alerts` : "Open alert centre, no unread alerts"}>
+              <Bell size={15} aria-hidden="true" />
+              {unreadCount > 0 ? <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[#050713]" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
             </Link>
             <button type="button" onClick={() => setJarvisOpen((open) => !open)} className="nx-icon-btn focus-ring hidden xl:grid" aria-label="Toggle Jarvis context panel" aria-expanded={jarvisOpen}>
               <PanelRight size={17} aria-hidden="true" />
@@ -662,7 +662,7 @@ export function AdminShell({ children, admin, apiConfigured }: { children: React
         <Link href="/alerts" aria-current={pathname === "/alerts" ? "page" : undefined} className="nx-bottom-nav-item focus-ring">
           <span className="relative">
             <Bell size={18} aria-hidden="true" />
-            {unreadCount > 0 ? <span className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full bg-rose-500" aria-hidden="true" /> : null}
+            {unreadCount > 0 ? <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[#050713]" aria-hidden="true" /> : null}
           </span>
           <span>Alerts</span>
         </Link>

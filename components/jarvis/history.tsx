@@ -4,11 +4,11 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { SkeletonPanel } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { JarvisRequestError } from "@/hooks/use-jarvis";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import type { ZenoConversationSummary } from "@/lib/api/jarvis-schemas";
 import { ERROR_COPY, formatUtc, jarvisErrorKind, type JarvisErrorKind } from "@/lib/jarvis/presentation";
-import { relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 import { JarvisNotice } from "@/components/jarvis/readiness";
@@ -226,7 +226,7 @@ export function ConversationHistory({
                         {conversation.title || "Untitled investigation"}
                       </span>
                       <span className="mt-0.5 block text-[11px] text-slate-500">
-                        {turnsLabel(conversation.turn_count)} · updated {relativeTime(conversation.updated_at)}
+                        {turnsLabel(conversation.turn_count)} · updated <RelativeTime iso={conversation.updated_at} />
                       </span>
                     </button>
                     <button

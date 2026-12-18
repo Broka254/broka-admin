@@ -3,8 +3,9 @@ import { ArrowUpRight, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DeltaChip, toneChip } from "@/components/intelligence/visuals";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { InfoTip } from "@/components/ui/tooltip";
-import { areaLabel, evidenceEntries, isInternalHref, relativeTime, formatCount } from "@/lib/intelligence";
+import { areaLabel, evidenceEntries, isInternalHref, formatCount } from "@/lib/intelligence";
 import {
   type CommandInsight,
   type MetricRow,
@@ -164,7 +165,7 @@ export function FreshnessTag({ kind, label, at }: { kind: FreshnessKind; label: 
     <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/[0.09] bg-black/25 px-2.5 py-1 text-[11px]">
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", FRESHNESS_DOT[kind], kind === "live" && "live-dot")} aria-hidden="true" />
       <span className={cn("font-semibold", FRESHNESS_TEXT[kind])}>{label}</span>
-      {iso ? <span className="truncate text-slate-500">· {relativeTime(iso)}</span> : null}
+      {iso ? <span className="truncate text-slate-500">· <RelativeTime iso={iso} /></span> : null}
     </span>
   );
 }

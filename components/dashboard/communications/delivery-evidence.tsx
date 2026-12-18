@@ -10,7 +10,7 @@ type DeliveryEvidenceProps = {
 };
 
 function metricValue(value: number | undefined): string {
-  return typeof value === "number" && Number.isFinite(value) ? value.toLocaleString() : "Unavailable";
+  return typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("en-KE") : "Unavailable";
 }
 
 function shareOf(value: number | undefined, total: number | undefined): number | undefined {

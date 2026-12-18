@@ -307,3 +307,17 @@ test("pnpm-workspace.yaml configures build script approval for pnpm v11 CI and D
   const workspace = loadYaml(await readFile(resolve(root, "pnpm-workspace.yaml"), "utf8"));
   assert.equal(typeof workspace?.allowBuilds?.["unrs-resolver"], "boolean");
 });
+
+test("production CSP omits unsafe-eval and keeps unsafe-eval dev-only", async () => {
+  const config = await readFile(resolve(root, "next.config.ts"), "utf8");
+  assert.match(config, /PHASE_DEVELOPMENT_SERVER/);
+  assert.match(config, /isDev\s*\?\s*"'self' 'unsafe-inline' 'unsafe-eval'"\s*:\s*"'self' 'unsafe-inline'"/);
+});
+
+test("public/assets/aistudio does not ship unreferenced mockup PNGs or CI logs", async () => {
+  const entries = await readdir(resolve(root, "public/assets/aistudio"));
+  for (const name of entries) {
+    assert.doesNotMatch(name, /^file_00000000/, `unreferenced mockup ${name} should not be shipped under public/`);
+    assert.doesNotMatch(name, /\.txt$|\.log$/, `log file ${name} should not be shipped under public/`);
+  }
+});

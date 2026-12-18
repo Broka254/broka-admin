@@ -3,6 +3,7 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 
 import { Panel } from "@/components/intelligence/visuals";
 import { SkeletonPanel } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { JarvisRequestError } from "@/hooks/use-jarvis";
 import { useJarvisVoice, type VoiceLanguage } from "@/hooks/use-jarvis-voice";
 import {
@@ -19,7 +20,6 @@ import {
   splitStoredAnswer,
   STARTER_QUESTIONS,
 } from "@/lib/jarvis/presentation";
-import { relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 import { AnswerBlock, QuestionBubble } from "@/components/jarvis/answer";
@@ -196,7 +196,7 @@ export function InvestigationPanel({
   const remaining = MAX_QUESTION - draft.length;
   const title = active ? active.title : "Investigate with Zeno";
   const description = active
-    ? `${active.turn_count} turn${active.turn_count === 1 ? "" : "s"} · last updated ${relativeTime(active.updated_at)} · kept until ${formatUtc(active.expires_at)}`
+    ? <>{active.turn_count} turn{active.turn_count === 1 ? "" : "s"} · last updated <RelativeTime iso={active.updated_at} /> · kept until {formatUtc(active.expires_at)}</>
     : "Start a new investigation or continue one from the history.";
 
   return (

@@ -714,12 +714,13 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
 .nx-canvas::after {
   content: "";
   position: absolute;
-  inset: -30% -10% auto -10%;
-  height: 72vh;
+  inset: -25% -12% auto -12%;
+  height: 82vh;
   background:
-    radial-gradient(ellipse 46% 60% at 74% 18%, rgb(var(--nexus-violet-rgb) / 0.2), transparent 62%),
-    radial-gradient(ellipse 38% 50% at 88% 8%, rgb(var(--nexus-cyan-rgb) / 0.12), transparent 66%);
-  filter: blur(24px);
+    radial-gradient(ellipse 48% 58% at 18% 12%, rgb(124 58 237 / 0.24), transparent 64%),
+    radial-gradient(ellipse 46% 60% at 76% 18%, rgb(var(--nexus-violet-rgb) / 0.26), transparent 62%),
+    radial-gradient(ellipse 40% 50% at 88% 10%, rgb(0 212 255 / 0.16), transparent 66%);
+  filter: blur(28px);
 }
 .nx-stars { position: absolute; inset: 0; opacity: 0.7; }
 .nx-stars::before,
@@ -905,8 +906,8 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   }
   @media (max-width: 639px) {
     .nx-search {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       flex: none;
       justify-content: center;
       padding: 0;
@@ -1121,12 +1122,16 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
 .nx-jarvis {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgb(var(--nexus-violet-rgb) / 0.34);
-  border-radius: 1.2rem;
+  border: 1px solid rgb(124 58 237 / 0.45);
+  border-radius: 1.3rem;
   background:
-    radial-gradient(100% 70% at 100% 0%, rgb(var(--nexus-violet-rgb) / 0.2), transparent 62%),
-    linear-gradient(165deg, rgb(18 22 42 / 0.95), rgb(7 9 19 / 0.98));
-  box-shadow: 0 24px 70px rgb(0 0 0 / 0.36), 0 0 40px rgb(var(--nexus-violet-rgb) / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.05);
+    radial-gradient(110% 70% at 50% 0%, rgb(124 58 237 / 0.28), transparent 62%),
+    radial-gradient(90% 50% at 100% 100%, rgb(0 212 255 / 0.12), transparent 60%),
+    linear-gradient(170deg, rgb(14 19 42 / 0.96), rgb(6 8 20 / 0.98));
+  box-shadow:
+    0 24px 70px rgb(0 0 0 / 0.46),
+    0 0 44px -10px rgb(124 58 237 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 .nx-jarvis-orb {
   position: relative;
@@ -1162,24 +1167,25 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   width: 100%;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid rgb(190 203 232 / 0.1);
-  border-radius: 0.65rem;
-  background: rgb(255 255 255 / 0.028);
-  padding: 0.45rem 0.6rem;
+  border: 1px solid rgb(148 123 255 / 0.2);
+  border-radius: 0.75rem;
+  background: linear-gradient(155deg, rgb(22 27 56 / 0.78), rgb(11 15 32 / 0.86));
+  padding: 0.52rem 0.7rem;
   text-align: left;
   font-size: 11.5px;
-  color: #c2cbe0;
-  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  color: #d6ddf0;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease, transform 150ms ease;
 }
-.nx-jarvis-chip:hover { border-color: rgb(var(--nexus-violet-rgb) / 0.45); color: #fff; background: rgb(var(--nexus-violet-rgb) / 0.1); }
+.nx-jarvis-chip:hover { border-color: rgb(0 212 255 / 0.45); color: #fff; background: linear-gradient(155deg, rgb(124 58 237 / 0.24), rgb(0 212 255 / 0.1)); transform: translateY(-1px); }
 .nx-jarvis-input {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid rgb(190 203 232 / 0.14);
+  border: 1px solid rgb(148 123 255 / 0.38);
   border-radius: 999px;
-  background: rgb(3 4 10 / 0.55);
-  padding: 0.25rem 0.3rem 0.25rem 0.8rem;
+  background: linear-gradient(180deg, rgb(7 10 24 / 0.9), rgb(4 6 16 / 0.95));
+  padding: 0.28rem 0.3rem 0.28rem 0.85rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 22px -8px rgb(124 58 237 / 0.42);
 }
 .nx-jarvis-input input {
   height: 34px;
@@ -1191,7 +1197,7 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   font-size: 12px;
   outline: none;
 }
-.nx-jarvis-input input::placeholder { color: #6f7b96; }
+.nx-jarvis-input input::placeholder { color: #8491ac; }
 .nx-jarvis-send {
   display: grid;
   place-items: center;
@@ -1199,12 +1205,12 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   height: 34px;
   flex: none;
   border-radius: 50%;
-  background: linear-gradient(140deg, var(--nexus-violet), #6f5ce8);
+  background: linear-gradient(135deg, #7C3AED, #00D4FF);
   color: #fff;
-  box-shadow: 0 0 18px rgb(var(--nexus-violet-rgb) / 0.5);
+  box-shadow: 0 0 20px rgb(124 58 237 / 0.6);
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.nx-jarvis-send:hover { transform: scale(1.05); box-shadow: 0 0 26px rgb(var(--nexus-violet-rgb) / 0.7); }
+.nx-jarvis-send:hover { transform: scale(1.06); box-shadow: 0 0 28px rgb(0 212 255 / 0.65); }
 .nx-jarvis-send:focus-visible { outline: 2px solid var(--nexus-cyan); outline-offset: 2px; }
 
 /* ── Quick actions ──────────────────────────────────────────────────────── */
@@ -1212,18 +1218,21 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
   align-items: flex-start;
-  border: 1px solid rgb(190 203 232 / 0.1);
-  border-radius: 0.9rem;
-  background: linear-gradient(155deg, rgb(22 27 49 / 0.85), rgb(9 12 23 / 0.95));
-  padding: 0.7rem;
+  border: 1px solid rgb(148 123 255 / 0.18);
+  border-radius: 0.95rem;
+  background:
+    radial-gradient(100% 90% at 50% 0%, rgb(124 58 237 / 0.14), transparent 65%),
+    linear-gradient(160deg, rgb(20 26 52 / 0.9), rgb(9 12 26 / 0.96));
+  padding: 0.78rem 0.6rem;
   font-size: 11.5px;
   font-weight: 600;
-  color: #cfd6e8;
+  color: #d6ddf0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
-.nx-quick:hover { transform: translateY(-2px); border-color: rgb(var(--nexus-violet-rgb) / 0.45); box-shadow: 0 12px 30px rgb(0 0 0 / 0.3); color: #fff; }
+.nx-quick:hover { transform: translateY(-2px); border-color: rgb(var(--nexus-violet-rgb) / 0.48); box-shadow: 0 12px 30px rgb(0 0 0 / 0.35); color: #fff; }
 .nx-quick:focus-visible { outline: 2px solid var(--nexus-violet); outline-offset: 2px; }
 .nx-quick-icon {
   display: grid;
@@ -1296,6 +1305,7 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   .nx-pulse-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--nexus-emerald); box-shadow: 0 0 10px rgb(56 217 165 / 0.8); flex: none; }
   .nx-pulse-dot[data-tone="warning"] { background: var(--nexus-amber); box-shadow: 0 0 10px rgb(231 189 104 / 0.8); }
   .nx-pulse-dot[data-tone="danger"] { background: var(--nexus-rose); box-shadow: 0 0 10px rgb(255 113 141 / 0.8); }
+  .nx-pulse-dot[data-tone="cyan"] { background: #00D4FF; box-shadow: 0 0 10px rgb(0 212 255 / 0.85); color: #00D4FF; }
   .nx-pulse-dot[data-tone="muted"] { background: #64748b; box-shadow: none; }
   .nx-pulse-dot[data-live="true"]::after {
     content: "";
@@ -1857,11 +1867,11 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
   color: #ffffff;
   box-shadow: 0 6px 20px -4px rgb(var(--kpi-rgb, 148 123 255) / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
-.nx-kpi-violet { --kpi-rgb: 148 123 255; }
-.nx-kpi-blue { --kpi-rgb: 56 189 248; }
-.nx-kpi-emerald { --kpi-rgb: 56 217 165; }
+.nx-kpi-violet { --kpi-rgb: 124 58 237; }
+.nx-kpi-blue { --kpi-rgb: 0 212 255; }
+.nx-kpi-emerald { --kpi-rgb: 34 197 94; }
 .nx-kpi-amber { --kpi-rgb: 245 158 11; }
-.nx-kpi-rose { --kpi-rgb: 255 113 141; }
+.nx-kpi-rose { --kpi-rgb: 239 68 68; }
 
 /* ── Mobile bottom navigation bar ───────────────────────────────────────── */
   .nx-bottom-nav {
@@ -1872,12 +1882,12 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
     gap: 0.25rem;
-    padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgb(var(--nexus-violet-rgb) / 0.22);
-    background: rgb(5 7 15 / 0.96);
-    backdrop-filter: blur(22px) saturate(1.25);
-    -webkit-backdrop-filter: blur(22px) saturate(1.25);
-    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.6);
+    padding: 0.45rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgb(124 58 237 / 0.34);
+    background: linear-gradient(180deg, rgb(8 11 26 / 0.94), rgb(4 6 14 / 0.98));
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow: 0 -14px 44px rgb(0 0 0 / 0.65), 0 -1px 22px rgb(124 58 237 / 0.16);
   }
   .nx-bottom-nav-item {
     position: relative;
@@ -1885,29 +1895,29 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
-    border-radius: 0.75rem;
-    padding: 0.4rem 0.25rem;
+    gap: 0.22rem;
+    border-radius: 0.85rem;
+    padding: 0.45rem 0.25rem;
     font-size: 10px;
     font-weight: 600;
-    color: #8491ac;
-    transition: color 160ms ease, background 160ms ease;
+    color: #8b99b5;
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
   }
   .nx-bottom-nav-item[aria-current="page"] {
-    color: #ffffff;
-    background: linear-gradient(180deg, rgb(var(--nexus-violet-rgb) / 0.22), rgb(var(--nexus-cyan-rgb) / 0.08));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    color: #7eeeff;
+    background: linear-gradient(180deg, rgb(124 58 237 / 0.26), rgb(0 212 255 / 0.1));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 18px -6px rgb(0 212 255 / 0.35);
   }
   .nx-bottom-nav-item[aria-current="page"]::before {
     content: "";
     position: absolute;
     top: 0;
-    left: 24%;
-    right: 24%;
+    left: 22%;
+    right: 22%;
     height: 2px;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--nexus-violet), var(--nexus-cyan));
-    box-shadow: 0 0 10px rgb(var(--nexus-cyan-rgb) / 0.8);
+    background: linear-gradient(90deg, #7C3AED, #00D4FF);
+    box-shadow: 0 0 12px rgb(0 212 255 / 0.9);
   }
 
 @media (prefers-reduced-motion: reduce) {

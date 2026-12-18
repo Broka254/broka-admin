@@ -29,6 +29,7 @@ import type {
   CommunicationType,
 } from "@/lib/api/schemas";
 import { buildCommunicationListParams } from "@/lib/communications/search";
+import { formatDateOnly } from "@/lib/format";
 import { CommunicationFormDialog } from "@/components/dashboard/communications/communication-form-dialog";
 import { CommunicationDetailDialog } from "@/components/dashboard/communications/communication-detail-dialog";
 import { WorkerDiagnosticsDialog } from "@/components/dashboard/communications/worker-diagnostics-dialog";
@@ -356,7 +357,7 @@ export default function CommunicationsPage() {
                         <Users size={12} className="text-[#a895ff]" />
                         Audience: <strong className="text-slate-300 capitalize">{String(item.audience.kind ?? "all")}</strong>
                         {item.audience_count !== null && (
-                          <span className="text-slate-500 font-mono">({item.audience_count.toLocaleString()})</span>
+                          <span className="text-slate-500 font-mono">({item.audience_count.toLocaleString("en-KE")})</span>
                         )}
                       </span>
                       <span>
@@ -374,16 +375,16 @@ export default function CommunicationsPage() {
                   {/* Right Column: Timestamps & Action */}
                   <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3 text-xs shrink-0 border-t border-white/[0.04] lg:border-t-0 pt-3 lg:pt-0">
                     <div className="text-[11px] text-slate-400 space-y-0.5 lg:text-right">
-                      <div>Created: {new Date(item.created_at).toLocaleDateString()}</div>
+                      <div>Created: {formatDateOnly(item.created_at)}</div>
                       {item.scheduled_at && (
-                        <div className="text-cyan-300">Scheduled: {new Date(item.scheduled_at).toLocaleDateString()}</div>
+                        <div className="text-cyan-300">Scheduled: {formatDateOnly(item.scheduled_at)}</div>
                       )}
                       {item.published_at && (
-                        <div className="text-emerald-300">Published: {new Date(item.published_at).toLocaleDateString()}</div>
+                        <div className="text-emerald-300">Published: {formatDateOnly(item.published_at)}</div>
                       )}
                       {item.completed_at && (
                         <div className="text-slate-400">
-                          {item.communication_type === "incident" ? "Delivery completed" : "Completed"}: {new Date(item.completed_at).toLocaleDateString()}
+                          {item.communication_type === "incident" ? "Delivery completed" : "Completed"}: {formatDateOnly(item.completed_at)}
                         </div>
                       )}
                     </div>

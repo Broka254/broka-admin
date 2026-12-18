@@ -32,9 +32,90 @@ import { ReportBuilder } from "@/components/reports/report-builder";
 import CommunicationsPage from "@/app/(dashboard)/communications/page";
 import ProductionCostsPage from "@/app/(dashboard)/production-costs/page";
 import RevenuePage from "@/app/(dashboard)/revenue/page";
+import { LoginForm } from "@/components/auth/login-form";
+import { PulseHero } from "@/components/intelligence/founder-pulse";
+import { DataFreshness } from "@/components/intelligence/visuals";
+import { FreshnessTag } from "@/components/jarvis/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { trendRange } from "@/components/dashboard/command-center/engagement-trends";
-import { formatShortDate } from "@/lib/format";
+import type { Pulse } from "@/lib/api/intelligence-schemas";
+import { formatDateOnly, formatDateTime, formatShortDate, formatTimeOnly } from "@/lib/format";
+import { formatLocalDate } from "@/lib/utils";
 import type { AdminIdentity } from "@/types/broka";
+
+const PULSE_FIXTURE: Pulse = {
+  generated_at: "2026-12-16T23:59:10.000Z",
+  window: {
+    from: "2026-12-10",
+    to: "2026-12-16",
+    previous_from: "2026-12-03",
+    previous_to: "2026-12-09",
+    days: 7,
+  },
+  metrics: {
+    new_users: { current: 12, previous: 10, change_pct: 20 },
+    new_listings: { current: 8, previous: 6, change_pct: 33.3 },
+    conversations_started: { current: 5, previous: 4, change_pct: 25 },
+  },
+  liquidity: {
+    target_pct: 50,
+    current: {
+      cohort_from: "2026-12-03",
+      cohort_to: "2026-12-09",
+      eligible: 10,
+      with_buyer_contact: 6,
+      rate_pct: 60,
+      median_hours_to_first_contact: 4,
+    },
+    previous: {
+      cohort_from: "2026-11-26",
+      cohort_to: "2026-12-02",
+      eligible: 10,
+      with_buyer_contact: 5,
+      rate_pct: 50,
+      median_hours_to_first_contact: 5,
+    },
+  },
+  seller_response: {
+    target_pct: 50,
+    current: { eligible: 8, replied_24h: 5, rate_pct: 62.5, median_reply_minutes: 30 },
+    previous: { eligible: 6, replied_24h: 3, rate_pct: 50, median_reply_minutes: 45 },
+    truncated: false,
+  },
+  balance: { active_buyers: 20, active_sellers: 10, buyers_per_seller: 2 },
+  complaints: {
+    open: 1,
+    open_feedback: 0,
+    open_by_severity: {},
+    unanswered: 0,
+    sla_breached: 0,
+    sla_breached_urgent: 0,
+    oldest_unanswered_hours: null,
+    filed: { current: 1, previous: 2, change_pct: -50 },
+    feedback_filed: 0,
+    by_category: {},
+    median_response_hours_90d: 2,
+    repeat_reported_users: [],
+    sla_hours: {},
+  },
+  revenue: {
+    current: { income_minor: 0, costs_minor: 0, estimated_costs_minor: 0, profit_minor: 0, streams: [] },
+    previous: { income_minor: 0, costs_minor: 0, estimated_costs_minor: 0, profit_minor: 0, streams: [] },
+    trailing_30d: { income_minor: 0, costs_minor: 0, estimated_costs_minor: 0, profit_minor: 0, streams: [] },
+  },
+  targets: [],
+  break_even: {
+    fixed_monthly_cost_minor: 0,
+    income_30d_minor: 0,
+    costs_30d_minor: 0,
+    net_30d_minor: 0,
+    coverage_pct: null,
+    gap_minor: 0,
+  },
+  monetisation: {},
+  staff_excluded: true,
+  definitions: {},
+};
 
 const ADMIN: AdminIdentity = {
   isAdmin: true,
@@ -100,6 +181,7 @@ function wrap(node: React.ReactNode) {
 
 describe("SSR -> client hydration across all dashboard pages", () => {
   const pages: Array<[string, () => React.ReactNode]> = [
+    ["LoginForm", () => <LoginForm />],
     ["AdminShell + Overview", () => <AdminShell admin={ADMIN} apiConfigured><Overview admin={ADMIN} /></AdminShell>],
     ["IntelligenceView", () => <IntelligenceView />],
     ["GrowthView", () => <GrowthView />],
@@ -139,28 +221,78 @@ describe("SSR -> client hydration across all dashboard pages", () => {
     expect(errors).toEqual([]);
   });
 
-  it("pins formatShortDate and trendRange to UTC so SSR/client timezones cannot disagree", () => {
+  it("pins date/time helpers to explicit timezones so SSR and client cannot disagree", () => {
     const originalTz = process.env.TZ;
+    const instant = "2026-12-17T02:00:00.000Z";
+    const sampleDate = new Date(instant);
     try {
       process.env.TZ = "America/Los_Angeles";
-      expect(formatShortDate("2026-11-17")).toBe("17 Nov");
-      // 2026-12-17T02:00:00Z is Dec 16 in America/Los_Angeles (UTC-8), but Dec 17 in UTC.
-      expect(trendRange(7, new Date("2026-12-17T02:00:00Z"))).toEqual({
-        from: "2026-12-10",
-        to: "2026-12-17",
-        bucket: "day",
-      });
+      const la = {
+        short: formatShortDate("2026-11-17"),
+        dateTime: formatDateTime(instant),
+        dateOnly: formatDateOnly(instant),
+        timeOnly: formatTimeOnly(instant),
+        localNairobi: formatLocalDate(sampleDate),
+        range: trendRange(7, sampleDate),
+      };
 
       process.env.TZ = "Asia/Tokyo";
-      expect(formatShortDate("2026-11-17")).toBe("17 Nov");
-      expect(trendRange(7, new Date("2026-12-17T02:00:00Z"))).toEqual({
+      const tokyo = {
+        short: formatShortDate("2026-11-17"),
+        dateTime: formatDateTime(instant),
+        dateOnly: formatDateOnly(instant),
+        timeOnly: formatTimeOnly(instant),
+        localNairobi: formatLocalDate(sampleDate),
+        range: trendRange(7, sampleDate),
+      };
+
+      expect(la).toEqual(tokyo);
+      expect(la.short).toBe("17 Nov");
+      // 2026-12-17T02:00:00Z is Dec 16 in America/Los_Angeles (UTC-8), Dec 17 in UTC and Africa/Nairobi (EAT).
+      expect(la.range).toEqual({
         from: "2026-12-10",
         to: "2026-12-17",
         bucket: "day",
       });
+      expect(la.localNairobi).toBe(formatLocalDate(sampleDate, "Africa/Nairobi"));
     } finally {
       if (originalTz === undefined) delete process.env.TZ;
       else process.env.TZ = originalTz;
+    }
+  });
+
+  it("hydrates loaded relative-time components cleanly across a minute and UTC-day boundary", () => {
+    vi.useFakeTimers();
+    const generatedAt = "2026-12-16T23:59:10.000Z";
+    const cases: Array<[string, () => React.ReactNode]> = [
+      ["RelativeTime", () => <RelativeTime iso={generatedAt} prefix="Updated " />],
+      ["DataFreshness", () => <DataFreshness generatedAt={generatedAt} label="Snapshot" state="ready" />],
+      ["FreshnessTag", () => <FreshnessTag kind="snapshot" label="Snapshot" at={generatedAt} />],
+      [
+        "PulseHero",
+        () => (
+          <PulseHero
+            pulse={PULSE_FIXTURE}
+            adminName="Admin"
+            range="7"
+            onRangeChange={() => {}}
+            status={<span>Ready</span>}
+          />
+        ),
+      ],
+    ];
+
+    for (const [name, renderNode] of cases) {
+      vi.setSystemTime(new Date("2026-12-16T23:59:59.900Z"));
+      const errors = collectHydrationErrors(
+        () => wrap(renderNode()),
+        () => wrap(renderNode()),
+        () => {
+          // Cross both a relative-time minute boundary and UTC midnight before hydration.
+          vi.setSystemTime(new Date("2026-12-17T00:01:00.100Z"));
+        },
+      );
+      expect(errors, `${name} had hydration errors`).toEqual([]);
     }
   });
 });

@@ -10,8 +10,8 @@ import { AdminRequestError, isEndpointMissing } from "@/hooks/use-admin-resource
 import { DataFreshness, PageHeader, Panel } from "@/components/intelligence/visuals";
 import { InfoTip } from "@/components/ui/tooltip";
 import { ResourceState, StatusBadge, UnavailablePanel } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import type { AdminAlert } from "@/lib/api/schemas";
-import { relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 function severityTone(severity: AdminAlert["severity"]): "danger" | "warning" | "info" | "neutral" {
@@ -61,7 +61,7 @@ function AlertCard({ alert }: { alert: AdminAlert }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge tone={tone}>{alert.severity}</StatusBadge>
             <StatusBadge tone={alert.status === "open" ? "warning" : alert.status === "acknowledged" ? "info" : "success"}>{alert.status}</StatusBadge>
-            <span className="text-[10px] text-slate-500">{relativeTime(alert.created_at)}</span>
+            <span className="text-[10px] text-slate-500"><RelativeTime iso={alert.created_at} /></span>
           </div>
           <p className="mt-2 text-sm font-semibold leading-snug text-slate-100">{alert.title}</p>
           {alert.body ? <p className="mt-1 text-[11px] leading-5 text-slate-400">{alert.body}</p> : null}

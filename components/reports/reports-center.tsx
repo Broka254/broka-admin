@@ -8,12 +8,13 @@ import { useMemo, useState, type FormEvent } from "react";
 import { ReportViewer } from "@/components/reports/report-viewer";
 import { Chip, DataFreshness, PageHeader, Segmented } from "@/components/intelligence/visuals";
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { isEndpointMissing, useAdminDetail, useAdminResource } from "@/hooks/use-admin-resource";
 import { useClientNow } from "@/hooks/use-client-now";
 import { useGenerateReport } from "@/hooks/use-intelligence";
 import type { ReportKind, ReportMeta } from "@/lib/api/intelligence-schemas";
 import { formatDateTime } from "@/lib/format";
-import { relativeTime, SEVERITY_META } from "@/lib/intelligence";
+import { SEVERITY_META } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 const KINDS: Array<{ value: ReportKind; label: string }> = [
@@ -50,7 +51,7 @@ function ArchiveItem({ report, active, onOpen }: { report: ReportMeta; active: b
             <span className="h-1.5 w-1.5 rounded-full bg-[#55ddf2]" aria-hidden="true" />
             {report.kind}
           </span>
-          <span className="text-[10px] text-slate-600">{relativeTime(report.generated_at)}</span>
+          <span className="text-[10px] text-slate-600"><RelativeTime iso={report.generated_at} /></span>
         </span>
         <span className="mt-1.5 block text-sm font-semibold text-white">{report.period_label ?? report.title}</span>
         <span className="mt-1 line-clamp-2 block text-xs leading-5 text-slate-400">{report.headline}</span>

@@ -91,20 +91,16 @@ export function ZenoCore({
       {/* Luminous holographic BROKA core artwork */}
       <div
         className={cn(
-          "pointer-events-none absolute overflow-hidden rounded-full border bg-[#03040a]",
-          size === "hero" ? "inset-5" : size === "lg" ? "inset-4" : "inset-1",
-          isDimmed
-            ? "border-slate-500/30 opacity-45 grayscale"
-            : state === "attention"
-              ? "border-amber-300/45 shadow-[0_0_26px_rgba(231,189,104,0.35)]"
-              : "border-[#55ddf2]/45 shadow-[0_0_32px_rgba(148,123,255,0.45)]",
+          "pointer-events-none absolute flex items-center justify-center",
+          size === "hero" ? "inset-2" : size === "lg" ? "inset-1.5" : "inset-0.5",
+          isDimmed && "opacity-45 grayscale",
         )}
         aria-hidden="true"
       >
         <img
           src={coreSrc}
           alt=""
-          className="h-full w-full scale-110 object-cover"
+          className="h-full w-full scale-[1.18] object-contain mix-blend-screen [mask-image:radial-gradient(circle,black_48%,transparent_76%)] [-webkit-mask-image:radial-gradient(circle,black_48%,transparent_76%)]"
         />
       </div>
 

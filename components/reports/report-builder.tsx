@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BuilderReportView, RegenerateButton } from "@/components/reports/builder-report";
 import { Chip, DataFreshness, PageHeader, Panel } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { isEndpointMissing, useAdminDetail, useAdminResource } from "@/hooks/use-admin-resource";
 import {
   useCreateRun, useDeleteDefinition, usePreviewReport, useRegenerateRun, useRunDefinition, useSaveDefinition,
@@ -15,7 +16,6 @@ import {
 } from "@/hooks/use-report-builder";
 import type { Catalog, Definition, DefinitionIn } from "@/lib/api/report-builder-schemas";
 import { SCHEDULES } from "@/lib/api/report-builder-schemas";
-import { relativeTime } from "@/lib/intelligence";
 import { WEEKDAYS, defaultForm, formError, formToSpec, scheduleText, specToForm, type BuilderForm } from "@/lib/report-builder";
 
 const input = "focus-ring w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-slate-100 transition hover:border-white/[0.16] focus:border-[#8b75ff]/45";
@@ -213,7 +213,7 @@ function SavedReports({ catalog, items, onLoad, onOpen }: {
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-100">{d.name}</p>
                 <p className="mt-0.5 text-slate-400"><CalendarClock size={11} className="mr-1 inline" aria-hidden="true" />{scheduleText(d)}{d.schedule !== "none" && !d.enabled ? " · paused" : ""}</p>
-                {d.next_run_at ? <p className="text-slate-500">Next run {relativeTime(d.next_run_at)}</p> : null}
+                {d.next_run_at ? <p className="text-slate-500">Next run <RelativeTime iso={d.next_run_at} /></p> : null}
                 {d.last_status ? <p className="text-slate-500">Last run <Chip tone={d.last_status === "failed" ? "danger" : "success"}>{d.last_status}</Chip>{d.last_error ? ` ${d.last_error}` : ""}</p> : null}
                 {d.recipients.length ? <p className="text-slate-500">Emailed to {d.recipients.map((r) => names.get(r) ?? r).join(", ")}</p> : null}
               </div>
@@ -328,7 +328,7 @@ export function ReportBuilder() {
                         <span className="font-semibold text-slate-100">{r.title}</span>
                         <Chip tone={r.status === "failed" ? "danger" : "neutral"}>{r.status === "failed" ? "failed" : r.trigger}</Chip>
                       </span>
-                      <span className="mt-0.5 block text-slate-500">{r.period_label ?? r.period_start.slice(0, 10)} · {r.measured} of {r.metrics} measured · {relativeTime(r.generated_at)}</span>
+                      <span className="mt-0.5 block text-slate-500">{r.period_label ?? r.period_start.slice(0, 10)} · {r.measured} of {r.metrics} measured · <RelativeTime iso={r.generated_at} /></span>
                     </button>
                   </li>
                 ))}

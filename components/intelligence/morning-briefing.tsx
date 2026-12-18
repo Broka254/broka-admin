@@ -6,9 +6,10 @@ import { useState, type ReactNode } from "react";
 
 import { Chip, Panel } from "@/components/intelligence/visuals";
 import { UnavailablePanel } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { InfoTip } from "@/components/ui/tooltip";
 import type { ZenoBriefingFinding, ZenoBriefingSeverity } from "@/lib/api/jarvis-schemas";
-import { formatCount, isInternalHref, relativeTime } from "@/lib/intelligence";
+import { formatCount, isInternalHref } from "@/lib/intelligence";
 import { JarvisRequestError, useJarvisBriefing } from "@/hooks/use-jarvis";
 
 /**
@@ -165,7 +166,7 @@ export function MorningBriefing({ windowDays, className }: { windowDays: number;
           <>
             {attention > 0 ? <Chip tone="danger">{formatCount(attention)} to act on</Chip> : <Chip tone="success">Nothing urgent</Chip>}
             <Chip tone={data.cached ? "neutral" : "info"}>{data.cached ? "Cached read" : "Fresh read"}</Chip>
-            <span className="freshness-chip"><span className="freshness-dot" data-state="ready" aria-hidden="true" /><span className="font-semibold text-slate-300">Generated {relativeTime(data.generated_at)}</span></span>
+            <span className="freshness-chip"><span className="freshness-dot" data-state="ready" aria-hidden="true" /><span className="font-semibold text-slate-300"><RelativeTime iso={data.generated_at} prefix="Generated " /></span></span>
           </>
         }
       >

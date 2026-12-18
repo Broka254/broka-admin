@@ -6,9 +6,10 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 
 import { Chip, DataFreshness, PageHeader, Panel, Segmented, toneChip } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
 import type { Operations, OperationsEndpoint, OperationsSection, OpsMetric } from "@/lib/api/operations-schemas";
-import { formatCount, formatPctValue, relativeTime } from "@/lib/intelligence";
+import { formatCount, formatPctValue } from "@/lib/intelligence";
 import {
   LOOP_STATUS, OPERATION_WINDOWS, bucketLabel, formatAge, formatOpsValue, opsChange, opsChangeTone, type OperationWindow,
 } from "@/lib/operations";
@@ -394,7 +395,7 @@ export function OperationsView() {
             {coverage.sampling_started_at ? (
               <>
                 <p>
-                  Sampling began {relativeTime(coverage.sampling_started_at)}. {formatCount(coverage.samples)} samples from {formatCount(coverage.instances_in_window)} process{coverage.instances_in_window === 1 ? "" : "es"} in this window; {formatCount(coverage.instances_reporting)} reporting in the last 3 minutes.
+                  Sampling began <RelativeTime iso={coverage.sampling_started_at} />. {formatCount(coverage.samples)} samples from {formatCount(coverage.instances_in_window)} process{coverage.instances_in_window === 1 ? "" : "es"} in this window; {formatCount(coverage.instances_reporting)} reporting in the last 3 minutes.
                   {coverage.truncated ? " The window has more samples than one read takes; the oldest are left out." : ""}
                 </p>
                 {coverage.instances_in_window > 0 ? <div className="micro-bar mt-2 max-w-sm" aria-hidden="true"><div className="micro-bar__fill" style={{ width: `${(coverage.instances_reporting / coverage.instances_in_window) * 100}%` }} /></div> : null}

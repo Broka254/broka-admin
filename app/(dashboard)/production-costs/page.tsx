@@ -10,6 +10,7 @@ import { useAdminResource, AdminRequestError, isEndpointMissing } from "@/hooks/
 import { useClientNow } from "@/hooks/use-client-now";
 import { useCreateProductionCostEntry } from "@/hooks/use-production-costs";
 import type { ProductionCostService } from "@/lib/api/schemas";
+import { formatDateOnly, formatDateTime } from "@/lib/format";
 
 const EMPTY_SELECTION: DateRangeSelection = { from: "", to: "", bucket: "day" };
 
@@ -172,7 +173,7 @@ export default function ProductionCostsPage() {
   return (
     <div className="space-y-6">
       <CostsHeader
-        meta={<p className="text-[11px] text-slate-500">Generated {new Date(data.generated_at).toLocaleString("en-KE")} · {data.reporting_period.start.slice(0,10)} to {data.reporting_period.end.slice(0,10)} (end exclusive)</p>}
+        meta={<p className="text-[11px] text-slate-500">Generated {formatDateTime(data.generated_at)} · {data.reporting_period.start.slice(0,10)} to {data.reporting_period.end.slice(0,10)} (end exclusive)</p>}
         actions={<button type="button" onClick={() => setEntryOpen((v) => !v)} className="deck-button focus-ring px-3 py-2.5 text-xs">{entryOpen ? "Close entry" : "＋ Add invoice / manual cost"}</button>}
       />
       <DateRangePicker {...selection} onChange={setSelection} showBucket={false} />
@@ -192,7 +193,7 @@ export default function ProductionCostsPage() {
         {entries.isLoading ? <ResourceState state="loading" message="Loading invoice and manual entries." /> : entries.isError ? <ResourceState state="error" message={entries.error.message} /> : entries.data?.entries.length ? <div className="table-shell"><table className="data-table min-w-[850px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Period</th><th className="p-3">Service</th><th className="p-3">Source / notes</th><th className="p-3">Reference</th><th className="p-3 text-right">Actual</th><th className="p-3 text-right">Manual</th></tr></thead><tbody>{entries.data.entries.map((e) => <tr key={e.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{e.period_start.slice(0,10)} – {e.period_end.slice(0,10)}</td><td className="p-3 text-white">{e.service_name}</td><td className="p-3 text-slate-400">{e.cost_source}{e.notes ? <span className="block text-[11px] text-slate-500">{e.notes}</span> : null}</td><td className="p-3 text-slate-400">{e.invoice_reference ?? "—"}</td><td className="p-3 text-right text-slate-300">{money(e.actual_cost_minor,e.currency)}</td><td className="p-3 text-right text-slate-300">{money(e.manually_entered_cost_minor,e.currency)}</td></tr>)}</tbody></table></div> : <p className="nx-inset relative p-4 text-sm text-slate-500">No invoice or manual entries in this period.</p>}
       </section>
       <section className="space-y-3"><div className="flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Audit history</p><h2 className="mt-1 font-display text-xl font-bold text-white">Cost adjustments</h2><span className="spectrum-line mt-2 block w-24" aria-hidden="true" /></div><StatusBadge tone="neutral">{adjustments.data?.adjustments.length ?? 0} adjustment(s)</StatusBadge></div>
-        {adjustments.isLoading ? <ResourceState state="loading" message="Loading adjustment history." /> : adjustments.isError ? <ResourceState state="error" message={adjustments.error.message} /> : adjustments.data?.adjustments.length ? <div className="table-shell"><table className="data-table min-w-[750px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Changed</th><th className="p-3">Service</th><th className="p-3">Reason</th><th className="p-3">Admin</th><th className="p-3 text-right">Adjusted amount</th></tr></thead><tbody>{adjustments.data.adjustments.map((a) => <tr key={a.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{new Date(a.created_at).toLocaleString("en-KE")}</td><td className="p-3 text-white">{a.service_name}</td><td className="p-3 text-slate-400">{a.reason}</td><td className="p-3 text-slate-400">{a.adjusted_by}</td><td className="p-3 text-right text-white">{money(a.adjusted_amount_minor,a.currency)}</td></tr>)}</tbody></table></div> : <p className="nx-inset relative p-4 text-sm text-slate-500">No manual adjustments in this period.</p>}
+        {adjustments.isLoading ? <ResourceState state="loading" message="Loading adjustment history." /> : adjustments.isError ? <ResourceState state="error" message={adjustments.error.message} /> : adjustments.data?.adjustments.length ? <div className="table-shell"><table className="data-table min-w-[750px]"><thead><tr className="border-b border-white/10 text-left text-[10px] uppercase text-slate-500"><th className="p-3">Changed</th><th className="p-3">Service</th><th className="p-3">Reason</th><th className="p-3">Admin</th><th className="p-3 text-right">Adjusted amount</th></tr></thead><tbody>{adjustments.data.adjustments.map((a) => <tr key={a.id} className="border-b border-white/[0.05]"><td className="p-3 text-slate-400">{formatDateTime(a.created_at)}</td><td className="p-3 text-white">{a.service_name}</td><td className="p-3 text-slate-400">{a.reason}</td><td className="p-3 text-slate-400">{a.adjusted_by}</td><td className="p-3 text-right text-white">{money(a.adjusted_amount_minor,a.currency)}</td></tr>)}</tbody></table></div> : <p className="nx-inset relative p-4 text-sm text-slate-500">No manual adjustments in this period.</p>}
       </section>
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -205,7 +206,7 @@ export default function ProductionCostsPage() {
               <thead><tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wider text-slate-500"><th className="p-3">Time</th><th className="p-3">Service</th><th className="p-3">Operation</th><th className="p-3">Status</th><th className="p-3 text-right">Quantity</th><th className="p-3 text-right">Tokens</th><th className="p-3 text-right">Estimate</th></tr></thead>
               <tbody>{usageEventsResource.data.events.map((event) => (
                 <tr key={event.id} className="border-b border-white/[0.05]">
-                  <td className="p-3 text-slate-400">{new Date(event.occurred_at).toLocaleString("en-KE")}</td>
+                  <td className="p-3 text-slate-400">{formatDateTime(event.occurred_at)}</td>
                   <td className="p-3 text-white">{event.service_name ?? event.service_key ?? "Unknown"}</td>
                   <td className="p-3 text-slate-400">{event.operation_type}</td>
                   <td className="p-3"><StatusBadge tone={event.status === "success" ? "success" : event.status === "failed" || event.status === "rejected" ? "danger" : "neutral"}>{event.status}</StatusBadge></td>
@@ -233,8 +234,8 @@ export default function ProductionCostsPage() {
                 <tr key={row.id} className="border-b border-white/[0.05]">
                   <td className="p-3 text-white">{row.service_name}</td><td className="p-3 text-slate-400">{row.pricing_unit}</td>
                   <td className="p-3 text-right text-slate-200">{money(row.unit_price_minor, row.currency)}</td>
-                  <td className="p-3 text-slate-400">{new Date(row.effective_from).toLocaleDateString("en-KE")}</td>
-                  <td className="p-3 text-slate-400">{row.effective_until ? new Date(row.effective_until).toLocaleDateString("en-KE") : "Current"}</td>
+                  <td className="p-3 text-slate-400">{formatDateOnly(row.effective_from)}</td>
+                  <td className="p-3 text-slate-400">{row.effective_until ? formatDateOnly(row.effective_until) : "Current"}</td>
                   <td className="p-3 text-slate-400">{row.pricing_source} · {row.confidence}</td>
                 </tr>
               ))}</tbody>

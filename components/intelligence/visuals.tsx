@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { InfoTip } from "@/components/ui/tooltip";
-import { changeTone, formatChange, isInternalHref, relativeTime, type GoodDirection, type Tone } from "@/lib/intelligence";
+import { changeTone, formatChange, isInternalHref, type GoodDirection, type Tone } from "@/lib/intelligence";
 
 const TONE_TEXT: Record<Tone, string> = {
   neutral: "text-slate-300",
@@ -350,7 +351,7 @@ export function DataFreshness({ generatedAt, windowLabel, source, state = "ready
     <span className={cn("freshness-chip", className)}>
       <span className="freshness-dot" data-state={state} aria-hidden="true" />
       <span className="font-semibold text-slate-300">{statusLabel}</span>
-      {generatedAt ? <span className="text-slate-500">· generated {relativeTime(generatedAt)}</span> : null}
+      {generatedAt ? <span className="text-slate-500">· generated <RelativeTime iso={generatedAt} /></span> : null}
       {windowLabel ? <span className="hidden text-slate-600 sm:inline">· {windowLabel}</span> : null}
       {source ? <InfoTip label="Data provenance">{`${source}${generatedAt ? ` Generated at ${generatedAt}.` : ""}`}</InfoTip> : null}
     </span>

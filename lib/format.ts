@@ -45,8 +45,8 @@ export function formatPct(value: number): string {
 }
 
 /**
- * Timezone-safe ISO timestamp formatting. Parsing an ISO string with an
- * explicit offset is absolute; we only choose the display locale here.
+ * Timezone-safe ISO timestamp formatting pinned to UTC so server and client
+ * renders always produce identical text regardless of local timezone.
  * Returns the raw input when it cannot be parsed.
  */
 export function formatDateTime(iso: string): string {
@@ -58,6 +58,31 @@ export function formatDateTime(iso: string): string {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** Timezone-safe ISO date-only label pinned to UTC, e.g. `28 Oct 2026`. */
+export function formatDateOnly(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-KE", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** Timezone-safe ISO time-only label pinned to UTC, e.g. `14:05:09`. */
+export function formatTimeOnly(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-KE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "UTC",
   }).format(date);
 }
 

@@ -12,12 +12,13 @@ export function formatRouteLabel(segment: string) {
     .join(" ");
 }
 
-export function formatLocalDate(date = new Date()) {
+export function formatLocalDate(date = new Date(), timeZone = "Africa/Nairobi") {
   return new Intl.DateTimeFormat("en-KE", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone,
   }).format(date);
 }
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { RefreshCw, X } from "lucide-react";
 
+import { RelativeTime } from "@/components/ui/relative-time";
 import { JarvisRequestError, type useJarvisStatus } from "@/hooks/use-jarvis";
 import { ERROR_COPY, jarvisErrorKind, lastErrorLabel, type JarvisErrorKind } from "@/lib/jarvis/presentation";
-import { relativeTime } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 type Tone = "info" | "warning" | "danger" | "success" | "neutral";
@@ -197,7 +197,7 @@ export function ReadinessStrip({ status }: { status: ReturnType<typeof useJarvis
           System readiness
         </h2>
         <div className="flex items-center gap-3 text-[11px] text-slate-500">
-          <span>Checked {relativeTime(data.generated_at)}</span>
+          <span>Checked <RelativeTime iso={data.generated_at} /></span>
           <button
             type="button"
             onClick={() => void status.refetch()}

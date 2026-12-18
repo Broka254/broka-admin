@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { Activity, ArrowRight, RefreshCw, ShieldAlert, Store } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -222,7 +222,7 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
           <JarvisContextPanel
             contextLabel="the Command Center"
             windowDays={windowDays}
-            className="min-h-[420px] xl:max-h-[560px]"
+            className="xl:max-h-[600px]"
           />
           <NexusQuickActions className="mt-4" />
         </div>
@@ -241,47 +241,56 @@ function OverviewBody({ admin }: { admin: AdminIdentity }) {
       />
 
       <section aria-label="Platform highlights" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <Link href="/alerts" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#947bff]/35">
-          <div className="min-w-0">
+        <Link href="/alerts" className="nx-panel-quiet focus-ring group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-rose-400/40 hover:shadow-[0_14px_34px_-16px_rgba(239,68,68,0.4)]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-rose-400/35 bg-rose-500/15 text-rose-300 shadow-[0_0_18px_-4px_rgba(239,68,68,0.4)]" aria-hidden="true">
+            <ShieldAlert size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Attention &amp; alerts</p>
-            <p className="mt-1.5 font-display text-base font-bold text-white">
+            <p className="mt-0.5 truncate font-display text-[15px] font-bold text-white">
               {insightsData ? `${insightsData.counts.critical ?? 0} critical · ${insightsData.counts.warning ?? 0} warnings` : "Inspect alert queue"}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+            <p className="mt-0.5 truncate text-[11px] text-slate-400/80">
               {snapshot.data ? `${snapshot.data.disputes.cases_active} active disputes · ${snapshot.data.fraud.events_open} open fraud` : "Real-time backend signal ledger"}
             </p>
           </div>
-          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">View →</span>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition group-hover:border-rose-300/35 group-hover:text-white">View →</span>
         </Link>
 
-        <Link href="/market" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#55ddf2]/35">
-          <div className="min-w-0">
+        <Link href="/market" className="nx-panel-quiet focus-ring group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#00D4FF]/45 hover:shadow-[0_14px_34px_-16px_rgba(0,212,255,0.4)]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#00D4FF]/35 bg-[#00D4FF]/15 text-[#7ceeff] shadow-[0_0_18px_-4px_rgba(0,212,255,0.4)]" aria-hidden="true">
+            <Store size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Marketplace supply</p>
-            <p className="mt-1.5 font-display text-base font-bold text-white">
+            <p className="mt-0.5 truncate font-display text-[15px] font-bold text-white">
               {pulseData ? `${pulseData.balance.active_sellers.toLocaleString("en-KE")} active sellers` : "Marketplace rankings"}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+            <p className="mt-0.5 truncate text-[11px] text-slate-400/80">
               {pulseData ? `${pulseData.balance.active_buyers.toLocaleString("en-KE")} buyers in ${windowDays}d window` : "Listings, conversion & county balance"}
             </p>
           </div>
-          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">Open →</span>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition group-hover:border-[#00D4FF]/40 group-hover:text-white">Open →</span>
         </Link>
 
-        <Link href="/service-health" className="nx-panel-quiet focus-ring group flex items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:border-emerald-300/35">
-          <div className="min-w-0">
+        <Link href="/service-health" className="nx-panel-quiet focus-ring group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-[#22C55E]/40 hover:shadow-[0_14px_34px_-16px_rgba(34,197,94,0.38)]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 shadow-[0_0_18px_-4px_rgba(34,197,94,0.38)]" aria-hidden="true">
+            <Activity size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">System activity</p>
-            <p className="mt-1.5 font-display text-base font-bold text-white">
+            <p className="mt-0.5 truncate font-display text-[15px] font-bold text-white">
               {serviceHealth.data
                 ? `${serviceHealth.data.checks.filter((c) => c.status === "ok").length} of ${serviceHealth.data.checks.length} checks healthy`
                 : apiState === "healthy"
                   ? "Core API verified"
                   : "Check service health"}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+            <p className="mt-0.5 truncate text-[11px] text-slate-400/80">
               {stream.status === "connected" ? "Live alert stream connected" : "Dependency probes & worker diagnostics"}
             </p>
           </div>
-          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 group-hover:text-white">Inspect →</span>
+          <span className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition group-hover:border-emerald-300/35 group-hover:text-white">Inspect →</span>
         </Link>
       </section>
 

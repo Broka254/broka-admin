@@ -6,9 +6,10 @@ import { useMemo, useState } from "react";
 
 import { Chip } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { isEndpointMissing } from "@/hooks/use-admin-resource";
 import type { Insight, InsightSeverity, InsightsResponse } from "@/lib/api/intelligence-schemas";
-import { areaLabel, evidenceEntries, isInternalHref, relativeTime, SEVERITY_META, SEVERITY_ORDER } from "@/lib/intelligence";
+import { areaLabel, evidenceEntries, isInternalHref, SEVERITY_META, SEVERITY_ORDER } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 const AREA_ICONS: Record<string, typeof Droplets> = {
@@ -99,7 +100,7 @@ export function InsightFeed({ data, isLoading, error, onRetry, limit, compact = 
               {SEVERITY_META[key].label} · {data.counts[key]}
             </FilterButton>
           ))}
-          <span className="ml-auto text-[10px] text-slate-600">Computed {relativeTime(data.generated_at)} · last {data.window_days} days</span>
+          <span className="ml-auto text-[10px] text-slate-600">Computed <RelativeTime iso={data.generated_at} /> · last {data.window_days} days</span>
         </div>
       ) : null}
       {total === 0 ? (

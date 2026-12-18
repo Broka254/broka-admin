@@ -286,7 +286,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
         <DataFreshness
           label="Server-filtered query"
           state={state === "ready" ? "ready" : state === "loading" ? "loading" : endpointMissing ? "unavailable" : "error"}
-          windowLabel={typeof total === "number" ? `${total.toLocaleString()} matching record${total === 1 ? "" : "s"}` : "filtered list"}
+          windowLabel={typeof total === "number" ? `${total.toLocaleString("en-KE")} matching record${total === 1 ? "" : "s"}` : "filtered list"}
           source={`GET ${definition.endpoint}. Filters and the page are stored in the URL; totals come from the backend, never from the visible rows.`}
         />
         {activeFilters.map((filter) => (
@@ -294,7 +294,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
         ))}
       </>}
       actions={<>
-        {typeof total === "number" ? <StatusBadge tone="info">{total.toLocaleString()} matching record{total === 1 ? "" : "s"}</StatusBadge> : null}
+        {typeof total === "number" ? <StatusBadge tone="info">{total.toLocaleString("en-KE")} matching record{total === 1 ? "" : "s"}</StatusBadge> : null}
         <StatusBadge tone={state === "ready" ? "success" : state === "loading" || endpointMissing ? "warning" : "danger"}>{state === "ready" ? "Live backend data" : state === "loading" ? "Loading" : endpointMissing ? "Awaiting backend upgrade" : "Unavailable"}</StatusBadge>
       </>}
     />
@@ -303,7 +303,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
 
     <section className="nx-panel relative overflow-hidden">
       {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="flex items-center gap-3"><Skeleton className="h-12 flex-1" /><Skeleton className="hidden h-12 w-28 sm:block" /><Skeleton className="hidden h-12 w-16 md:block" /></div>)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
-      {paginated && state === "ready" ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><span className="freshness-dot" data-state="ready" aria-hidden="true" />Page {page}{typeof total === "number" ? ` · ${total.toLocaleString()} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
+      {paginated && state === "ready" ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><span className="freshness-dot" data-state="ready" aria-hidden="true" />Page {page}{typeof total === "number" ? ` · ${total.toLocaleString("en-KE")} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
     </section>
   </div>;
 }

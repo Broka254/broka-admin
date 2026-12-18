@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Chip, DeltaChip, MetricCard, Panel, ProgressBar, Ring, Segmented, StatTile } from "@/components/intelligence/visuals";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { InfoTip } from "@/components/ui/tooltip";
 import type { Pulse } from "@/lib/api/intelligence-schemas";
 import { formatKES } from "@/lib/format";
-import { formatCount, formatDuration, formatMinutes, formatPctValue, formatUnitValue, greetingFor, relativeTime, type GoodDirection } from "@/lib/intelligence";
+import { formatCount, formatDuration, formatMinutes, formatPctValue, formatUnitValue, greetingFor, type GoodDirection } from "@/lib/intelligence";
 import { formatLocalDate } from "@/lib/utils";
 
 export type PulseWindow = "7" | "30";
@@ -138,13 +139,13 @@ export function PulseHero({ pulse, adminName, range, onRangeChange, status }: {
               <Sparkles size={10} aria-hidden="true" />
               Command Centre
             </span>
-            {pulse ? <span className="text-[10.5px] text-slate-400">Updated {relativeTime(pulse.generated_at)}</span> : null}
+            {pulse ? <span className="text-[10.5px] text-slate-400"><RelativeTime iso={pulse.generated_at} prefix="Updated " /></span> : null}
           </div>
           <h1 id="pulse-hero-title" className="mt-3.5 font-display text-3xl font-bold tracking-[-0.045em] text-white sm:text-[2.3rem]">
             {now ? greetingFor(now) : "Welcome back"}, {adminName}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300/80">
-            <span className="inline-flex items-center gap-1.5"><Clock3 size={12} className="text-[#a895ff]" aria-hidden="true" />{now ? `${formatLocalDate(now)} · ${now.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : "\u00a0"}</span>
+            <span className="inline-flex items-center gap-1.5"><Clock3 size={12} className="text-[#a895ff]" aria-hidden="true" />{now ? `${formatLocalDate(now)} · ${now.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })}` : "\u00a0"}</span>
             <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
             <span>{range === "7" ? "7-day window" : "30-day window"}</span>
             <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />

@@ -496,14 +496,14 @@ export function CommunicationFormDialog({
                     {previewResult.allowed ? "Current Audience Preview" : "Audience Exceeds Maximum"}
                   </span>
                   <span className="text-slate-400 text-[11px]">
-                    Kind: {previewResult.kind} &bull; Max allowed: {previewResult.max_audience.toLocaleString()}
+                    Kind: {previewResult.kind} &bull; Max allowed: {previewResult.max_audience.toLocaleString("en-KE")}
                   </span>
                   <span className="text-slate-500 text-[10px] block">
                     Informational only. The backend revalidates this definition and its limits at publication.
                   </span>
                 </div>
                 <StatusBadge tone={previewResult.allowed ? "success" : "warning"}>
-                  {previewResult.count.toLocaleString()} recipients
+                  {previewResult.count.toLocaleString("en-KE")} recipients
                 </StatusBadge>
               </div>
             )}

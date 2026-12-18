@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ComplaintDrawer } from "@/components/complaints/complaint-drawer";
 import { Chip, DataFreshness, DeltaChip, PageHeader, Panel, StatTile } from "@/components/intelligence/visuals";
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { isEndpointMissing, useAdminResource } from "@/hooks/use-admin-resource";
 import { buildFeedbackParams, COMPLAINT_PAGE_SIZE, complaintQueue, complaintSort, type ComplaintQueue } from "@/hooks/use-complaints";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -20,7 +21,6 @@ import {
   feedbackStatusMeta,
   formatCount,
   formatDuration,
-  relativeTime,
   slaSummary,
 } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
@@ -105,7 +105,7 @@ function Row({ item, onOpen, active }: { item: FeedbackAdminItem; onOpen: () => 
         </span>
         <span className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
           <span className={cn("text-[11px] font-semibold tabular-nums", sla.overdue ? "text-rose-300" : sla.tone === "warning" ? "text-amber-200" : "text-slate-400")}>{sla.label}</span>
-          <span className="flex items-center gap-2 text-[11px] text-slate-500"><StatusBadge tone={status.tone}>{status.label}</StatusBadge>{relativeTime(item.created_at)}</span>
+          <span className="flex items-center gap-2 text-[11px] text-slate-500"><StatusBadge tone={status.tone}>{status.label}</StatusBadge><RelativeTime iso={item.created_at} /></span>
         </span>
       </button>
     </li>

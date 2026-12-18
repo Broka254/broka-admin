@@ -6,11 +6,12 @@ import Link from "next/link";
 import { buildAlerts } from "@/components/dashboard/command-center";
 import { Panel } from "@/components/intelligence/visuals";
 import { ResourceState, StatusBadge } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { useAdminAlerts } from "@/hooks/use-alerts";
 import { isEndpointMissing } from "@/hooks/use-admin-resource";
 import type { AdminResourcePayloads, AdminAlert } from "@/lib/api/schemas";
 import type { Pulse } from "@/lib/api/intelligence-schemas";
-import { formatCount, formatDuration, relativeTime } from "@/lib/intelligence";
+import { formatCount, formatDuration } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
 
 type Snapshot = AdminResourcePayloads["opsSnapshot"];
@@ -130,7 +131,7 @@ export function OperationsAndRisk({ snapshot, health, pulse, snapshotState, heal
                     <li key={alert.id} className="flex items-start justify-between gap-2 rounded-lg border border-white/[0.055] bg-black/20 px-2.5 py-2 transition hover:border-[#8b75ff]/25">
                       <div className="min-w-0">
                         <p className="truncate text-[11px] font-semibold text-slate-200">{alert.title}</p>
-                        <p className="mt-0.5 text-[10px] text-slate-600">{relativeTime(alert.created_at)} · {alert.status}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-600"><RelativeTime iso={alert.created_at} /> · {alert.status}</p>
                       </div>
                       <StatusBadge tone={SEVERITY_TONE[alert.severity]}>{alert.severity}</StatusBadge>
                     </li>

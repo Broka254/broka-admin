@@ -3,6 +3,7 @@
 import { Activity, AlertCircle, Cpu, RefreshCw, X } from "lucide-react";
 import { useAdminWorkerDiagnostics } from "@/hooks/use-admin-resource";
 import { StatusBadge } from "@/components/ui/primitives";
+import { formatDateTime } from "@/lib/format";
 
 interface WorkerDiagnosticsDialogProps {
   isOpen: boolean;
@@ -145,7 +146,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
                     <span className="text-[10px] text-slate-500 uppercase block">Last Pass At</span>
-                    <span className="text-xs text-slate-300">{lastPass.last_pass_at ? new Date(lastPass.last_pass_at).toLocaleString() : "No pass yet"}</span>
+                    <span className="text-xs text-slate-300">{lastPass.last_pass_at ? formatDateTime(lastPass.last_pass_at) : "No pass yet"}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 uppercase block">Duration</span>
@@ -172,7 +173,7 @@ export function WorkerDiagnosticsDialog({ isOpen, onClose }: WorkerDiagnosticsDi
             </section>
 
             <div className="text-[11px] text-slate-500 flex items-center justify-between pt-2">
-              <span>Report generated at: {data?.generated_at ? new Date(data.generated_at).toLocaleString() : "Unknown"}</span>
+              <span>Report generated at: {data?.generated_at ? formatDateTime(data.generated_at) : "Unknown"}</span>
               <span className="text-slate-400">Durable backlog; process-local last-pass counters</span>
             </div>
           </div>

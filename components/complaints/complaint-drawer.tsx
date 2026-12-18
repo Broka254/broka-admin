@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 
 import { Chip } from "@/components/intelligence/visuals";
 import { ResourceState } from "@/components/ui/primitives";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { useAdminDetail } from "@/hooks/use-admin-resource";
 import { REPLY_TEMPLATES, useTriageFeedback } from "@/hooks/use-complaints";
 import type { FeedbackAdminItem, FeedbackDetail, FeedbackStatus } from "@/lib/api/intelligence-schemas";
@@ -19,7 +20,6 @@ import {
   humanizeKey,
   isOpenFeedback,
   notificationOutcome,
-  relativeTime,
   slaSummary,
 } from "@/lib/intelligence";
 import { cn } from "@/lib/utils";
@@ -149,7 +149,7 @@ function Composer({ item, onSaved }: { item: FeedbackAdminItem; onSaved: (messag
       <div className="spectrum-line mb-3" aria-hidden="true" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={replyId} className="text-xs font-semibold text-slate-100">Reply to the reporter</label>
-        <span className={cn("font-mono text-[10px] tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString()} / {REPLY_LIMIT.toLocaleString()}</span>
+        <span className={cn("font-mono text-[10px] tabular-nums", reply.length > REPLY_LIMIT ? "text-rose-300" : "text-slate-500")}>{reply.length.toLocaleString("en-KE")} / {REPLY_LIMIT.toLocaleString("en-KE")}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Reply templates">
         {REPLY_TEMPLATES.map((template) => (
@@ -258,7 +258,7 @@ export function ComplaintDrawer({ id, preview, onClose }: { id: string; preview?
               {item ? <span className="font-mono text-[11px] text-slate-500">{feedbackReference(item.id)}</span> : null}
             </div>
             <h2 id={titleId} className="mt-2 text-lg font-semibold leading-snug text-white">{item?.subject ?? "Loading…"}</h2>
-            {item && sla ? <p className="mt-1 text-xs text-slate-400">Filed {relativeTime(item.created_at)} · <span className={sla.overdue ? "font-semibold text-rose-300" : sla.tone === "warning" ? "text-amber-200" : "text-slate-300"}>{sla.label}</span> · {feedbackStatusMeta(item.status).label}</p> : null}
+            {item && sla ? <p className="mt-1 text-xs text-slate-400">Filed <RelativeTime iso={item.created_at} /> · <span className={sla.overdue ? "font-semibold text-rose-300" : sla.tone === "warning" ? "text-amber-200" : "text-slate-300"}>{sla.label}</span> · {feedbackStatusMeta(item.status).label}</p> : null}
           </div>
           <button ref={closeRef} type="button" onClick={onClose} className="focus-ring rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-white" aria-label="Close"><X size={18} aria-hidden="true" /></button>
           <div className="spectrum-line absolute inset-x-0 bottom-0" aria-hidden="true" />

@@ -34,6 +34,7 @@ import { StatusBadge } from "@/components/ui/primitives";
 import type { CommunicationOut, RecipientOut } from "@/lib/api/schemas";
 import { eligibleRecipientIds, recipientStatusLabel, toggleRetrySelection } from "@/lib/communications/recipients";
 import { IdempotencyKeyLedger, operationFingerprint } from "@/lib/communications/idempotency";
+import { formatDateTime, formatTimeOnly } from "@/lib/format";
 import { ConsequentialActionDialog, type ConsequentialActionType } from "./consequential-action-dialog";
 import { DeliveryEvidenceGrid } from "./delivery-evidence";
 import { IncidentLifecycleNotice } from "./incident-lifecycle-notice";
@@ -354,36 +355,36 @@ export function CommunicationDetailDialog({
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Created At</span>
-                      <span className="text-slate-300">{new Date(comm.created_at).toLocaleString()}</span>
+                      <span className="text-slate-300">{formatDateTime(comm.created_at)}</span>
                     </div>
                     {comm.scheduled_at && (
                       <div className="flex justify-between">
                         <span className="text-slate-400">Scheduled At</span>
-                        <span className="text-cyan-300">{new Date(comm.scheduled_at).toLocaleString()}</span>
+                        <span className="text-cyan-300">{formatDateTime(comm.scheduled_at)}</span>
                       </div>
                     )}
                     {comm.published_at && (
                       <div className="flex justify-between">
                         <span className="text-slate-400">Published At</span>
-                        <span className="text-emerald-300">{new Date(comm.published_at).toLocaleString()}</span>
+                        <span className="text-emerald-300">{formatDateTime(comm.published_at)}</span>
                       </div>
                     )}
                     {comm.completed_at && (
                       <div className="flex justify-between">
                         <span className="text-slate-400">Completed At</span>
-                        <span className="text-slate-300">{new Date(comm.completed_at).toLocaleString()}</span>
+                        <span className="text-slate-300">{formatDateTime(comm.completed_at)}</span>
                       </div>
                     )}
                     {comm.cancelled_at && (
                       <div className="flex justify-between">
                         <span className="text-slate-400">Cancelled At</span>
-                        <span className="text-amber-300">{new Date(comm.cancelled_at).toLocaleString()}</span>
+                        <span className="text-amber-300">{formatDateTime(comm.cancelled_at)}</span>
                       </div>
                     )}
                     {comm.expires_at && (
                       <div className="flex justify-between">
                         <span className="text-slate-400">Expires At</span>
-                        <span className="text-slate-300">{new Date(comm.expires_at).toLocaleString()}</span>
+                        <span className="text-slate-300">{formatDateTime(comm.expires_at)}</span>
                       </div>
                     )}
                   </div>
@@ -524,10 +525,10 @@ export function CommunicationDetailDialog({
                               </td>
                               <td className="py-2.5 px-3 font-mono">{r.attempt_count}</td>
                               <td className="py-2.5 px-3 text-slate-400">
-                                {r.last_attempt_at ? new Date(r.last_attempt_at).toLocaleTimeString() : "—"}
+                                {r.last_attempt_at ? formatTimeOnly(r.last_attempt_at) : "—"}
                               </td>
                               <td className="py-2.5 px-3 text-slate-400">
-                                {r.read_at ? new Date(r.read_at).toLocaleTimeString() : "—"}
+                                {r.read_at ? formatTimeOnly(r.read_at) : "—"}
                               </td>
                               <td className="py-2.5 px-3 text-slate-400">
                                 {r.failure_category ? (

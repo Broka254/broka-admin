@@ -17,6 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    pool: "vmThreads",
     setupFiles: ["./tests/vitest/setup.ts"],
     include: ["tests/vitest/**/*.test.{ts,tsx}"],
     clearMocks: true,

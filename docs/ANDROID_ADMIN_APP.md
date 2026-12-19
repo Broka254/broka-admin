@@ -44,15 +44,15 @@ To point a local build at a non-production dashboard: `./gradlew :app:assembleDe
 
 ## GitHub Actions APK workflow
 
-`.github/workflows/build-admin-apk.yml` is manual-only (`workflow_dispatch`), main-branch only:
+`.github/workflows/build-admin-apk.yml` runs automatically whenever **BROKA Admin CI** finishes successfully on `main` (`workflow_run`), and also supports manual dispatch (`workflow_dispatch`, defaulting to `release`):
 
-1. A `require-main` job fails immediately when dispatched from any branch other than `main`.
-2. In `release` mode the dashboard pipeline (`pnpm test`, `typecheck`, `lint`, `build`) runs before packaging, mirroring `ci.yml`. Debug mode is explicitly a debug-only build and skips that gate; it is for early device testing only.
-3. The release job decodes the signing keystore into `$RUNNER_TEMP/broka-admin-signing` from `BROKA_ADMIN_KEYSTORE_B64`, builds with `assembleRelease`, verifies the APK (`aapt2` application ID check + `apksigner verify`), deletes the temporary signing files in an `always()` step, and uploads the artifact as `broka-admin.apk` with 30-day retention. Gradle wrapper verification and Gradle/dependency caching (keyed on the checked-in Gradle and dependency configuration files) are enabled via `setup-java`'s Gradle cache.
+1. A `require-main` job fails immediately if triggered from any branch other than `main` or after a non-passing CI run.
+2. Manual `release` dispatches re-run the dashboard pipeline (`pnpm test`, `typecheck`, `lint`, `build`) before packaging; `workflow_run` builds rely on the exact validated commit SHA from `BROKA Admin CI`. Manual `debug` dispatches skip that gate for fast device testing.
+3. In `release` mode, the job verifies all four signing secrets exist, decodes the signing keystore into `$RUNNER_TEMP/broka-admin-signing` from `BROKA_ADMIN_KEYSTORE_B64`, builds with `assembleRelease`, verifies the APK (`aapt2` application ID check, `apksigner verify`, and compiled `DASHBOARD_URL`), deletes the temporary signing files in an `always()` step, and uploads `broka-admin-release.apk` (or `broka-admin-debug.apk` in debug mode) as an artifact with 30-day retention. Gradle wrapper verification and Gradle/dependency caching are enabled via `setup-java`'s Gradle cache.
 
-To run it: repository **Actions → BROKA Admin Android APK → Run workflow**, choose branch `main` and `build_mode` (`debug` or `release`). Download `broka-admin.apk` from the run's **Artifacts** section, unzip it locally if needed, then install it on the device (enable "Install unknown apps" for your file manager or use `adb install broka-admin.apk`).
+To run it manually: repository **Actions → BROKA Admin Android APK → Run workflow**, choose branch `main` and `build_mode` (`release` or `debug`). Download the APK artifact from the run's **Artifacts** section, unzip it locally if needed, then install it on the device (enable "Install unknown apps" for your file manager or use `adb install broka-admin-release.apk`).
 
-The workflow never deploys anything to Railway and does not publish to releases.
+The workflow never deploys anything to Railway and does not publish to GitHub Releases.
 
 ## Signing
 

@@ -1470,6 +1470,82 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
 .deck-stagger > *:nth-child(8) { animation-delay: 300ms; }
 .deck-stagger > *:nth-child(n + 9) { animation-delay: 340ms; }
 
+/* ── Communications list cards: smooth stagger & hover highlights ───────── */
+@keyframes nx-comm-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+}
+.nx-comm-card {
+  --comm-rgb: 148 123 255;
+  animation: nx-comm-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: min(calc(var(--stagger-index, 0) * 45ms), 480ms);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+.nx-comm-card[data-accent="cyan"] { --comm-rgb: 0 212 255; }
+.nx-comm-card[data-accent="amber"] { --comm-rgb: 245 158 11; }
+.nx-comm-card[data-accent="rose"] { --comm-rgb: 239 68 68; }
+.nx-comm-card[data-accent="emerald"] { --comm-rgb: 34 197 94; }
+.nx-comm-card::after {
+  content: "";
+  position: absolute;
+  inset: 14px auto 14px 0;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg, rgb(var(--comm-rgb) / 0.25), rgb(var(--comm-rgb) / 0.95), rgb(var(--comm-rgb) / 0.25));
+  box-shadow: 0 0 14px rgb(var(--comm-rgb) / 0.65);
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.nx-comm-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--comm-rgb) / 0.48);
+  background:
+    radial-gradient(90% 120% at 0% 50%, rgb(var(--comm-rgb) / 0.14), transparent 58%),
+    radial-gradient(70% 100% at 100% 0%, rgb(var(--nexus-violet-rgb) / 0.1), transparent 62%),
+    linear-gradient(155deg, rgb(22 29 54 / 0.92), rgb(8 11 22 / 0.98));
+  box-shadow:
+    0 22px 48px -18px rgb(0 0 0 / 0.62),
+    0 0 32px -10px rgb(var(--comm-rgb) / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.nx-comm-card:hover::after {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.nx-comm-card-cta {
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+.nx-comm-card:hover .nx-comm-card-cta {
+  border-color: rgb(var(--comm-rgb) / 0.45);
+  background: rgb(var(--comm-rgb) / 0.16);
+  color: #fff;
+  box-shadow: 0 0 18px -6px rgb(var(--comm-rgb) / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-comm-card { animation: none !important; transition: border-color 150ms ease, background 150ms ease !important; }
+  .nx-comm-card:hover { transform: none !important; }
+  .nx-comm-card::after { transition: opacity 150ms ease !important; transform: scaleY(1) !important; }
+}
+
 /* A light pass that crosses a surface and rests between sweeps. It is an
    element (<span className="beam" aria-hidden="true" />), never a pseudo of
    the surface itself, so it can sit inside any relative container. */

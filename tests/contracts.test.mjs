@@ -171,6 +171,24 @@ test("Railway deployment is isolated in a manual-only main-branch workflow", asy
   assert.match(source, /environment secrets on the\s+production environment/, "workflow must document environment-secret configuration");
 });
 
+test("Android APK workflow builds release APKs after main CI succeeds and on manual dispatch", async () => {
+  const { source, workflow } = await readWorkflow("build-admin-apk.yml");
+  assert.deepEqual(Object.keys(workflow.on), ["workflow_run", "workflow_dispatch"]);
+  assert.deepEqual(workflow.on.workflow_run.workflows, ["BROKA Admin CI"]);
+  assert.deepEqual(workflow.on.workflow_run.types, ["completed"]);
+  assert.deepEqual(workflow.on.workflow_run.branches, ["main"]);
+  assert.equal(workflow.on.workflow_dispatch.inputs.build_mode.default, "release");
+
+  const buildJob = workflow.jobs["build-apk"];
+  assert.ok(buildJob, "build-apk job must exist");
+  assert.match(buildJob.env.BUILD_MODE, /release/);
+  assert.doesNotMatch(source, /actions\/checkout@v7|pnpm\/action-setup@v6|actions\/setup-node@v7|actions\/setup-java@v6/);
+
+  const uploadStep = buildJob.steps.find((step) => step.uses === "actions/upload-artifact@v4");
+  assert.ok(uploadStep, "APK workflow must upload the built APK artifact");
+  assert.equal(uploadStep.with.path, "broka-admin-${{ env.BUILD_MODE }}.apk");
+});
+
 test("Broka design system keeps the public-site visual anchors", async () => {
   const system = await readFile(resolve(root, "docs/DESIGN_SYSTEM.md"), "utf8");
   for (const token of ["#05060d", "#8b75ff", "#54d7e9", "#dbb75d"]) assert.match(system, new RegExp(token.replace("#", "\\#")));

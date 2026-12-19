@@ -122,6 +122,27 @@ describe("communications page states", () => {
     expect(screen.queryByText(/incident resolved/i)).not.toBeInTheDocument();
     expect(screen.queryByText("COMPLETED", { selector: "span" })).not.toBeInTheDocument();
   });
+
+  it("renders staggered animation indices and accent attributes on list cards", () => {
+    const items: CommunicationOut[] = [
+      { ...communication, id: "comm-1", communication_type: "maintenance", severity: "normal" },
+      { ...communication, id: "comm-2", communication_type: "incident", severity: "critical" },
+      { ...communication, id: "comm-3", communication_type: "product_update", severity: "normal" },
+    ];
+    communicationsMock.mockReturnValue(result({
+      data: { items, total: 3, limit: 15, offset: 0 },
+    }));
+
+    render(<CommunicationsPage />);
+    const cards = screen.getAllByTestId("communication-list-item");
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveAttribute("data-accent", "cyan");
+    expect(cards[0]).toHaveStyle({ "--stagger-index": "0" });
+    expect(cards[1]).toHaveAttribute("data-accent", "rose");
+    expect(cards[1]).toHaveStyle({ "--stagger-index": "1" });
+    expect(cards[2]).toHaveAttribute("data-accent", "violet");
+    expect(cards[2]).toHaveStyle({ "--stagger-index": "2" });
+  });
 });
 
 describe("communications server query changes", () => {

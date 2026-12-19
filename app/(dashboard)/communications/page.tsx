@@ -316,19 +316,47 @@ export default function CommunicationsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="deck-stagger grid gap-3">
-            {items.map((item) => (
-              <div
+          <div
+            key={`${page}-${statusFilter}-${typeFilter}-${severityFilter}-${debouncedSearch}`}
+            className="grid gap-3"
+          >
+            {items.map((item, index) => {
+              const accent =
+                item.severity === "critical"
+                  ? "rose"
+                  : item.severity === "high" || item.communication_type === "incident"
+                    ? "amber"
+                    : item.communication_type === "maintenance"
+                      ? "cyan"
+                      : item.communication_type === "product_update"
+                        ? "violet"
+                        : "emerald";
+              const titleHoverClass =
+                accent === "rose"
+                  ? "group-hover:text-rose-200"
+                  : accent === "amber"
+                    ? "group-hover:text-amber-200"
+                    : accent === "cyan"
+                      ? "group-hover:text-[#7ceeff]"
+                      : accent === "emerald"
+                        ? "group-hover:text-emerald-200"
+                        : "group-hover:text-[#c9beff]";
+              return (
+              <article
                 key={item.id}
                 onClick={() => setSelectedCommId(item.id)}
-                className="group nx-panel relative cursor-pointer overflow-hidden p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[#8b75ff]/40 hover:shadow-[0_22px_50px_rgba(0,0,0,0.35)] sm:p-5"
+                data-accent={accent}
+                data-testid="communication-list-item"
+                style={{ ["--stagger-index" as string]: index }}
+                className="nx-comm-card group nx-panel relative cursor-pointer overflow-hidden p-4 sm:p-5"
               >
-                <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/45 to-transparent" aria-hidden="true" />
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8b75ff]/45 to-transparent transition-opacity duration-200 group-hover:via-[#00D4FF]/70 group-hover:opacity-100" aria-hidden="true" />
+                <span className="pointer-events-none absolute -left-24 -top-24 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgb(var(--comm-rgb)/0.16),transparent_68%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+                <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   {/* Left Column: Badges & Content */}
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                      <span className="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium text-slate-300 transition-colors duration-200 group-hover:border-white/20 group-hover:bg-white/[0.06]">
                         {getTypeIcon(item.communication_type)}
                         <span className="capitalize">{item.communication_type.replace("_", " ")}</span>
                       </span>
@@ -344,10 +372,10 @@ export default function CommunicationsPage() {
                     </div>
 
                     <div>
-                      <h3 className="font-display text-base font-semibold text-white group-hover:text-[#a895ff] transition">
+                      <h3 className={`font-display text-base font-semibold text-white transition-colors duration-200 ${titleHoverClass}`}>
                         {item.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-400 leading-relaxed font-sans">
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-400 leading-relaxed font-sans transition-colors duration-200 group-hover:text-slate-300">
                         {item.body}
                       </p>
                     </div>
@@ -394,15 +422,16 @@ export default function CommunicationsPage() {
                         e.stopPropagation();
                         setSelectedCommId(item.id);
                       }}
-                      className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-[#8b75ff]/20 hover:text-white transition"
+                      className="nx-comm-card-cta focus-ring flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200"
                     >
-                      <Eye size={13} />
+                      <Eye size={13} className="transition-transform duration-200 group-hover:scale-110" />
                       View Details &amp; Ledger
                     </button>
                   </div>
                 </div>
-              </div>
-            ))}
+              </article>
+              );
+            })}
           </div>
 
           {/* Pagination Controls */}

@@ -384,6 +384,7 @@ export const FeedbackAdminItemSchema = z.object({
   body: z.string(),
   related_listing_id: maybeStr,
   related_deal_id: maybeStr,
+  related_store_id: maybeStr,
   related_user_id: maybeStr,
   status: z.string(),
   admin_response: maybeStr,
@@ -433,6 +434,10 @@ export type FeedbackStats = z.infer<typeof FeedbackStatsSchema>;
 export const FeedbackDetailSchema = FeedbackAdminItemSchema.extend({
   related_listing: z.object({
     id: z.string(), name: maybeStr, status: maybeStr, category: maybeStr, price: maybeNum, seller_id: maybeStr,
+  }).nullable(),
+  related_store: z.object({
+    id: z.string(), name: z.string(), slug: z.string(), owner_id: z.string(),
+    is_active: z.boolean(), store_type: z.string(),
   }).nullable(),
   related_user: z.object({
     id: z.string(), name: maybeStr, phone: maybeStr, trust_score: num, is_flagged: z.boolean(),

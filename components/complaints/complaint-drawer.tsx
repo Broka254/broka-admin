@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, CheckCircle2, ExternalLink, Flag, MessageSquareWarning, Package, Send, ShieldAlert, Smartphone, UserRound, X } from "lucide-react";
+import { BellRing, CheckCircle2, ExternalLink, Flag, MessageSquareWarning, Package, Send, ShieldAlert, Smartphone, Store as StoreIcon, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
@@ -67,8 +67,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Related({ detail }: { detail: FeedbackDetail }) {
-  const { related_listing: listing, related_user: user, related_deal: deal } = detail;
-  if (!listing && !user && !deal && !detail.related_listing_id && !detail.related_user_id && !detail.related_deal_id) return null;
+  const { related_listing: listing, related_store: store, related_user: user, related_deal: deal } = detail;
+  if (!listing && !store && !user && !deal && !detail.related_listing_id && !detail.related_store_id && !detail.related_user_id && !detail.related_deal_id) return null;
   return (
     <Section title="What it is about">
       <div className="space-y-3">
@@ -82,6 +82,16 @@ function Related({ detail }: { detail: FeedbackDetail }) {
             {detail.related_listing_id ? <Link href={`/listings/${encodeURIComponent(detail.related_listing_id)}`} className="focus-ring shrink-0 text-[11px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">Open</Link> : null}
           </div>
         ) : null}
+        {store || detail.related_store_id ? (
+          <div className="flex items-start gap-3">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-violet-200" aria-hidden="true"><StoreIcon size={14} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-white">{store?.name ?? "Reported store"}</p>
+              <p className="text-[11px] text-slate-500">{[store?.slug ? `/store/${store.slug}` : null, store?.store_type === "virtual" ? "Online store" : "Physical store", store?.is_active === false ? "Paused" : null].filter(Boolean).join(" · ") || "Store details unavailable"}</p>
+            </div>
+            {detail.related_store_id ? <Link href={`/stores/${encodeURIComponent(detail.related_store_id)}`} className="focus-ring shrink-0 text-[11px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">Open store</Link> : null}
+          </div>
+        ) : null}
         {user || detail.related_user_id ? (
           <div className="flex items-start gap-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-amber-200" aria-hidden="true"><ShieldAlert size={14} /></span>
@@ -91,7 +101,7 @@ function Related({ detail }: { detail: FeedbackDetail }) {
             </div>
             {detail.related_user_id ? (
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <Link href={`/users/${encodeURIComponent(detail.related_user_id)}`} className="focus-ring text-[11px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">Profile</Link>
+                <Link href={`/users/${encodeURIComponent(detail.related_user_id)}`} className="focus-ring text-[11px] font-semibold text-[#a895ff] hover:text-[#ded8ff]">{detail.related_store_id ? "Moderate owner" : "Profile"}</Link>
                 <Link href={`/complaints?about=${encodeURIComponent(detail.related_user_id)}&queue=all`} className="focus-ring text-[11px] font-semibold text-slate-400 hover:text-white">All about them</Link>
               </div>
             ) : null}

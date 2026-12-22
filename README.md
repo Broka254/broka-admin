@@ -60,8 +60,10 @@ instead of failing.
   app. Queues by first-reply deadline (urgent 4h, high 24h, normal 72h, low 5
   days), a case drawer with the reporter, the listing, user and deal it names,
   history, reply templates and a preview of the push the user receives. Saving
-  reports how many of the reporter's devices the push reached. The search box
-  also finds the reference the app shows the reporter (`#3F2A9C`).
+  reports how many of the reporter's devices the push reached. Store-owner
+  reports from the web storefront also show the store and link to the owner's
+  moderation profile, where restriction, suspension and reinstatement live.
+  The search box also finds the reference the app shows the reporter (`#3F2A9C`).
 - **Reports (`/reports`)**: the daily, weekly and monthly reports the backend
   writes when each period closes (EAT by default), a live preview of the period
   in progress, generation for any past period, and Markdown, CSV, print/PDF and a

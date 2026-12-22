@@ -142,6 +142,7 @@ export const feedbackItemFixture = {
   body: "He wanted M-Pesa to his own number before showing the phone.",
   related_listing_id: "listing-9",
   related_deal_id: null,
+  related_store_id: null,
   related_user_id: "user-7",
   status: "open",
   admin_response: null,
@@ -160,6 +161,7 @@ export const feedbackItemFixture = {
 export const feedbackDetailFixture = {
   ...feedbackItemFixture,
   related_listing: { id: "listing-9", name: "iPhone 13 128GB", status: "active", category: "phones", price: 65000, seller_id: "user-7" },
+  related_store: null,
   related_user: { id: "user-7", name: "Repeat Trader", phone: "+254700000007", trust_score: 40, is_flagged: false, complaints_against_total: 3, complaints_against_open: 2 },
   related_deal: null,
   reporter_history: { submissions: 2, complaints: 1 },

@@ -62,6 +62,25 @@ describe("ComplaintDrawer", () => {
     expect(within(dialog).getByRole("link", { name: "Call +254700000001" })).toHaveAttribute("href", "tel:+254700000001");
   });
 
+  it("shows store context and a moderation link for a store-owner report", async () => {
+    const storePreview = FeedbackAdminItemSchema.parse({ ...feedbackItemFixture, related_store_id: "store-1" });
+    const storeDetail = {
+      ...feedbackDetailFixture,
+      related_store_id: "store-1",
+      related_store: {
+        id: "store-1", name: "Clanix Electronics", slug: "clanix-electronics", owner_id: "user-7",
+        is_active: true, store_type: "physical",
+      },
+    };
+    const { Wrapper } = setup((url) => (url.endsWith(`/admin/feedback/${storePreview.id}`) ? json(storeDetail) : undefined));
+    render(<ComplaintDrawer id={storePreview.id} preview={storePreview} onClose={() => undefined} />, { wrapper: Wrapper });
+
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText("Clanix Electronics")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Open store" })).toHaveAttribute("href", "/stores/store-1");
+    expect(within(dialog).getByRole("link", { name: "Moderate owner" })).toHaveAttribute("href", "/users/user-7");
+  });
+
   it("sends a templated reply with its status and reports where it was delivered", async () => {
     const { calls, Wrapper } = setup((url, init) => {
       if (init?.method === "PATCH") {

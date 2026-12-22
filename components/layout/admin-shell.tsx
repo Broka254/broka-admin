@@ -39,7 +39,7 @@ const JARVIS_ICONS: Record<JarvisSectionKey, NavEntry["icon"]> = {
 const navGroups: NavGroup[] = [
   { label: "Jarvis Mode", entries: JARVIS_SECTIONS.map((section) => ({ label: section.label, href: section.href, icon: JARVIS_ICONS[section.key] })) },
   { label: "Founder", entries: [{ label: "Command Center", href: "/", icon: LayoutDashboard }, { label: "Intelligence", href: "/intelligence", icon: Radar }, { label: "Growth", href: "/growth", icon: TrendingUp }, { label: "Market Intelligence", href: "/market", icon: Radar }, { label: "Reports", href: "/reports", icon: FileText }, { label: "Report Builder", href: "/reports/builder", icon: FileText }] },
-  { label: "Respond", entries: [{ label: "Complaints", href: "/complaints", icon: MessageSquareWarning, badge: "complaints" }, { label: "Email Reply", href: "/email-reply", icon: Mail }, { label: "Alert Centre", href: "/alerts", icon: Bell }] },
+  { label: "Respond", entries: [{ label: "Complaints", href: "/complaints", icon: MessageSquareWarning, badge: "complaints" }, { label: "Email Reply", href: "/email-reply", icon: Mail }, { label: "Notifications", href: "/notifications", icon: Megaphone }, { label: "Alert Centre", href: "/alerts", icon: Bell }] },
   { label: "Marketplace", entries: [{ label: "Listings", href: "/listings", icon: Store }, { label: "Deals", href: "/deals", icon: ClipboardList }, { label: "Stores", href: "/stores", icon: Store }] },
   { label: "Identity", entries: [{ label: "All Users", href: "/users", icon: Users }, { label: "Admins", href: "/users?type=admin", icon: Users }] },
   { label: "Trust & Safety", entries: [{ label: "Fraud", href: "/fraud", icon: ShieldAlert }, { label: "Disputes", href: "/disputes", icon: FileSearch }] },

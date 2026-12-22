@@ -80,7 +80,7 @@ const CONTEXTS: readonly Rule[] = [
     },
   },
   {
-    prefixes: ["/complaints", "/email-reply", "/communications", "/alerts"],
+    prefixes: ["/complaints", "/email-reply", "/notifications", "/communications", "/alerts"],
     context: {
       key: "trust",
       label: "Trust & Safety",

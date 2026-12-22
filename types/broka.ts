@@ -17,13 +17,15 @@ export type ApiResource =
   | "activityLive" | "activityEngagement" | "activityRetention" | "activityUsers" | "activityUserProfile"
   | "userModeration" | "commandCenter"
   | "operations" | "operationsAnomalies" | "reportBuilderCatalog" | "reportBuilderRuns" | "reportBuilderDefinitions" | "reportBuilderRunDetail"
-  | "zenoStatus" | "zenoBriefing" | "zenoConversations" | "zenoConversationDetail";
+  | "zenoStatus" | "zenoBriefing" | "zenoConversations" | "zenoConversationDetail"
+  | "notifications" | "notificationSenders" | "notificationDetail";
 
 export type StaticAdminResource = Exclude<
   ApiResource,
   "userDetail" | "dealDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats"
   | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "marketListingDetail"
   | "activityUserProfile" | "userModeration" | "reportBuilderRunDetail" | "zenoConversationDetail"
+  | "notificationDetail"
 >;
 
 export type AdminActionName = "flag" | "unflag" | "recompute-trust" | "promote-admin" | "resolve-fraud-event";

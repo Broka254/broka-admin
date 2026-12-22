@@ -54,6 +54,17 @@ import {
   AdminEmailSendOutSchema,
   EMAIL_ERROR_CODES,
 } from "@/lib/api/email-schemas";
+import {
+  EmailBroadcastInSchema,
+  NotificationBroadcastSchema,
+  NotificationPreviewInSchema,
+  NotificationPreviewOutSchema,
+  NotificationSenderSchema,
+  SenderOtpOutSchema,
+  SenderRequestInSchema,
+  SenderVerifyInSchema,
+  SmsBroadcastInSchema,
+} from "@/lib/api/notification-schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -269,6 +280,38 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     pattern: /^admin\/assistant\/ask$/,
     requestSchema: AskInSchema,
     responseSchema: AnswerSchema,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/preview$/,
+    requestSchema: NotificationPreviewInSchema,
+    responseSchema: NotificationPreviewOutSchema,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/sms$/,
+    requestSchema: SmsBroadcastInSchema,
+    responseSchema: NotificationBroadcastSchema,
+    requiresIdempotencyKey: true,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/email$/,
+    requestSchema: EmailBroadcastInSchema,
+    responseSchema: NotificationBroadcastSchema,
+    requiresIdempotencyKey: true,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/senders\/request$/,
+    requestSchema: SenderRequestInSchema,
+    responseSchema: SenderOtpOutSchema,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/senders\/verify$/,
+    requestSchema: SenderVerifyInSchema,
+    responseSchema: NotificationSenderSchema,
   },
   // Email Reply: one message to one address from the BROKA admin address. The
   // request schema is strict and names no sender, Reply-To or HTML, so none

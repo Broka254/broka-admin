@@ -6,7 +6,7 @@ import { parseAdminResource, AdminActionResultSchema, type AdminActionResult, ty
 import { ZodError } from "zod";
 
 export type { StaticAdminResource };
-export type DetailAdminResource = Extract<ApiResource, "userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats" | "reportDetail" | "feedbackDetail" | "marketListingDetail" | "reportBuilderRunDetail" | "zenoConversationDetail">;
+export type DetailAdminResource = Extract<ApiResource, "userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats" | "reportDetail" | "feedbackDetail" | "marketListingDetail" | "reportBuilderRunDetail" | "zenoConversationDetail" | "notificationDetail">;
 
 export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   summary: "/admin/summary",
@@ -32,6 +32,8 @@ export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   serviceHealth: "/admin/health/services",
   zenoActivity: "/admin/zeno/activity",
   communications: "/admin/communications",
+  notifications: "/admin/notifications",
+  notificationSenders: "/admin/notifications/senders",
   workerDiagnostics: "/admin/communications/diagnostics/worker",
   alerts: "/admin/alerts",
   revenue: "/admin/revenue",
@@ -88,6 +90,7 @@ const DETAIL_PATTERNS: Array<{ pattern: RegExp; resource: ApiResource }> = [
   { pattern: /^admin\/disputes\/([^/]+)$/, resource: "disputeDetail" },
   { pattern: /^admin\/stores\/([^/]+)$/, resource: "storeDetail" },
   { pattern: /^admin\/communications\/([^/]+)$/, resource: "communicationDetail" },
+  { pattern: /^admin\/notifications\/([^/]+)$/, resource: "notificationDetail" },
   { pattern: /^admin\/communications\/([^/]+)\/recipients$/, resource: "communicationRecipients" },
   { pattern: /^admin\/communications\/([^/]+)\/stats$/, resource: "communicationStats" },
   // Static paths under these prefixes (reports/preview, feedback/stats) are

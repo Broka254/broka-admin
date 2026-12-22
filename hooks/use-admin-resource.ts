@@ -29,6 +29,8 @@ const resourcePaths: Record<StaticAdminResource, string> = {
   serviceHealth: "admin/health/services",
   zenoActivity: "admin/zeno/activity",
   communications: "admin/communications",
+  notifications: "admin/notifications",
+  notificationSenders: "admin/notifications/senders",
   workerDiagnostics: "admin/communications/diagnostics/worker",
   alerts: "admin/alerts",
   revenue: "admin/revenue",
@@ -140,7 +142,7 @@ export function useAdminUsers(query: URLSearchParams, enabled = true) {
   });
 }
 
-const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail", string> = {
+const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail" | "notificationDetail", string> = {
   activityUserProfile: "admin/activity/users",
   userDetail: "admin/users",
   dealDetail: "admin/deals",
@@ -150,6 +152,7 @@ const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disp
   reportDetail: "admin/reports",
   feedbackDetail: "admin/feedback",
   reportBuilderRunDetail: "admin/report-builder/runs",
+  notificationDetail: "admin/notifications",
 };
 
 export function useAdminDetail<K extends keyof typeof DETAIL_PATHS>(resource: K, id: string, enabled = true) {

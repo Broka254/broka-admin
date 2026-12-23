@@ -1,45 +1,59 @@
+import type { z } from "zod";
+
 import { AdminRequestError } from "@/hooks/use-admin-resource";
 import {
-  NotificationPreviewInSchema,
-  NotificationPreviewOutSchema,
-  SenderOtpOutSchema,
-  SenderRequestInSchema,
-  SenderVerifyInSchema,
-  SmsBroadcastInSchema,
   EmailBroadcastInSchema,
   NotificationBroadcastSchema,
+  NotificationPreviewInSchema,
+  NotificationPreviewOutSchema,
   NotificationSenderSchema,
+  NotificationTestInSchema,
+  NotificationTestOutSchema,
+  RecipientLookupInSchema,
+  RecipientLookupOutSchema,
+  SenderOtpOutSchema,
+  SenderRemovedSchema,
+  SenderRequestInSchema,
+  SenderUpdateInSchema,
+  SenderVerifyInSchema,
+  SmsBroadcastInSchema,
   type EmailBroadcastIn,
+  type NotificationBroadcast,
   type NotificationPreviewIn,
   type NotificationPreviewOut,
-  type NotificationBroadcast,
+  type NotificationTestIn,
+  type NotificationTestOut,
+  type RecipientLookupIn,
+  type RecipientLookupOut,
   type SenderOtpOut,
   type SmsBroadcastIn,
 } from "@/lib/api/notification-schemas";
-import type { z } from "zod";
 
-async function post<T>(
+type Method = "POST" | "PATCH";
+
+async function send<T>(
+  method: Method,
   path: string,
   schema: z.ZodType<T>,
   body: unknown,
-  idempotencyKey?: string,
-  signal?: AbortSignal,
+  options: { idempotencyKey?: string; signal?: AbortSignal } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (idempotencyKey) headers["X-Idempotency-Key"] = idempotencyKey;
+  if (options.idempotencyKey) headers["X-Idempotency-Key"] = options.idempotencyKey;
   let response: Response;
   try {
     response = await fetch(`/api/broka/${path}`, {
-      method: "POST",
+      method,
       credentials: "same-origin",
       cache: "no-store",
       headers,
-      body: JSON.stringify(body),
-      signal,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new AdminRequestError(
-      "The dashboard could not reach the server. The request may not have been sent; retry with the same details.",
+      "The dashboard could not reach the server. Nothing may have been sent; retrying with the same details is safe.",
       0,
       "network",
     );
@@ -47,7 +61,7 @@ async function post<T>(
   const payload = await response.json().catch(() => ({})) as { message?: string; code?: string };
   if (!response.ok) {
     throw new AdminRequestError(
-      payload.message ?? "The notification request could not be completed.",
+      payload.message ?? "The request could not be completed.",
       response.status,
       payload.code,
     );
@@ -55,7 +69,7 @@ async function post<T>(
   const parsed = schema.safeParse(payload);
   if (!parsed.success) {
     throw new AdminRequestError(
-      "The server returned an unexpected notification response. Check its status before retrying.",
+      "The server answered in an unexpected shape. Check the notification history before retrying.",
       response.status,
       "invalid_response",
     );
@@ -63,53 +77,56 @@ async function post<T>(
   return parsed.data;
 }
 
-export function previewNotificationAudience(input: NotificationPreviewIn, signal?: AbortSignal) {
-  const parsed = NotificationPreviewInSchema.parse(input);
-  return post("admin/notifications/preview", NotificationPreviewOutSchema, parsed, undefined, signal);
+export function previewNotificationAudience(input: NotificationPreviewIn, signal?: AbortSignal): Promise<NotificationPreviewOut> {
+  return send("POST", "admin/notifications/preview", NotificationPreviewOutSchema, NotificationPreviewInSchema.parse(input), { signal });
 }
 
-export function sendSmsNotification(input: SmsBroadcastIn, idempotencyKey: string) {
-  const parsed = SmsBroadcastInSchema.parse(input);
-  return post("admin/notifications/sms", NotificationBroadcastSchema, parsed, idempotencyKey);
+export function lookupRecipients(input: RecipientLookupIn, signal?: AbortSignal): Promise<RecipientLookupOut> {
+  return send("POST", "admin/notifications/recipients/lookup", RecipientLookupOutSchema, RecipientLookupInSchema.parse(input), { signal });
 }
 
-export function sendEmailNotification(input: EmailBroadcastIn, idempotencyKey: string) {
-  const parsed = EmailBroadcastInSchema.parse(input);
-  return post("admin/notifications/email", NotificationBroadcastSchema, parsed, idempotencyKey);
+export function sendSmsNotification(input: SmsBroadcastIn, idempotencyKey: string): Promise<NotificationBroadcast> {
+  return send("POST", "admin/notifications/sms", NotificationBroadcastSchema, SmsBroadcastInSchema.parse(input), { idempotencyKey });
 }
 
-export function requestSenderEmail(input: { email: string }) {
-  const parsed = SenderRequestInSchema.parse(input);
-  return post("admin/notifications/senders/request", SenderOtpOutSchema, parsed);
+export function sendEmailNotification(input: EmailBroadcastIn, idempotencyKey: string): Promise<NotificationBroadcast> {
+  return send("POST", "admin/notifications/email", NotificationBroadcastSchema, EmailBroadcastInSchema.parse(input), { idempotencyKey });
 }
 
-export function verifySenderEmail(input: { email: string; code: string }) {
-  const parsed = SenderVerifyInSchema.parse(input);
-  return post("admin/notifications/senders/verify", NotificationSenderSchema, parsed);
+export function sendTestNotification(input: NotificationTestIn): Promise<NotificationTestOut> {
+  return send("POST", "admin/notifications/test", NotificationTestOutSchema, NotificationTestInSchema.parse(input));
 }
 
-export async function getNotification(id: string, signal?: AbortSignal): Promise<NotificationBroadcast> {
-  const response = await fetch(`/api/broka/admin/notifications/${encodeURIComponent(id)}`, {
-    credentials: "same-origin",
-    cache: "no-store",
-    signal,
-  });
-  const payload = await response.json().catch(() => ({})) as { message?: string; code?: string };
-  if (!response.ok) {
-    throw new AdminRequestError(payload.message ?? "Unable to load this notification.", response.status, payload.code);
-  }
-  const parsed = NotificationBroadcastSchema.safeParse(payload);
-  if (!parsed.success) {
-    throw new AdminRequestError("The server returned an unexpected notification response.", response.status, "invalid_response");
-  }
-  return parsed.data;
+export function cancelNotification(id: string): Promise<NotificationBroadcast> {
+  return send("POST", `admin/notifications/${encodeURIComponent(id)}/cancel`, NotificationBroadcastSchema, undefined);
+}
+
+export function requestSenderEmail(input: { email: string; display_name?: string }): Promise<SenderOtpOut> {
+  return send("POST", "admin/notifications/senders/request", SenderOtpOutSchema, SenderRequestInSchema.parse(input));
+}
+
+export function verifySenderEmail(input: { email: string; code: string; display_name?: string }) {
+  return send("POST", "admin/notifications/senders/verify", NotificationSenderSchema, SenderVerifyInSchema.parse(input));
+}
+
+export function renameSender(id: string, displayName: string | null) {
+  return send("PATCH", `admin/notifications/senders/${encodeURIComponent(id)}`, NotificationSenderSchema,
+    SenderUpdateInSchema.parse({ display_name: displayName }));
+}
+
+export function removeSender(id: string) {
+  return send("POST", `admin/notifications/senders/${encodeURIComponent(id)}/remove`, SenderRemovedSchema, undefined);
 }
 
 export type {
   EmailBroadcastIn,
+  NotificationBroadcast,
   NotificationPreviewIn,
   NotificationPreviewOut,
-  NotificationBroadcast,
+  NotificationTestIn,
+  NotificationTestOut,
+  RecipientLookupIn,
+  RecipientLookupOut,
   SenderOtpOut,
   SmsBroadcastIn,
 };

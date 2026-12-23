@@ -23,10 +23,24 @@ const copy = {
 };
 
 type DetailResource = keyof typeof copy;
-type UserAction = "flag" | "unflag" | "recompute-trust" | "promote-admin";
+type UserAction = "flag" | "unflag" | "recompute-trust" | "promote-admin" | "revoke-admin";
 
-const ACTION_LABELS: Record<UserAction, string> = { flag: "Flag user", unflag: "Clear flag", "recompute-trust": "Recompute trust", "promote-admin": "Promote to admin" };
-const REASON_REQUIRED: Record<UserAction, boolean> = { flag: true, unflag: false, "recompute-trust": false, "promote-admin": true };
+const ACTION_LABELS: Record<UserAction, string> = { flag: "Flag user", unflag: "Clear flag", "recompute-trust": "Recompute trust", "promote-admin": "Promote to admin", "revoke-admin": "Remove admin access" };
+const REASON_REQUIRED: Record<UserAction, boolean> = { flag: true, unflag: false, "recompute-trust": false, "promote-admin": true, "revoke-admin": true };
+
+// What can be done to this account now: an administrator can lose admin
+// access but not gain it again, anyone else the reverse; a flag is set or
+// cleared, never both offered.
+function availableActions(actions: string[], user: { is_admin: boolean; is_flagged: boolean } | undefined): UserAction[] {
+  const list = actions as UserAction[];
+  if (!user) return list;
+  return list.flatMap((action): UserAction[] => {
+    if (action === "promote-admin") return [user.is_admin ? "revoke-admin" : "promote-admin"];
+    if (action === "flag" && user.is_flagged) return [];
+    if (action === "unflag" && !user.is_flagged) return [];
+    return [action];
+  });
+}
 
 const RELATION_PATHS: Record<string, string> = {
   buyer_id: "users", seller_id: "users", owner_id: "users", user_id: "users", reporter_id: "users",
@@ -191,7 +205,7 @@ export function RecordDetail({ resource, resourceId }: { resource: DetailResourc
     {hasApiAction ? <section className="nx-panel relative border-rose-400/20 p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-rose-300/20 bg-rose-400/[0.08] text-rose-200"><ShieldAlert size={17} /></span><div><p className="text-sm font-semibold text-slate-100">Administrative action guard</p><p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">Actions are allowlisted, reason-gated where required, confirmed, sent idempotently through the server-only FastAPI boundary, and recorded in the audit log. The backend remains authoritative.</p></div></div>
-        <button onClick={() => { setConfirmation(""); setReason(""); setSelectedAction("flag"); setOpen(true); setStatus("idle"); setMessage(""); setAttempt(null); }} className="focus-ring inline-flex w-fit items-center gap-2 rounded-lg border border-rose-300/25 bg-rose-400/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20"><CircleAlert size={14} />Open action panel</button>
+        <button onClick={() => { setConfirmation(""); setReason(""); setSelectedAction(availableActions(config.actions ?? [], user)[0] ?? "flag"); setOpen(true); setStatus("idle"); setMessage(""); setAttempt(null); }} className="focus-ring inline-flex w-fit items-center gap-2 rounded-lg border border-rose-300/25 bg-rose-400/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20"><CircleAlert size={14} />Open action panel</button>
       </div>
       {status === "success" && message ? <p className="mt-3 inline-flex items-center gap-2 text-xs text-emerald-200"><BadgeCheck size={13} />{message}</p> : null}
       {status === "error" && message && !open ? <p className="mt-3 text-xs text-rose-200">{message}</p> : null}
@@ -205,7 +219,7 @@ export function RecordDetail({ resource, resourceId }: { resource: DetailResourc
         </div>
         <p className="mt-1 text-xs text-slate-500">Target user {resourceId}. This is written to the audit log with your admin id, reason and request id.</p>
         <label className="mt-4 block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Action
-          <select value={selectedAction} onChange={(event) => setSelectedAction(event.target.value as UserAction)} className="mt-2 w-full rounded-lg border border-white/[0.08] bg-black/30 p-3 text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]">{(config.actions ?? []).map((action) => <option key={action} value={action}>{ACTION_LABELS[action as UserAction]}</option>)}</select>
+          <select value={selectedAction} onChange={(event) => setSelectedAction(event.target.value as UserAction)} className="mt-2 w-full rounded-lg border border-white/[0.08] bg-black/30 p-3 text-xs font-semibold text-slate-200 outline-none [&>option]:bg-[#0b0e1a]">{availableActions(config.actions ?? [], user).map((action) => <option key={action} value={action}>{ACTION_LABELS[action]}</option>)}</select>
         </label>
         <label className="mt-3 block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{REASON_REQUIRED[selectedAction] ? "Reason (required)" : "Reason (optional)"}
           <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} maxLength={500} placeholder="Why is this action being taken?" className="mt-2 w-full rounded-lg border border-white/[0.08] bg-black/30 p-3 text-xs text-slate-200 placeholder:text-slate-600" />

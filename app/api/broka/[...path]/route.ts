@@ -56,12 +56,19 @@ import {
 } from "@/lib/api/email-schemas";
 import {
   EmailBroadcastInSchema,
+  NOTIFICATION_ERROR_CODES,
   NotificationBroadcastSchema,
   NotificationPreviewInSchema,
   NotificationPreviewOutSchema,
   NotificationSenderSchema,
+  NotificationTestInSchema,
+  NotificationTestOutSchema,
+  RecipientLookupInSchema,
+  RecipientLookupOutSchema,
   SenderOtpOutSchema,
+  SenderRemovedSchema,
   SenderRequestInSchema,
+  SenderUpdateInSchema,
   SenderVerifyInSchema,
   SmsBroadcastInSchema,
 } from "@/lib/api/notification-schemas";
@@ -108,6 +115,9 @@ type MutationOperation = {
 };
 
 const EMAIL_ERROR_CODE_SET: ReadonlySet<string> = new Set(EMAIL_ERROR_CODES);
+const NOTIFICATION_ERROR_CODE_SET: ReadonlySet<string> = new Set(NOTIFICATION_ERROR_CODES);
+// A broadcast or sender id: the backend's UUID strings.
+const NOTIFICATION_ID = "[A-Za-z0-9-]{1,64}";
 
 const MUTATION_OPERATIONS: MutationOperation[] = [
   {
@@ -281,11 +291,29 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     requestSchema: AskInSchema,
     responseSchema: AnswerSchema,
   },
+  // Administrator SMS and email broadcasts (backend api/domains/admin_notifications).
+  // Contacts travel in these bodies, never in a URL. Queuing a broadcast
+  // requires a key: a retry after a lost answer must never queue it twice.
   {
     method: "POST",
     pattern: /^admin\/notifications\/preview$/,
     requestSchema: NotificationPreviewInSchema,
     responseSchema: NotificationPreviewOutSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/recipients\/lookup$/,
+    requestSchema: RecipientLookupInSchema,
+    responseSchema: RecipientLookupOutSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/notifications\/test$/,
+    requestSchema: NotificationTestInSchema,
+    responseSchema: NotificationTestOutSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
   },
   {
     method: "POST",
@@ -293,6 +321,7 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     requestSchema: SmsBroadcastInSchema,
     responseSchema: NotificationBroadcastSchema,
     requiresIdempotencyKey: true,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
   },
   {
     method: "POST",
@@ -300,18 +329,42 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     requestSchema: EmailBroadcastInSchema,
     responseSchema: NotificationBroadcastSchema,
     requiresIdempotencyKey: true,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/notifications/${NOTIFICATION_ID}/cancel$`),
+    requestSchema: null,
+    responseSchema: NotificationBroadcastSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
   },
   {
     method: "POST",
     pattern: /^admin\/notifications\/senders\/request$/,
     requestSchema: SenderRequestInSchema,
     responseSchema: SenderOtpOutSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
   },
   {
     method: "POST",
     pattern: /^admin\/notifications\/senders\/verify$/,
     requestSchema: SenderVerifyInSchema,
     responseSchema: NotificationSenderSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  {
+    method: "PATCH",
+    pattern: new RegExp(`^admin/notifications/senders/${NOTIFICATION_ID}$`),
+    requestSchema: SenderUpdateInSchema,
+    responseSchema: NotificationSenderSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  {
+    method: "POST",
+    pattern: new RegExp(`^admin/notifications/senders/${NOTIFICATION_ID}/remove$`),
+    requestSchema: null,
+    responseSchema: SenderRemovedSchema,
+    relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
   },
   // Email Reply: one message to one address from the BROKA admin address. The
   // request schema is strict and names no sender, Reply-To or HTML, so none
@@ -344,6 +397,16 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     errorPolicy: "zeno",
   },
 ];
+
+// FastAPI's own 422 is {"detail": [{"msg": ...}, ...]}. Its first message is
+// written for people ("Value error, The subject must be a single line"); the
+// rejected input itself (each item's "input") is never passed on.
+function validationMessage(detail: unknown): string | undefined {
+  if (!Array.isArray(detail) || detail.length === 0) return undefined;
+  const first = detail[0] as { msg?: unknown } | null;
+  if (!first || typeof first.msg !== "string") return undefined;
+  return first.msg.replace(/^Value error, /, "").slice(0, 300);
+}
 
 function findMutationOperation(method: string, pathWithoutLeadingSlash: string): MutationOperation | null {
   return MUTATION_OPERATIONS.find(
@@ -613,11 +676,16 @@ async function handleMutation(
       if (upstream.status < 500 || operation.relayErrorCodes) {
         try {
           const errJson = (await upstream.json()) as { detail?: unknown; message?: unknown; code?: unknown };
-          const detail = errJson.detail || errJson.message;
-          const listed = typeof errJson.code === "string" && operation.relayErrorCodes?.has(errJson.code);
+          // The code is in the body (Email Reply) or in X-Error-Code (the
+          // notification routes, whose bodies are FastAPI's {"detail"}).
+          const headerCode = upstream.headers.get("x-error-code")?.trim();
+          const bodyCode = typeof errJson.code === "string" ? errJson.code : undefined;
+          const code = bodyCode ?? headerCode;
+          const listed = Boolean(code && operation.relayErrorCodes?.has(code));
+          const detail = validationMessage(errJson.detail) ?? (errJson.detail || errJson.message);
           if (typeof detail === "string" && detail.trim() !== "" && (upstream.status < 500 || listed)) {
             upstreamErrDetail = detail.trim().slice(0, 300);
-            if (listed) relayedCode = errJson.code as string;
+            if (listed) relayedCode = code;
           }
         } catch {
           upstreamErrDetail = undefined;

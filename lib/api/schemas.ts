@@ -28,7 +28,9 @@ import {
 import { OperationsAnomaliesSchema, OperationsSchema } from "@/lib/api/operations-schemas";
 import {
   NotificationBroadcastSchema,
+  NotificationConfigSchema,
   NotificationListSchema,
+  NotificationRecipientsSchema,
   NotificationSenderListSchema,
 } from "@/lib/api/notification-schemas";
 import { CatalogSchema, DefinitionListSchema, RunDetailSchema, RunListSchema } from "@/lib/api/report-builder-schemas";
@@ -1240,6 +1242,7 @@ export const AdminResourceSchemas = {
   serviceHealth: ServiceHealthSchema, zenoActivity: ZenoActivitySchema, userDetail: AdminUserDetailSchema, dealDetail: AdminDealDetailSchema,
   communications: CommunicationListSchema, workerDiagnostics: WorkerDiagnosticsSchema, communicationDetail: CommunicationDetailSchema,
   notifications: NotificationListSchema, notificationSenders: NotificationSenderListSchema, notificationDetail: NotificationBroadcastSchema,
+  notificationConfig: NotificationConfigSchema, notificationRecipients: NotificationRecipientsSchema,
   communicationRecipients: RecipientPageSchema, communicationStats: CommunicationStatsSchema,
   alerts: AlertListResponseSchema, revenue: RevenueResponseSchema, timeseries: TimeseriesResponseSchema,
   activityLive: ActivityLiveSchema, activityEngagement: ActivityEngagementSchema,

@@ -6,7 +6,7 @@ import { parseAdminResource, AdminActionResultSchema, type AdminActionResult, ty
 import { ZodError } from "zod";
 
 export type { StaticAdminResource };
-export type DetailAdminResource = Extract<ApiResource, "userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats" | "reportDetail" | "feedbackDetail" | "marketListingDetail" | "reportBuilderRunDetail" | "zenoConversationDetail" | "notificationDetail">;
+export type DetailAdminResource = Extract<ApiResource, "userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats" | "reportDetail" | "feedbackDetail" | "marketListingDetail" | "reportBuilderRunDetail" | "zenoConversationDetail" | "notificationDetail" | "notificationRecipients">;
 
 export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   summary: "/admin/summary",
@@ -34,6 +34,7 @@ export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   communications: "/admin/communications",
   notifications: "/admin/notifications",
   notificationSenders: "/admin/notifications/senders",
+  notificationConfig: "/admin/notifications/config",
   workerDiagnostics: "/admin/communications/diagnostics/worker",
   alerts: "/admin/alerts",
   revenue: "/admin/revenue",
@@ -90,7 +91,10 @@ const DETAIL_PATTERNS: Array<{ pattern: RegExp; resource: ApiResource }> = [
   { pattern: /^admin\/disputes\/([^/]+)$/, resource: "disputeDetail" },
   { pattern: /^admin\/stores\/([^/]+)$/, resource: "storeDetail" },
   { pattern: /^admin\/communications\/([^/]+)$/, resource: "communicationDetail" },
-  { pattern: /^admin\/notifications\/([^/]+)$/, resource: "notificationDetail" },
+  // Static paths under admin/notifications (config, senders) resolve from
+  // RESOURCE_BY_PATH first; broadcast ids are UUIDs.
+  { pattern: /^admin\/notifications\/([A-Za-z0-9-]+)$/, resource: "notificationDetail" },
+  { pattern: /^admin\/notifications\/([A-Za-z0-9-]+)\/recipients$/, resource: "notificationRecipients" },
   { pattern: /^admin\/communications\/([^/]+)\/recipients$/, resource: "communicationRecipients" },
   { pattern: /^admin\/communications\/([^/]+)\/stats$/, resource: "communicationStats" },
   // Static paths under these prefixes (reports/preview, feedback/stats) are
@@ -184,6 +188,9 @@ export const USER_ACTIONS: Record<string, AdminAction> = {
   unflag: { path: "/admin/users/{user_id}/unflag", method: "POST", reasonRequired: false },
   "recompute-trust": { path: "/admin/users/{user_id}/recompute-trust", method: "POST", reasonRequired: false },
   "promote-admin": { path: "/admin/users/{user_id}/promote-admin", method: "POST", reasonRequired: true },
+  // Offboarding: the backend refuses the caller's own access and the last
+  // administrator's.
+  "revoke-admin": { path: "/admin/users/{user_id}/revoke-admin", method: "POST", reasonRequired: true },
 };
 
 export const FRAUD_EVENT_ACTIONS: Record<string, AdminAction> = {

@@ -63,7 +63,7 @@ const workspaces: Record<string, WorkspaceDefinition> = {
     title: "Stores", eyebrow: "Marketplace operations", endpoint: "/admin/stores", resource: "stores",
     description: "Store directory backed by the store table. Soft-deleted stores are excluded unless explicitly requested.",
     missing: "Admin store enumeration is unavailable.",
-    filters: [{ kind: "search", param: "search", placeholder: "Filter by store name or slug" }, { kind: "select", param: "include_deleted", label: "Deleted", options: [ALL, { value: "true", label: "Include deleted" }] }],
+    filters: [{ kind: "search", param: "search", placeholder: "Filter by store name or slug" }, { kind: "select", param: "deleted", label: "Deleted", options: [{ value: "all", label: "Live stores" }, { value: "true", label: "Deleted only" }] }],
   },
   users: {
     title: "All Users", eyebrow: "Identity & access", endpoint: "/admin/users", resource: "users",

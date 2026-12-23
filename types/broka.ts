@@ -18,17 +18,17 @@ export type ApiResource =
   | "userModeration" | "commandCenter"
   | "operations" | "operationsAnomalies" | "reportBuilderCatalog" | "reportBuilderRuns" | "reportBuilderDefinitions" | "reportBuilderRunDetail"
   | "zenoStatus" | "zenoBriefing" | "zenoConversations" | "zenoConversationDetail"
-  | "notifications" | "notificationSenders" | "notificationDetail";
+  | "notifications" | "notificationSenders" | "notificationDetail" | "notificationConfig" | "notificationRecipients";
 
 export type StaticAdminResource = Exclude<
   ApiResource,
   "userDetail" | "dealDetail" | "communicationDetail" | "communicationRecipients" | "communicationStats"
   | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "marketListingDetail"
   | "activityUserProfile" | "userModeration" | "reportBuilderRunDetail" | "zenoConversationDetail"
-  | "notificationDetail"
+  | "notificationDetail" | "notificationRecipients"
 >;
 
-export type AdminActionName = "flag" | "unflag" | "recompute-trust" | "promote-admin" | "resolve-fraud-event";
+export type AdminActionName = "flag" | "unflag" | "recompute-trust" | "promote-admin" | "revoke-admin" | "resolve-fraud-event";
 
 export type ApiAvailability = "available" | "not-configured" | "not-documented" | "unauthorized" | "forbidden" | "unavailable";
 export type ResourceAvailability = { resource: ApiResource; availability: ApiAvailability; detail: string };

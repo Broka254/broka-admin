@@ -1452,7 +1452,12 @@ a.gauge-card:hover { border-color: rgb(139 117 255 / 0.4); transform: translateY
 }
 
 /* ── Motion language ────────────────────────────────────────────────────── */
-.deck-enter { animation: aurora-deck-in 520ms var(--aurora-ease) both; }
+/* backwards, not both: a filled transform animation makes the page wrapper
+   the containing block of every position:fixed overlay inside it, so drawers
+   and dialogs were laid out inside the page area (under the header, as tall
+   as the page) instead of over the viewport. The end state is the element's
+   own style either way. */
+.deck-enter { animation: aurora-deck-in 520ms var(--aurora-ease) backwards; }
 @keyframes aurora-deck-in {
   from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(5px); }
   to { opacity: 1; transform: none; filter: none; }

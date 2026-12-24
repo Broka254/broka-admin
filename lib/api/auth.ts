@@ -43,6 +43,13 @@ export async function fetchAdminIdentity(accessToken: string) {
   return asAdminIdentity(await parseUnknownJson(response));
 }
 
+// True only when the API itself refused the credential (invalid, expired or
+// revoked). A 5xx, 429, timeout or network failure is temporary: callers must
+// never end the session or clear cookies for it.
+export function isRefreshRejected(error: unknown): boolean {
+  return error instanceof BrokaApiError && (error.status === 400 || error.status === 401 || error.status === 403);
+}
+
 // One refresh per refresh token at a time. A dashboard page fires several
 // reads at once; when the access token expires they all get a 401 together,
 // and each used to spend the same refresh token. The backend rotates a
@@ -51,12 +58,21 @@ export async function fetchAdminIdentity(accessToken: string) {
 // a rotated-away token, a 401, and a cleared session: the administrator was
 // signed out by their own dashboard. Concurrent callers now share one call,
 // and its result is kept for a few seconds for requests that just missed it.
+// Kept on globalThis because Next.js can bundle separate route handlers into
+// separate module instances; they still run in one Node process and must
+// share the same in-flight refresh.
 const REFRESH_REUSE_MS = 10_000;
-const refreshes = new Map<string, Promise<TokenEnvelope>>();
+const globalForRefresh = globalThis as typeof globalThis & {
+  __brokaAdminRefreshes?: Map<string, Promise<TokenEnvelope>>;
+};
+const refreshes = (globalForRefresh.__brokaAdminRefreshes ??= new Map<string, Promise<TokenEnvelope>>());
 
 async function requestRefresh(refreshToken: string): Promise<TokenEnvelope> {
   const response = await upstreamFetch("/auth/token/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: refreshToken }) });
-  if (!response.ok) throw new BrokaApiError(publicErrorMessage(response), response.status, "unauthorized");
+  if (!response.ok) {
+    const rejected = response.status === 400 || response.status === 401 || response.status === 403;
+    throw new BrokaApiError(publicErrorMessage(response), response.status, rejected ? "unauthorized" : "upstream");
+  }
   return extractTokenEnvelope(await parseUnknownJson(response));
 }
 

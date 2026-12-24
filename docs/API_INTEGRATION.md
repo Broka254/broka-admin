@@ -55,9 +55,11 @@ Proxy rules added with these routes:
 - Mutations forward only the validated body. The browser's query string is no
   longer appended to the upstream URL.
 - An upstream `204` passes through as an empty `204`.
-- When only the refresh cookie is left, the proxy refreshes before calling the
-  API; a refused refresh token expires both cookies with their original
-  attributes.
+- When the access cookie is missing or its JWT is near expiry, the server
+  refreshes up front (shared across parallel requests). A refused refresh token
+  (`400`/`401`/`403`) expires both cookies with their original attributes; a
+  temporary refresh or upstream failure returns `503` and keeps both cookies so
+  a retry can succeed.
 
 ## Administrative writes
 
@@ -187,7 +189,7 @@ configured and verified manually.
 
 ## Known operational notes
 
-- Middleware authorization calls to `/auth/me` and `/auth/token/refresh` are bounded at 5 seconds; timeouts fail closed to the login screen instead of holding the request open.
+- Middleware authorization calls to `/auth/me` and `/auth/token/refresh` are bounded at 5 seconds. Timeouts, network errors and `5xx` responses fail closed without rendering protected content: the browser gets a retryable `503` page and its session cookies are left intact. Only a genuine token refusal (refresh rejected or `/auth/me` returning `401`/`404` after renewal, or a non-admin `403`/`is_admin=false`) redirects to `/login`. Workspace screens that receive a proxy `401` verify `/api/auth/me` once before redirecting, retrying in place when the session is still valid.
 - `commission_earned_kes` (and the ops snapshot commission figures) are recognized commission on `released` deals — not proof of reconciled bank cash. `/admin/finance-integrity` exposes the real reconciliation checks.
 - `ledger-integrity.balanced` is true by construction; `escrow_integrity_ok` and `negative_escrow_deals` are the assertions that can fail.
 - Process-local counters (AI savings, event metrics) are labelled `scope: process_local`, `durability: none` in both backend responses and UI.

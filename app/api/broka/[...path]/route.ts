@@ -5,7 +5,7 @@ import { refreshAccessToken } from "@/lib/api/auth";
 import { hasDotSegment, isSafeAdminPath, isStreamPath, resourceForPath, validateAdminResource } from "@/lib/api/admin";
 import { BrokaApiError, parseUnknownJson, publicErrorMessage, upstreamFetch, upstreamStream } from "@/lib/api/client";
 import { expireSessionCookies } from "@/lib/auth/cookies";
-import { applyRefreshedCookies, readSessionTokens, type RefreshedTokens } from "@/lib/auth/session-tokens";
+import { applyRefreshedCookies, readSessionTokens, type RefreshedTokens, type SessionTokens } from "@/lib/auth/session-tokens";
 import { readBoundedJsonBody } from "@/lib/http/bounded-body";
 import { requireSameOrigin } from "@/lib/security/csrf";
 import {
@@ -80,6 +80,24 @@ const MAX_PAYLOAD_BYTES = 512 * 1024; // 512KB
 
 function clearSession(response: NextResponse) {
   return expireSessionCookies(response);
+}
+
+function missingAccessResponse(session: SessionTokens, id: string) {
+  // A refresh cookie is still held but its renewal failed temporarily
+  // (timeout, network, 429 or 5xx). That is not a 401: answering 401 here
+  // made callers believe the session had ended even though every cookie
+  // was still valid. Keep cookies and report a retryable 503 instead.
+  if (session.refreshToken && !session.refreshRejected) {
+    return NextResponse.json(
+      { code: "backend_unavailable", message: "Unable to renew your session right now. Your sign-in has been kept; please retry shortly.", request_id: id },
+      { status: 503, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } },
+    );
+  }
+  const response = NextResponse.json(
+    { code: "unauthorized", message: "Authentication required.", request_id: id },
+    { status: 401, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } },
+  );
+  return session.refreshRejected ? clearSession(response) : response;
 }
 
 function requestId(request: Request) {
@@ -429,13 +447,7 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
   if (isStreamPath(requestedPath.slice(1))) {
     const session = await readSessionTokens();
     const accessToken = session.accessToken;
-    if (!accessToken) {
-      const response = NextResponse.json(
-        { code: "unauthorized", message: "Authentication required.", request_id: id },
-        { status: 401, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } }
-      );
-      return session.refreshRejected ? clearSession(response) : response;
-    }
+    if (!accessToken) return missingAccessResponse(session, id);
     const sourceUrl = new URL(request.url);
     const upstreamPath = `${requestedPath}${sourceUrl.search}`;
     const forwardHeaders: Record<string, string> = { "X-Request-ID": id };
@@ -493,13 +505,7 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
   const session = await readSessionTokens();
   let accessToken = session.accessToken;
   const refreshToken = session.refreshToken;
-  if (!accessToken) {
-    const response = NextResponse.json(
-      { code: "unauthorized", message: "Authentication required.", request_id: id },
-      { status: 401, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } }
-    );
-    return session.refreshRejected ? clearSession(response) : response;
-  }
+  if (!accessToken) return missingAccessResponse(session, id);
 
   const upstreamPath = `${requestedPath}${upstreamSearch}`;
   try {
@@ -615,13 +621,7 @@ async function handleMutation(
   const session = await readSessionTokens();
   let accessToken = session.accessToken;
   const refreshToken = session.refreshToken;
-  if (!accessToken) {
-    const response = NextResponse.json(
-      { code: "unauthorized", message: "Authentication required.", request_id: id },
-      { status: 401, headers: { "X-Request-ID": id, "Cache-Control": "no-store" } }
-    );
-    return session.refreshRejected ? clearSession(response) : response;
-  }
+  if (!accessToken) return missingAccessResponse(session, id);
 
   const upstreamHeaders: Record<string, string> = {
     "X-Request-ID": id,

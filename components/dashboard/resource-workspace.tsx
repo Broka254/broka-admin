@@ -1,10 +1,11 @@
 "use client";
 
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useRouter, useSearchParams } from "next/navigation";
+import { checkAdminSession } from "@/lib/auth/client-session";
 
 import { AdminRequestError, useAdminResource, useAdminUsers } from "@/hooks/use-admin-resource";
 import { Chip, DataFreshness, PageHeader } from "@/components/intelligence/visuals";
@@ -214,8 +215,44 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
   const usersQuery = useAdminUsers(query, isUsers);
   const queryState = isUsers ? usersQuery : resourceQuery;
   const error = queryState.error instanceof AdminRequestError ? queryState.error : null;
+  const refetch = queryState.refetch;
+  const errorStatus = error?.status;
+  const slugKey = slug.join("/");
+  const queryString = query.toString();
+  // At most one automatic recovery per query per 30s: never loop redirects.
+  const lastRecovery = useRef<{ signature: string; at: number } | null>(null);
+  const [checkingSession, setCheckingSession] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
 
-  useEffect(() => { if (error?.status === 401) router.replace("/login?reason=session"); }, [error?.status, router]);
+  useEffect(() => {
+    if (errorStatus !== 401) return;
+    const signature = `${slugKey}:${queryString}`;
+    const now = Date.now();
+    if (lastRecovery.current?.signature === signature && now - lastRecovery.current.at < 30_000) return;
+    lastRecovery.current = { signature, at: now };
+
+    let cancelled = false;
+    setCheckingSession(true);
+    setRecoveryMessage(null);
+    void checkAdminSession().then((status) => {
+      if (cancelled) return;
+      setCheckingSession(false);
+      if (status === "active") {
+        // A parallel request already renewed the cookies (or this read saw a
+        // stale token). Reload in place instead of signing the admin out.
+        setRecoveryMessage(null);
+        void refetch();
+      } else if (status === "expired") {
+        // /api/auth/me confirmed the token was refused and cleared cookies.
+        router.replace("/login?reason=session");
+      } else if (status === "forbidden") {
+        setRecoveryMessage("Your BROKA account is not authorized for this resource.");
+      } else {
+        setRecoveryMessage("We could not verify your session because the server is busy. Your sign-in is still active — try again.");
+      }
+    });
+    return () => { cancelled = true; };
+  }, [errorStatus, slugKey, queryString, refetch, router]);
 
   function setParams(updates: Record<string, string | null>) {
     const next = new URLSearchParams(searchParams.toString());
@@ -266,7 +303,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
 
   const state = queryState.isLoading ? "loading" : error?.status === 401 ? "unauthorized" : error?.status === 403 ? "forbidden" : error ? "error" : "ready";
   const endpointMissing = error?.status === 404;
-  const stateMessage = state === "loading" ? "Loading backend data" : state === "unauthorized" ? "Your session has expired. Returning to sign in…" : state === "forbidden" ? "Your BROKA account is not authorized for this resource." : state === "error" ? (endpointMissing ? "This workspace needs the upgraded backend — the live API does not expose this endpoint yet (HTTP 404). It activates automatically after the backend upgrade." : error?.message ?? "Unable to load this BROKA resource") : "";
+  const stateMessage = state === "loading" ? "Loading backend data" : state === "unauthorized" ? (recoveryMessage ?? (checkingSession ? "Checking your session…" : "We could not load this data with the current sign-in. Your session has been kept — try again.")) : state === "forbidden" ? "Your BROKA account is not authorized for this resource." : state === "error" ? (endpointMissing ? "This workspace needs the upgraded backend — the live API does not expose this endpoint yet (HTTP 404). It activates automatically after the backend upgrade." : error?.message ?? "Unable to load this BROKA resource") : "";
   const data = isUsers ? usersQuery.data?.rows : resourceQuery.data;
   const usersTotal = usersQuery.data?.total;
   const total: number | undefined = isUsers ? usersTotal ?? undefined : (resourceQuery.data as { total?: number } | undefined)?.total;
@@ -302,7 +339,7 @@ export function ResourceWorkspace({ slug }: { slug: string[] }) {
     <FilterToolbar definition={definition} params={params} onSet={setParam} onSetMany={setParams} />
 
     <section className="nx-panel relative overflow-hidden">
-      {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="flex items-center gap-3"><Skeleton className="h-12 flex-1" /><Skeleton className="hidden h-12 w-28 sm:block" /><Skeleton className="hidden h-12 w-16 md:block" /></div>)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
+      {state === "loading" ? <div className="space-y-2 p-4" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="flex items-center gap-3"><Skeleton className="h-12 flex-1" /><Skeleton className="hidden h-12 w-28 sm:block" /><Skeleton className="hidden h-12 w-16 md:block" /></div>)}</div> : state !== "ready" || !data ? <div className="p-5"><ResourceState state={endpointMissing ? "unavailable" : state === "ready" ? "loading" : state} message={stateMessage} action={state === "error" || state === "unauthorized" ? <button type="button" onClick={() => { lastRecovery.current = null; setRecoveryMessage(null); void refetch(); }} className="deck-button focus-ring rounded-lg px-4 py-2 text-xs">Try again</button> : undefined} /></div> : empty ? <div className="p-5"><ResourceState state="empty" message="No records match the current backend filters." /></div> : isUsers ? <UsersTable users={usersQuery.data?.rows ?? []} /> : <ValidatedResourceView resource={definition.resource} data={data} />}
       {paginated && state === "ready" ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><span className="freshness-dot" data-state="ready" aria-hidden="true" />Page {page}{typeof total === "number" ? ` · ${total.toLocaleString("en-KE")} total` : isUsers ? " · filtered total unavailable" : ""}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => setParam("page", String(page - 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Previous</button><button disabled={!hasNext} onClick={() => setParam("page", String(page + 1))} className="focus-ring rounded-lg border border-white/[0.08] px-3 py-1.5 font-semibold text-slate-300 transition hover:border-[#8b75ff]/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button></div></div> : null}
     </section>
   </div>;

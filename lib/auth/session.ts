@@ -1,22 +1,41 @@
 import "server-only";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { fetchAdminIdentity } from "@/lib/api/auth";
-import { ACCESS_COOKIE, BrokaApiError } from "@/lib/api/client";
+import { fetchAdminIdentity, isRefreshRejected, refreshAccessToken } from "@/lib/api/auth";
+import { BrokaApiError } from "@/lib/api/client";
+import { readSessionTokens } from "@/lib/auth/session-tokens";
 import type { AdminIdentity } from "@/types/broka";
 
 export const getAdminSession = cache(async (): Promise<AdminIdentity | null> => {
-  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-  if (!token) return null;
+  const session = await readSessionTokens();
+  if (!session.accessToken) {
+    if (!session.refreshToken || session.refreshRejected) return null;
+    // A refresh token is still held, but renewal failed temporarily. Sending
+    // the administrator to sign in here would discard a recoverable session.
+    throw new BrokaApiError("Unable to verify your session right now. Please retry shortly.", 503, "network");
+  }
 
   try {
-    return await fetchAdminIdentity(token);
+    return await fetchAdminIdentity(session.accessToken);
   } catch (error) {
-    if (error instanceof BrokaApiError) return null;
-    return null;
+    if (!(error instanceof BrokaApiError) || error.status !== 401) {
+      if (error instanceof BrokaApiError && error.status === 403) return null;
+      // Network timeouts and 5xx responses are temporary: render the
+      // retryable error boundary rather than pretending the session ended.
+      throw error;
+    }
+  }
+
+  if (!session.refreshToken || session.refreshed) return null;
+  try {
+    const tokens = await refreshAccessToken(session.refreshToken);
+    return await fetchAdminIdentity(tokens.accessToken);
+  } catch (error) {
+    if (isRefreshRejected(error)) return null;
+    if (error instanceof BrokaApiError && (error.status === 401 || error.status === 403)) return null;
+    throw error;
   }
 });
 

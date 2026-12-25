@@ -26,9 +26,12 @@ The application uses:
 
 - `POST /auth/login` with the verified `phone` and `password` request body;
 - `GET /auth/me` to require `is_admin === true` before rendering protected routes;
-- `POST /auth/token/refresh` when the access token is rejected, and up front
-  when only the 14-day refresh cookie is left (the 8-hour access cookie has
-  expired). Parallel requests share one refresh;
+- `POST /auth/token/refresh` when the access token is rejected or its JWT is
+  near expiry (backend access tokens last 15 minutes while cookies last
+  longer), and up front when only the 14-day refresh cookie is left. Parallel
+  requests share one refresh, and only an explicit token refusal ends the
+  session — timeouts and `5xx` responses return a retryable `503` with cookies
+  intact;
 - `POST /auth/token/revoke` at logout; and
 - an allowlisted server-side proxy for verified `/admin/*` reads and supported
   communications mutations.

@@ -1,4 +1,26 @@
 import { z } from "zod";
+import {
+  DeliverySummarySchema,
+  IntelligenceHistoricalSchema,
+  IntelligenceWorkspaceSchema,
+  IntegrationHealthSchema,
+  MarketplaceConversationThreadSchema,
+  MarketplaceConversationsSchema,
+  OperationsJobsSchema,
+} from "@/lib/api/phase4-schemas";
+import {
+  AdminAuthStatusSchema,
+  AdminSessionsSchema,
+  GovernanceAdministratorsSchema,
+  GovernanceApprovalsSchema,
+  GovernancePermissionCatalogSchema,
+  GovernanceRolesSchema,
+  GovernanceSecuritySettingsSchema,
+  AdminSearchResponseSchema,
+  UiPreferencesOutSchema,
+  PlatformConfigOutSchema,
+  NotificationPrefsOutSchema,
+} from "@/lib/api/governance-schemas";
 
 import {
   CategoriesResponseSchema,
@@ -40,6 +62,19 @@ import {
   ZenoConversationListSchema,
   ZenoStatusSchema,
 } from "@/lib/api/jarvis-schemas";
+import {
+  EscrowProviderAdminSchema,
+  EscrowProvidersListResponseSchema,
+  FeaturedListResponseSchema,
+  InvestigateSearchResponseSchema,
+  MarketplaceListingDetailResponseSchema,
+  MarketplaceListingsResponseSchema,
+  MarketplaceOrderDetailSchema,
+  MarketplaceOrdersResponseSchema,
+  MarketplaceStoreDetailResponseSchema,
+  MarketplaceStoresResponseSchema,
+  RepeatOffendersResponseSchema,
+} from "@/lib/api/marketplace-schemas";
 
 const nullableString = z.string().nullable();
 const isoDate = nullableString;
@@ -109,6 +144,10 @@ export const AdminActionResultSchema = z.object({
   ok: z.boolean().optional(), changed: z.boolean().optional(), already_flagged: z.boolean().optional(),
   user_id: z.string().optional(), trust_score: z.number().optional(), trust_band: z.string().optional(),
   is_admin: z.boolean().optional(), id: z.string().optional(), resolved: z.boolean().optional(),
+  // Administrator promotion/offboarding is staged for two-person approval:
+  // a 202 carries the pending envelope, never a completed change.
+  approval_required: z.boolean().optional(), approval: z.unknown().optional(), message: z.string().optional(),
+  already_admin: z.boolean().optional(), already_revoked: z.boolean().optional(),
 }).passthrough();
 export type AdminActionResult = z.infer<typeof AdminActionResultSchema>;
 
@@ -673,6 +712,16 @@ export const AlertSchema = z.object({
   acknowledged_by: z.string().nullable().optional(),
   resolved_at: z.string().nullable().optional(),
   meta: z.record(z.string(), z.unknown()).nullable().optional(),
+  // Phase 4 (spec 4.6) fields — optional so pre-Phase-4 payloads and test
+  // fixtures without them still validate; the upgraded API always sends them.
+  source: z.string().optional(),
+  first_detected_at: z.string().nullable().optional(),
+  last_detected_at: z.string().nullable().optional(),
+  occurrence_count: z.number().int().nonnegative().optional(),
+  assigned_to: z.string().nullable().optional(),
+  assigned_to_name: z.string().nullable().optional(),
+  resolution_notes: z.string().nullable().optional(),
+  escalated_at: z.string().nullable().optional(),
 });
 export type AdminAlert = z.infer<typeof AlertSchema>;
 
@@ -1287,9 +1336,55 @@ export const AdminResourceSchemas = {
   zenoBriefing: ZenoBriefingSchema,
   zenoConversations: ZenoConversationListSchema,
   zenoConversationDetail: ZenoConversationDetailSchema,
+  adminAuthStatus: AdminAuthStatusSchema,
+  adminAuthSessions: AdminSessionsSchema,
+  governanceAdministrators: GovernanceAdministratorsSchema,
+  governanceRoles: GovernanceRolesSchema,
+  governancePermissionsCatalog: GovernancePermissionCatalogSchema,
+  governanceSecuritySettings: GovernanceSecuritySettingsSchema,
+  governanceApprovals: GovernanceApprovalsSchema,
+  marketplaceStores: MarketplaceStoresResponseSchema,
+  marketplaceStoreDetail: MarketplaceStoreDetailResponseSchema,
+  marketplaceListings: MarketplaceListingsResponseSchema,
+  marketplaceListingDetail: MarketplaceListingDetailResponseSchema,
+  marketplaceFeatured: FeaturedListResponseSchema,
+  marketplaceOrders: MarketplaceOrdersResponseSchema,
+  marketplaceOrderDetail: MarketplaceOrderDetailSchema,
+  marketplaceRepeatOffenders: RepeatOffendersResponseSchema,
+  marketplaceInvestigate: InvestigateSearchResponseSchema,
+  escrowProviders: EscrowProvidersListResponseSchema,
+  escrowProviderDetail: EscrowProviderAdminSchema,
+  adminGlobalSearch: AdminSearchResponseSchema,
+  governanceUiPreferences: UiPreferencesOutSchema,
+  governancePlatformConfig: PlatformConfigOutSchema,
+  governanceNotificationPrefs: NotificationPrefsOutSchema,
+  intelligenceWorkspace: IntelligenceWorkspaceSchema,
+  intelligenceHistorical: IntelligenceHistoricalSchema,
+  integrationHealth: IntegrationHealthSchema,
+  operationsJobs: OperationsJobsSchema,
+  deliverySummary: DeliverySummarySchema,
+  marketplaceConversations: MarketplaceConversationsSchema,
+  marketplaceConversationThread: MarketplaceConversationThreadSchema,
 } as const;
 
 export type AdminResourcePayloads = { [K in keyof typeof AdminResourceSchemas]: z.infer<(typeof AdminResourceSchemas)[K]> };
+
+export {
+  AlertAssignInSchema,
+  AlertEvaluationResultSchema,
+  AlertResolveInSchema,
+  DeliverySummarySchema,
+  IntelligenceHistoricalSchema,
+  IntelligenceWorkspaceSchema,
+  IntegrationHealthSchema,
+  MarketplaceConversationThreadSchema,
+  MarketplaceConversationsSchema,
+  OperationsJobsSchema,
+  SnapshotCaptureOutSchema,
+  type AlertAssignIn,
+  type AlertEvaluationResult,
+  type AlertResolveIn,
+} from "@/lib/api/phase4-schemas";
 
 export function parseAdminResource<K extends keyof typeof AdminResourceSchemas>(resource: K, payload: unknown): AdminResourcePayloads[K] {
   return AdminResourceSchemas[resource].parse(payload) as AdminResourcePayloads[K];

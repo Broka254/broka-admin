@@ -72,6 +72,32 @@ const resourcePaths: Record<StaticAdminResource, string> = {
   zenoStatus: "admin/zeno/status",
   zenoBriefing: "admin/zeno/briefing",
   zenoConversations: "admin/zeno/conversations",
+  // Administrator security, MFA and governance (Phase 1).
+  adminAuthStatus: "admin/auth/status",
+  adminAuthSessions: "admin/auth/sessions",
+  governanceAdministrators: "admin/governance/administrators",
+  governanceRoles: "admin/governance/roles",
+  governancePermissionsCatalog: "admin/governance/permissions-catalog",
+  governanceSecuritySettings: "admin/governance/security-settings",
+  governanceApprovals: "admin/governance/approvals",
+  adminGlobalSearch: "admin/search",
+  governanceUiPreferences: "admin/governance/preferences",
+  governancePlatformConfig: "admin/governance/platform-config",
+  governanceNotificationPrefs: "admin/governance/notification-preferences",
+  marketplaceStores: "admin/marketplace/stores",
+  marketplaceListings: "admin/marketplace/listings",
+  marketplaceFeatured: "admin/marketplace/featured",
+  marketplaceOrders: "admin/marketplace/orders",
+  marketplaceRepeatOffenders: "admin/marketplace/listings/repeat-offenders",
+  marketplaceInvestigate: "admin/marketplace/investigate",
+  escrowProviders: "admin/escrow-providers",
+  intelligenceWorkspace: "admin/intelligence/workspace",
+  intelligenceHistorical: "admin/intelligence/historical",
+  integrationHealth: "admin/health/integrations",
+  operationsJobs: "admin/operations/jobs",
+  deliverySummary: "admin/delivery/summary",
+  marketplaceConversations: "admin/marketplace/conversations",
+  marketplaceConversationThread: "admin/marketplace/conversations/thread",
 };
 
 export class AdminRequestError extends Error {
@@ -106,10 +132,11 @@ async function fetchAdminPath<T>(path: string, query?: URLSearchParams, signal?:
 const SUMMARY_RESOURCES: ReadonlySet<string> = new Set(["summary", "opsSnapshot", "health", "activityLive"]);
 // Founder intelligence is heavier (dozens of aggregates per read) and moves
 // slowly: refreshed every two minutes while visible, never in the background.
-const INTELLIGENCE_RESOURCES: ReadonlySet<string> = new Set(["intelligencePulse", "intelligenceInsights", "feedbackStats", "commandCenter"]);
+const INTELLIGENCE_RESOURCES: ReadonlySet<string> = new Set(["intelligencePulse", "intelligenceInsights", "feedbackStats", "commandCenter", "intelligenceWorkspace"]);
 // Operations samples land once a minute per process: read again each minute
-// while the tab is visible.
-const OPERATIONS_RESOURCES: ReadonlySet<string> = new Set(["operations"]);
+// while the tab is visible. Integration probes use a 20s server-side cache so
+// a 60s poll does not hammer external providers.
+const OPERATIONS_RESOURCES: ReadonlySet<string> = new Set(["operations", "operationsJobs", "integrationHealth"]);
 
 export function useAdminResource<K extends StaticAdminResource>(resource: K, query?: URLSearchParams, enabled = true) {
   return useQuery<AdminResourcePayloads[K]>({
@@ -143,7 +170,11 @@ export function useAdminUsers(query: URLSearchParams, enabled = true) {
   });
 }
 
-const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail" | "notificationDetail", string> = {
+const DETAIL_PATHS: Record<"userDetail" | "dealDetail" | "listingDetail" | "disputeDetail" | "storeDetail" | "reportDetail" | "feedbackDetail" | "activityUserProfile" | "reportBuilderRunDetail" | "notificationDetail" | "marketplaceStoreDetail" | "marketplaceListingDetail" | "marketplaceOrderDetail" | "escrowProviderDetail", string> = {
+  marketplaceStoreDetail: "admin/marketplace/stores",
+  marketplaceListingDetail: "admin/marketplace/listings",
+  marketplaceOrderDetail: "admin/marketplace/orders",
+  escrowProviderDetail: "admin/escrow-providers",
   activityUserProfile: "admin/activity/users",
   userDetail: "admin/users",
   dealDetail: "admin/deals",

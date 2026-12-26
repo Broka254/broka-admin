@@ -1,17 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
+  Activity,
   AlertCircle,
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
   Cpu,
   Eye,
+  Headphones,
+  Mail,
   Megaphone,
+  MessageSquare,
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Sparkles,
   Users,
   Wrench,
@@ -33,13 +39,31 @@ import { formatDateOnly } from "@/lib/format";
 import { CommunicationFormDialog } from "@/components/dashboard/communications/communication-form-dialog";
 import { CommunicationDetailDialog } from "@/components/dashboard/communications/communication-detail-dialog";
 import { WorkerDiagnosticsDialog } from "@/components/dashboard/communications/worker-diagnostics-dialog";
+import { DeliveryMonitoringPanel } from "@/components/dashboard/communications/delivery-monitoring-panel";
+import { ConversationOversightPanel } from "@/components/dashboard/communications/conversation-oversight-panel";
+import { NotificationsWorkspace } from "@/components/notifications/notifications-workspace";
+import { ComplaintsDesk } from "@/components/complaints/complaints-desk";
+
+type CommsTab = "feed" | "deliveries" | "sms-email" | "support" | "oversight";
+const COMMS_TABS: CommsTab[] = ["feed", "deliveries", "sms-email", "support", "oversight"];
+
+function asCommsTab(value: string | null): CommsTab {
+  return value && (COMMS_TABS as string[]).includes(value) ? (value as CommsTab) : "feed";
+}
 
 export default function CommunicationsPage() {
+  const [tab, setTab] = useState<CommsTab>("feed");
+  const [smsEmailChannel, setSmsEmailChannel] = useState<"sms" | "email">("sms");
+  // Returns null when rendered outside a Next router context (unit tests);
+  // falls back to window.location.search inside the mount/sync effect.
+  const searchParams = useSearchParams();
+  const urlSearchString = searchParams ? searchParams.toString() : null;
   // Filters & Pagination
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<CommunicationStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<CommunicationType | "all">("all");
   const [severityFilter, setSeverityFilter] = useState<CommunicationSeverity | "all">("all");
+  const [channelFilter, setChannelFilter] = useState<"all" | "in_app" | "push">("all");
   const [page, setPage] = useState(0);
   const pageSize = 15;
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
@@ -50,8 +74,31 @@ export default function CommunicationsPage() {
   const [selectedCommId, setSelectedCommId] = useState<string | null>(null);
   const [commToEdit, setCommToEdit] = useState<CommunicationOut | null>(null);
 
+  // Hydration-safe URL filter hydration (supports /communications?channel=push,
+  // ?type=announcement, ?tab=deliveries, ?tab=sms-email&channel=email,
+  // ?tab=support and ?tab=oversight). Also reacts to Next router query changes
+  // when a sidebar link changes only the query string.
+  useEffect(() => {
+    function applyLocation() {
+      const raw = urlSearchString !== null ? urlSearchString : window.location.search;
+      const sp = new URLSearchParams(raw);
+      setTab(asCommsTab(sp.get("tab")));
+      const ch = sp.get("channel");
+      setChannelFilter(ch === "push" || ch === "in_app" ? ch : "all");
+      if (ch === "sms" || ch === "email") setSmsEmailChannel(ch);
+      const ty = sp.get("type");
+      setTypeFilter(ty === "announcement" || ty === "maintenance" || ty === "incident" || ty === "product_update" ? ty : "all");
+      const st = sp.get("status");
+      if (st && ["draft", "scheduled", "publishing", "published", "completed", "cancelled", "failed"].includes(st)) setStatusFilter(st as CommunicationStatus);
+      else setStatusFilter("all");
+    }
+    applyLocation();
+    window.addEventListener("popstate", applyLocation);
+    return () => window.removeEventListener("popstate", applyLocation);
+  }, [urlSearchString]);
+
   const queryParams = useMemo(() => {
-    return buildCommunicationListParams({
+    const base = buildCommunicationListParams({
       page,
       pageSize,
       search: debouncedSearch,
@@ -59,20 +106,39 @@ export default function CommunicationsPage() {
       communicationType: typeFilter,
       severity: severityFilter,
     });
-  }, [debouncedSearch, page, pageSize, severityFilter, statusFilter, typeFilter]);
+    if (channelFilter !== "all") base.set("channel", channelFilter);
+    return base;
+  }, [channelFilter, debouncedSearch, page, pageSize, severityFilter, statusFilter, typeFilter]);
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useAdminCommunications(queryParams);
+  const { data, isLoading, isError, error, refetch, isFetching } = useAdminCommunications(queryParams, tab === "feed");
 
   const items = data?.items ?? [];
 
-  const hasActiveFilters = statusFilter !== "all" || typeFilter !== "all" || severityFilter !== "all" || Boolean(searchQuery);
+  const hasActiveFilters = statusFilter !== "all" || typeFilter !== "all" || severityFilter !== "all" || channelFilter !== "all" || Boolean(searchQuery);
 
   function clearAllFilters() {
     setStatusFilter("all");
     setTypeFilter("all");
     setSeverityFilter("all");
+    setChannelFilter("all");
     setSearchQuery("");
     setPage(0);
+  }
+
+  function switchTab(nextTab: CommsTab) {
+    setTab(nextTab);
+    const url = new URL(window.location.href);
+    if (nextTab === "feed") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", nextTab);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }
+
+  function switchSmsEmailChannel(channel: "sms" | "email") {
+    setSmsEmailChannel(channel);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "sms-email");
+    url.searchParams.set("channel", channel);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
   }
 
   function handleCreateDraft() {
@@ -151,12 +217,13 @@ export default function CommunicationsPage() {
       {/* Workspace Header */}
       <PageHeader
         accent="azure"
-        eyebrow="Live feed"
-        title="Service communications"
+        eyebrow="Unified communications centre"
+        title="Communications Centre"
         icon={<Megaphone size={14} />}
-        description="Manage announcements, maintenance notices, incidents and product updates. View durable delivery ledgers, provider acceptance, in-app reads and worker diagnostics."
+        description="One destination for customer support, store & buyer oversight, SMS and email campaigns, browser and mobile push, platform announcements, and cross-channel delivery evidence. Existing channels and delivery mechanisms are preserved."
         actions={<>
           <button
+            type="button"
             onClick={() => setIsDiagnosticsOpen(true)}
             className="deck-button focus-ring gap-1.5 px-3.5 py-2 text-xs"
           >
@@ -164,6 +231,7 @@ export default function CommunicationsPage() {
             Worker Diagnostics
           </button>
           <button
+            type="button"
             onClick={handleCreateDraft}
             className="deck-button focus-ring gap-1.5 px-4 py-2 text-xs"
           >
@@ -173,7 +241,105 @@ export default function CommunicationsPage() {
         </>}
       />
 
+      <div role="tablist" aria-label="Communications views" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "feed"}
+          onClick={() => switchTab("feed")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "feed" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <Megaphone size={14} aria-hidden="true" />
+          Announcements &amp; notices
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "deliveries"}
+          onClick={() => switchTab("deliveries")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "deliveries" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <Activity size={14} aria-hidden="true" />
+          Delivery monitoring
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "sms-email"}
+          onClick={() => switchTab("sms-email")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "sms-email" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <MessageSquare size={14} aria-hidden="true" />
+          SMS &amp; Email campaigns
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "support"}
+          onClick={() => switchTab("support")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "support" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <Headphones size={14} aria-hidden="true" />
+          Customer support &amp; complaints
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "oversight"}
+          onClick={() => switchTab("oversight")}
+          className={`focus-ring inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${tab === "oversight" ? "border-[#8b75ff]/60 bg-[#8b75ff]/15 text-white" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"}`}
+        >
+          <ShieldCheck size={14} aria-hidden="true" />
+          Store &amp; buyer oversight
+        </button>
+      </div>
+
+      {tab === "deliveries" ? <DeliveryMonitoringPanel /> : null}
+
+      {tab === "sms-email" ? (
+        <div className="space-y-4" data-testid="sms-email-campaigns-panel">
+          <div className="nx-panel flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
+            <div className="space-y-1">
+              <p className="font-semibold text-white">SMS &amp; Email campaign composer, audience preview and delivery history</p>
+              <p className="text-slate-400">
+                Uses the verified broadcast pipeline: audience preview counts before sending, typed recipient-count confirmation for large broadcasts, idempotency keys, sender verification and opt-out safeguards.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Campaign channel" className="flex rounded-lg border border-white/10 bg-[#080a14] p-1">
+                <button
+                  type="button"
+                  aria-pressed={smsEmailChannel === "sms"}
+                  onClick={() => switchSmsEmailChannel("sms")}
+                  className={`focus-ring inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${smsEmailChannel === "sms" ? "bg-[#8b75ff]/20 text-white" : "text-slate-400 hover:text-white"}`}
+                >
+                  <MessageSquare size={13} aria-hidden="true" />SMS campaigns
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={smsEmailChannel === "email"}
+                  onClick={() => switchSmsEmailChannel("email")}
+                  className={`focus-ring inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${smsEmailChannel === "email" ? "bg-[#8b75ff]/20 text-white" : "text-slate-400 hover:text-white"}`}
+                >
+                  <Mail size={13} aria-hidden="true" />Email campaigns
+                </button>
+              </div>
+            </div>
+          </div>
+          <NotificationsWorkspace key={smsEmailChannel} initialChannel={smsEmailChannel} />
+        </div>
+      ) : null}
+
+      {tab === "support" ? (
+        <Suspense fallback={<div className="nx-panel p-6 text-xs text-slate-400">Loading customer support desk…</div>}>
+          <ComplaintsDesk />
+        </Suspense>
+      ) : null}
+
+      {tab === "oversight" ? <ConversationOversightPanel /> : null}
+
       {/* Filter and Search Bar */}
+      {tab === "feed" ? (<>
       <div className="nx-panel relative p-3.5 text-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
@@ -243,6 +409,21 @@ export default function CommunicationsPage() {
             <option value="normal">Normal</option>
             <option value="high">High</option>
             <option value="critical">Critical</option>
+          </select>
+
+          {/* Channel Filter */}
+          <select
+            value={channelFilter}
+            onChange={(e) => {
+              setChannelFilter(e.target.value as "all" | "in_app" | "push");
+              setPage(0);
+            }}
+            aria-label="Channel filter"
+            className="rounded-xl border border-white/10 bg-[#080a14] px-3 py-1.5 text-xs text-slate-300 outline-none focus:border-[#8b75ff]"
+          >
+            <option value="all">All Channels</option>
+            <option value="in_app">In-app feed</option>
+            <option value="push">Mobile push</option>
           </select>
 
           {hasActiveFilters && (
@@ -463,6 +644,8 @@ export default function CommunicationsPage() {
           </div>
         </div>
       )}
+
+      </>) : null}
 
       {/* Detail Dialog */}
       {selectedCommId && (

@@ -198,7 +198,7 @@ export function AlertCenter() {
     } catch (error) {
       setEvaluationError(
         error instanceof AdminRequestError && error.status === 403
-          ? "Running alert checks requires the manage-users permission (can_manage_users). Your role can still review and acknowledge alerts."
+          ? "Running alert checks requires the manage-users permission (can_manage_users). Your role can still review the alert feed."
           : error instanceof Error
             ? error.message
             : "Alert evaluation could not be run.",

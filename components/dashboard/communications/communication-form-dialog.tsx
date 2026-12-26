@@ -272,14 +272,14 @@ export function CommunicationFormDialog({
         <button
           onClick={onClose}
           disabled={busy}
-          className="focus-ring absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
+          className="focus-ring absolute right-4 top-4 z-10 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
         <div className="relative border-b border-white/[0.07] pb-4">
-          <h2 id="form-dialog-title" className="font-display text-lg font-semibold text-white">
+          <h2 id="form-dialog-title" className="pr-8 font-display text-lg font-semibold text-white">
             {isEditing ? `Edit Draft Communication (v${communicationToEdit?.version})` : "Create New Communication Draft"}
           </h2>
           <p className="mt-1 text-xs text-slate-400">
@@ -553,7 +553,7 @@ export function CommunicationFormDialog({
           </div>
 
           {error && (
-            <div className="relative rounded-xl border border-rose-400/25 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
+            <div role="alert" className="relative rounded-xl border border-rose-400/25 bg-rose-400/10 p-3.5 text-xs text-rose-200 flex items-start gap-2">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>

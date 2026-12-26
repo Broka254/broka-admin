@@ -158,7 +158,7 @@ export function FinanceIntegrityView({ data }: { data: FinanceIntegrity }) {
         </section>
         <section className="nx-inset relative p-4 transition hover:border-[#947bff]/30">
           <div className="flex items-center gap-2"><Scale size={14} className="text-[#dbb75d]" aria-hidden="true" /><p className="text-xs font-semibold text-slate-200">E-Confirm escrow status</p></div>
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{Object.entries(data.econfirm.by_status).map(([status, count]) => <span key={status} className="rounded-full border border-white/[0.07] px-2.5 py-1 text-slate-300">{status} <strong className="font-semibold tabular-nums text-white">{count}</strong></span>)}{!Object.keys(data.econfirm.by_status).length ? <span className="text-slate-600">No escrow rows</span> : null}</div>
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{Object.entries(data.econfirm).map(([status, count]) => <span key={status} className="rounded-full border border-white/[0.07] px-2.5 py-1 text-slate-300">{status} <strong className="font-semibold tabular-nums text-white">{count}</strong></span>)}{!Object.keys(data.econfirm).length ? <span className="text-slate-600">No escrow rows</span> : null}</div>
           <p className="mt-3 flex items-center gap-1.5 text-[10px] text-slate-600"><AlertTriangle size={10} aria-hidden="true" />Escrow balances are external; no transfer is initiated from this dashboard.</p>
         </section>
       </div>

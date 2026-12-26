@@ -1,0 +1,24 @@
+[
+  {
+    "provider": "DeepSeek",
+    "service_key": "ai.deepseek",
+    "model": null,
+    "calls": 96,
+    "input_tokens": 115200,
+    "output_tokens": 43200,
+    "estimated_cost_minor": 307200,
+    "unpriced_calls": 0,
+    "currency": "KES"
+  },
+  {
+    "provider": "DeepSeek",
+    "service_key": "ai.deepseek",
+    "model": null,
+    "calls": 4,
+    "input_tokens": 4800,
+    "output_tokens": 1800,
+    "estimated_cost_minor": 0,
+    "unpriced_calls": 4,
+    "currency": null
+  }
+]

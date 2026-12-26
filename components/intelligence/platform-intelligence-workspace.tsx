@@ -642,7 +642,7 @@ function ZenoPanel({ section }: { section: IntelligenceWorkspace["by_key"]["zeno
               <span key="p"><strong className="text-slate-100">{m.provider}</strong> · {m.model || m.service_key}</span>,
               String(m.calls),
               `${m.input_tokens} / ${m.output_tokens}`,
-              `${m.currency} ${m.estimated_cost_minor} minor`,
+              m.currency ? `${m.currency} ${m.estimated_cost_minor} minor` : "Unpriced (no rate)",
               m.unpriced_calls > 0 ? <StatusBadge key="u" tone="warning">{m.unpriced_calls} unpriced</StatusBadge> : "0",
             ])}
           />

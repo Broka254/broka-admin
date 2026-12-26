@@ -591,7 +591,7 @@ const ZenoSectionSchema = z
           output_tokens: z.number(),
           estimated_cost_minor: z.number(),
           unpriced_calls: z.number(),
-          currency: z.string(),
+          currency: z.string().nullable(),
         }),
       )
       .default([]),

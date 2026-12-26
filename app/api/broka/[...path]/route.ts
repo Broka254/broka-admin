@@ -801,8 +801,15 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
     const lastEventId = request.headers.get("last-event-id")?.trim();
     if (lastEventId && lastEventId.length <= 256) forwardHeaders["Last-Event-ID"] = lastEventId;
     try {
-      const upstream = await upstreamStream(upstreamPath, { headers: forwardHeaders }, accessToken);
+      // Forward request.signal so browser EventSource close / page navigation
+      // aborts the upstream fetch immediately instead of leaving an orphaned
+      // SSE stream consuming a backend worker task and connection pool slot.
+      const upstream = await upstreamStream(upstreamPath, { headers: forwardHeaders, signal: request.signal }, accessToken);
       if (!upstream.ok || !upstream.body) {
+        // Cancel any unread upstream error body so its connection is released.
+        if (upstream.body) {
+          void upstream.body.cancel().catch(() => undefined);
+        }
         return NextResponse.json(
           {
             code: upstream.status === 401 ? "unauthorized" : "upstream_error",
@@ -825,6 +832,11 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
         },
       }), session.refreshed);
     } catch (error) {
+      // Client disconnected (or navigation cancelled this stream): upstream
+      // fetch was aborted via request.signal; nothing further to deliver.
+      if (request.signal.aborted) {
+        return new NextResponse(null, { status: 499, headers: { "Cache-Control": "no-store" } });
+      }
       const status = error instanceof BrokaApiError && error.status ? error.status : 503;
       const message = error instanceof BrokaApiError ? error.message : "The BROKA API could not be reached.";
       console.error(JSON.stringify({ event: "admin_proxy_stream_failure", request_id: id, path: requestedPath, status }));

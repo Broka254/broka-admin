@@ -50,7 +50,7 @@ export const PRIMARY_NAV_GROUPS: readonly NavGroupSpec[] = [
     label: "Trust & Support",
     icon: "shield",
     items: [
-      { label: "Users", href: "/users", icon: "users", permissions: ["can_manage_users", "can_view_admin_users"] },
+      { label: "Users", href: "/users", icon: "users", permissions: ["can_manage_users"] },
       { label: "Complaints", href: "/complaints", icon: "messageWarning", badge: "complaints", permissions: ["can_view_feedback", "can_manage_feedback"] },
       { label: "Fraud", href: "/fraud", icon: "shieldAlert", permissions: ["can_manage_users"] },
       { label: "Disputes", href: "/disputes", icon: "fileSearch", permissions: ["can_view_all_disputes"] },

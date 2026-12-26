@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({
   accessToken: "access-token" as string | undefined,
   upstreamResponse: null as Response | null,
   upstreamStreamResponse: null as Response | null,
-  streamCalls: [] as Array<{ path: string; headers?: Record<string, string>; token?: string }>,
+  streamCalls: [] as Array<{ path: string; headers?: Record<string, string>; token?: string; signal?: AbortSignal | null }>,
   fetchCalls: [] as Array<{ path: string; method?: string; token?: string }>,
 }));
 
@@ -26,8 +26,8 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
       state.fetchCalls.push({ path, method: init.method, token });
       return state.upstreamResponse ?? new Response("{}", { status: 200 });
     }),
-    upstreamStream: vi.fn(async (path: string, init: { headers?: Record<string, string> } = {}, token?: string) => {
-      state.streamCalls.push({ path, headers: init.headers, token });
+    upstreamStream: vi.fn(async (path: string, init: { headers?: Record<string, string>; signal?: AbortSignal | null } = {}, token?: string) => {
+      state.streamCalls.push({ path, headers: init.headers, token, signal: init.signal });
       if (state.upstreamStreamResponse) return state.upstreamStreamResponse;
       return new Response("event: ping\n\n", { status: 200 });
     }),
@@ -97,6 +97,25 @@ describe("proxy SSE streaming", () => {
     expect(state.streamCalls[0]).toMatchObject({ path: "/admin/alerts/stream", token: "access-token" });
     expect(state.streamCalls[0]?.headers?.["Last-Event-ID"]).toBe("42");
     expect(state.fetchCalls).toHaveLength(0);
+  });
+
+  it("forwards request.signal to upstreamStream and cancels non-OK upstream bodies", async () => {
+    const controller = new AbortController();
+    const request = new Request("http://localhost/api/broka/admin/alerts/stream", { signal: controller.signal });
+    await GET(request, context("admin", "alerts", "stream"));
+    expect(state.streamCalls).toHaveLength(1);
+    expect(state.streamCalls[0]?.signal).toBe(request.signal);
+
+    // Non-OK upstream response: its body must be cancelled, never leaked.
+    let cancelled = false;
+    const neverBody = new ReadableStream<Uint8Array>({
+      cancel() { cancelled = true; },
+    });
+    state.upstreamStreamResponse = new Response(neverBody, { status: 503 });
+    const errRes = await GET(new Request("http://localhost/api/broka/admin/alerts/stream"), context("admin", "alerts", "stream"));
+    expect(errRes.status).toBe(503);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(cancelled).toBe(true);
   });
 
   it("requires authentication for the stream", async () => {

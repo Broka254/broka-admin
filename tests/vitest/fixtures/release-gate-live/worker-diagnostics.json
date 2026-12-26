@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-26T15:08:20.439419Z",
+  "worker": {
+    "mode": "database_scheduled_loop",
+    "sweep_seconds": 15,
+    "claim_seconds": 180,
+    "recipient_batch": 50,
+    "provider_concurrency": 8,
+    "provider_timeout_seconds": 20.0,
+    "retention_days": 730,
+    "last_pass": {
+      "last_pass_at": "2026-12-26T15:08:19.073556Z",
+      "last_pass_seconds": 0.015037,
+      "communications_claimed": 0,
+      "communications_published": 0,
+      "recipients_resolved": 0,
+      "recipients_claimed": 0,
+      "messages_attempted": 0,
+      "provider_accepted": 0,
+      "in_app_available": 0,
+      "device_confirmed": 0,
+      "failures": 0,
+      "retries_scheduled": 0,
+      "retries_exhausted": 0
+    }
+  },
+  "backlog": {
+    "communications": {},
+    "recipients": {},
+    "pending_recipients": 0
+  }
+}

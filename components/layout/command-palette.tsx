@@ -2,21 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-  BadgeDollarSign,
   ClipboardList,
   CornerDownLeft,
   FileSearch,
-  FileText,
-  Gauge,
   Landmark,
   LayoutDashboard,
   ListChecks,
   Loader2,
   MessageSquareWarning,
-  Package,
-  Receipt,
   Search,
-  Settings,
   ShieldAlert,
   Store,
   Users,
@@ -29,18 +23,11 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { AdminSearchResponseSchema, type AdminSearchResponse } from "@/lib/api/governance-schemas";
 import { flatPrimaryEntries, filterPrimaryNavGroups } from "@/lib/navigation/primary";
+import { NAV_ICONS } from "@/lib/navigation/icons";
 import { cn } from "@/lib/utils";
 
 type PaletteItem = { key: string; label: string; hint: string; href: string; icon: LucideIcon; group: string; badge?: string };
 
-const ICONS: Record<string, LucideIcon> = {
-  layout: LayoutDashboard, store: Store, listChecks: ListChecks, clipboardList: ClipboardList,
-  users: Users, shield: ShieldAlert, shieldAlert: ShieldAlert, landmark: Landmark, radar: Package,
-  settings: Settings, megaphone: MessageSquareWarning, bell: MessageSquareWarning, mail: FileText,
-  gauge: Gauge, activity: Package, fileText: FileText, fileSearch: FileSearch, microscope: Search,
-  sparkles: BadgeDollarSign, trendingUp: Landmark, barChart3: Landmark, receipt: Receipt,
-  messageWarning: MessageSquareWarning, messageSquare: MessageSquareWarning, radio: BadgeDollarSign,
-};
 
 const SEARCH_GROUPS = [
   { key: "users", paramHref: (q: string) => `/users?search=${encodeURIComponent(q)}`, label: "Users", permission: "can_manage_users", icon: Users },
@@ -125,14 +112,14 @@ export function CommandPalette({
         label: entry.label,
         hint: entry.group,
         href: entry.href,
-        icon: ICONS[entry.icon] ?? LayoutDashboard,
+        icon: NAV_ICONS[entry.icon] ?? LayoutDashboard,
         group: "Pages & workspaces",
       }));
 
     if (!q) {
       const recents: PaletteItem[] = recentRoutes.map((route) => {
         const match = allFlat.find((entry) => entry.href === route.href);
-        return { key: `recent-${route.href}`, label: route.label, hint: route.href, href: route.href, icon: match ? ICONS[match.icon] ?? LayoutDashboard : LayoutDashboard, group: "Jump back in" };
+        return { key: `recent-${route.href}`, label: route.label, hint: route.href, href: route.href, icon: match ? NAV_ICONS[match.icon] ?? LayoutDashboard : LayoutDashboard, group: "Jump back in" };
       });
       return [
         ...recents,

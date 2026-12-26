@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-26T15:08:20.426918Z",
+  "definitions": {
+    "ledger": "Whole-table ledger totals and per-deal escrow balances from the canonical EscrowLedger.trial_balance(). A globally balanced ledger does not prove every deal's escrow balance is correct.",
+    "commission.released_deals_kes": "Sum of Deal.commission for deals with status=released; recognized revenue, not reconciled bank cash.",
+    "commission.ledger_revenue_credits_kes": "All BROKA_REVENUE credits in the ledger, all time.",
+    "commission.gap_kes": "released_deals_kes - ledger_revenue_credits_kes; a positive gap means recognized commission is missing from ledger revenue.",
+    "release_checks": "Complete counts with a bounded sample of at most 20. A released deal needs an ESCROW_HOLDING debit; commission above zero also needs a BROKA_REVENUE credit.",
+    "escrow_held_kes": "ESCROW_HOLDING credits minus debits, all time.",
+    "refund_payable_kes": "REFUND_PAYABLE credits minus debits, all time.",
+    "awaiting_manual_refund": "Disputed E-Confirm deals whose refund was approved (seller_accepted/seller_silent) and not yet marked refunded.",
+    "payments": "Normalized Daraja and ZetuPay payment intents; callbacks and ZetuPay transaction receipts are excluded to avoid double counting.",
+    "econfirm": "ExternalEscrow rows by internal provider status."
+  },
+  "ledger": {
+    "total_credits_kes": 0.0,
+    "total_debits_kes": 0.0,
+    "balanced": true,
+    "discrepancy_kes": 0.0,
+    "negative_escrow_deals": [],
+    "escrow_integrity_ok": true
+  },
+  "commission": {
+    "released_deals_kes": 0.0,
+    "ledger_revenue_credits_kes": 0.0,
+    "gap_kes": 0.0
+  },
+  "released_deals_without_release_entries": {
+    "count": 0,
+    "sample": [],
+    "sample_scope": "bounded first 20 by released_at"
+  },
+  "released_deals_without_revenue_credit": {
+    "count": 0,
+    "sample": [],
+    "sample_scope": "bounded first 20 by released_at"
+  },
+  "escrow_held_kes": 0.0,
+  "refund_payable_kes": 0.0,
+  "awaiting_manual_refund": {
+    "count": 0,
+    "sample": [],
+    "sample_scope": "bounded first 20 by refund_requested_at"
+  },
+  "payments": {
+    "mpesa": {
+      "pending": 0,
+      "success": 0,
+      "failed": 0
+    },
+    "zetupay": {
+      "initiated": 0,
+      "processing": 0,
+      "success": 0,
+      "failed": 0
+    }
+  },
+  "econfirm": {
+    "creating": 0,
+    "pending": 0,
+    "funded": 15,
+    "release_pending": 0,
+    "completed": 0,
+    "payout_failed": 0,
+    "unknown": 0
+  }
+}

@@ -1,53 +1,23 @@
 "use client";
 
 import {
-  Activity,
-  BadgeDollarSign,
-  BarChart3,
   Bell,
-  Brain,
-  Bot,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
-  Cpu,
-  FileSearch,
-  FileText,
-  Gauge,
-  Handshake,
-  History,
   Home,
-  KeyRound,
-  Landmark,
   LayoutDashboard,
-  ListChecks,
   LogOut,
-  Mail,
-  Megaphone,
   Menu,
-  MessageSquare,
   MessageSquareWarning,
-  Microscope,
   MoreHorizontal,
-  Network,
   Package,
   PanelRight,
-  Radar,
-  Receipt,
   Search,
   Settings,
-  Shield,
-  ShieldAlert,
   SlidersHorizontal,
-  Sparkles,
   Store,
-  TrendingUp,
-  UserX,
-  Users,
-  Workflow,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -71,45 +41,9 @@ import {
   type NavGroupSpec,
 } from "@/lib/navigation/primary";
 import { CommandPalette, rememberRecentRoute } from "@/components/layout/command-palette";
+import { NAV_ICONS } from "@/lib/navigation/icons";
 import { UiPreferencesProvider, useUiPreferences } from "@/components/layout/preferences-context";
 
-const NAV_ICONS: Record<string, LucideIcon> = {
-  activity: Activity,
-  badgeDollar: BadgeDollarSign,
-  barChart3: BarChart3,
-  bell: Bell,
-  brain: Brain,
-  bot: Bot,
-  clipboardList: ClipboardList,
-  cpu: Cpu,
-  fileSearch: FileSearch,
-  fileText: FileText,
-  gauge: Gauge,
-  handshake: Handshake,
-  history: History,
-  keyRound: KeyRound,
-  landmark: Landmark,
-  layout: LayoutDashboard,
-  listChecks: ListChecks,
-  mail: Mail,
-  megaphone: Megaphone,
-  messageSquare: MessageSquare,
-  messageWarning: MessageSquareWarning,
-  microscope: Microscope,
-  network: Network,
-  radar: Radar,
-  receipt: Receipt,
-  settings: Settings,
-  shield: Shield,
-  shieldAlert: ShieldAlert,
-  sliders: SlidersHorizontal,
-  sparkles: Sparkles,
-  store: Store,
-  trendingUp: TrendingUp,
-  userX: UserX,
-  users: Users,
-  workflow: Workflow,
-};
 
 type ComplaintBadge = { count: number; urgent: boolean } | null;
 
@@ -433,7 +367,10 @@ function AdminShellInner({
   const health = useAdminResource("health", undefined, apiConfigured);
   const unread = useUnreadAlerts(apiConfigured);
   const stream = useAlertsStream(apiConfigured);
-  const complaints = useComplaintBadge(apiConfigured);
+  // /admin/feedback/stats strictly requires can_view_feedback on the backend;
+  // do not fire a guaranteed-403 request for roles without it (e.g. Finance / Analyst).
+  const canViewFeedback = permissions === null || permissions.includes("can_view_feedback");
+  const complaints = useComplaintBadge(apiConfigured && canViewFeedback);
   const unreadCount = unread.data ?? 0;
   const apiState = !apiConfigured ? "not-configured" : health.isLoading ? "checking" : health.isSuccess ? "healthy" : "failed";
   const apiBadge = {
@@ -539,7 +476,11 @@ function AdminShellInner({
         <UserFooter admin={admin} />
       </aside>
 
-      <div className={cn("relative z-10 min-h-screen transition-[padding] duration-200", collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]")}>
+      {/* Must keep z-index: auto (no numeric z-index here): a stacking context on this
+            wrapper traps fixed page modals (z-40/z-50) beneath the sticky header (z-30) and
+            mobile bottom nav (z-35). With z-auto it still paints after .nx-canvas (z-index:0,
+            earlier in DOM order), while modal z-40+ competes directly in .nx-app above chrome. */}
+        <div className={cn("relative min-h-screen transition-[padding] duration-200", collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]")}>
         <header className="nx-header print-hidden">
           <button type="button" className="nx-icon-btn focus-ring max-sm:h-9 max-sm:w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={16} /></button>
 

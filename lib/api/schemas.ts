@@ -345,7 +345,7 @@ export const FinanceIntegritySchema = z.object({
     sample: z.array(z.object({ deal_id: z.string(), agreed_price_kes: money, refund_outcome: nullableString, refund_requested_at: isoDate })),
   }),
   payments: z.object({ mpesa: countMap, zetupay: countMap }),
-  econfirm: z.object({ by_status: countMap }),
+  econfirm: countMap,
 });
 
 export const ServiceHealthSchema = z.object({
@@ -663,7 +663,9 @@ const WorkerLastPassSchema = z.object({
   recipients_claimed: communicationCount,
   messages_attempted: communicationCount,
   provider_accepted: communicationCount,
-  confirmed_delivered: communicationCount,
+  confirmed_delivered: communicationCount.optional(),
+  in_app_available: communicationCount.optional(),
+  device_confirmed: communicationCount.optional(),
   failures: communicationCount,
   retries_scheduled: communicationCount,
   retries_exhausted: communicationCount,

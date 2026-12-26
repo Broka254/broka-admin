@@ -218,7 +218,9 @@ function useDemand(days: number) {
 
 function MarketOverviewStrip({ query }: { query: URLSearchParams | null }) {
   const overview = useAdminResource("marketOverview", query ?? undefined, query !== null);
-  if (query === null || overview.isLoading || overview.isError || !overview.data) return null;
+  if (query === null || overview.isLoading) return null;
+  if (overview.isError) return <Unavailable error={overview.error} retry={() => void overview.refetch()} what="Marketplace overview" />;
+  if (!overview.data) return null;
   const d = overview.data;
   return (
     <section aria-label="Marketplace overview" className="deck-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

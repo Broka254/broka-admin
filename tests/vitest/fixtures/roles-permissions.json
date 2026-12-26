@@ -1,0 +1,359 @@
+{
+  "permissions": [
+    {
+      "name": "CREATE_LISTING",
+      "value": "can_create_listing"
+    },
+    {
+      "name": "EDIT_OWN_LISTING",
+      "value": "can_edit_own_listing"
+    },
+    {
+      "name": "DELETE_OWN_LISTING",
+      "value": "can_delete_own_listing"
+    },
+    {
+      "name": "BOOST_LISTING",
+      "value": "can_boost_listing"
+    },
+    {
+      "name": "FINALIZE_DEAL",
+      "value": "can_finalize_deal"
+    },
+    {
+      "name": "CONFIRM_DELIVERY",
+      "value": "can_confirm_delivery"
+    },
+    {
+      "name": "RELEASE_ESCROW",
+      "value": "can_release_escrow"
+    },
+    {
+      "name": "OPEN_DISPUTE",
+      "value": "can_open_dispute"
+    },
+    {
+      "name": "RESOLVE_DISPUTE",
+      "value": "can_resolve_dispute"
+    },
+    {
+      "name": "VIEW_DISPUTE",
+      "value": "can_view_dispute"
+    },
+    {
+      "name": "SUBMIT_REVIEW",
+      "value": "can_submit_review"
+    },
+    {
+      "name": "PURCHASE_VERIFICATION",
+      "value": "can_purchase_verification"
+    },
+    {
+      "name": "ADMIN_SUMMARY",
+      "value": "can_admin_summary"
+    },
+    {
+      "name": "MANAGE_USERS",
+      "value": "can_manage_users"
+    },
+    {
+      "name": "MANAGE_ACCOUNT_STATUS",
+      "value": "can_manage_account_status"
+    },
+    {
+      "name": "VERIFY_USER",
+      "value": "can_verify_user"
+    },
+    {
+      "name": "PROMOTE_ADMIN",
+      "value": "can_promote_admin"
+    },
+    {
+      "name": "VIEW_TRANSACTIONS",
+      "value": "can_view_transactions"
+    },
+    {
+      "name": "VIEW_ALL_DISPUTES",
+      "value": "can_view_all_disputes"
+    },
+    {
+      "name": "OVERRIDE_ESCROW",
+      "value": "can_override_escrow"
+    },
+    {
+      "name": "VIEW_COMMUNICATIONS",
+      "value": "can_view_communications"
+    },
+    {
+      "name": "MANAGE_COMMUNICATIONS",
+      "value": "can_manage_communications"
+    },
+    {
+      "name": "VIEW_FEEDBACK",
+      "value": "can_view_feedback"
+    },
+    {
+      "name": "MANAGE_FEEDBACK",
+      "value": "can_manage_feedback"
+    },
+    {
+      "name": "MANAGE_COSTS",
+      "value": "can_manage_costs"
+    },
+    {
+      "name": "MANAGE_ESCROW_PROVIDERS",
+      "value": "can_manage_escrow_providers"
+    },
+    {
+      "name": "SEND_ADMIN_EMAIL",
+      "value": "can_send_admin_email"
+    },
+    {
+      "name": "SEND_ADMIN_NOTIFICATIONS",
+      "value": "can_send_admin_notifications"
+    },
+    {
+      "name": "VIEW_USERS",
+      "value": "can_view_admin_users"
+    },
+    {
+      "name": "VIEW_LISTINGS",
+      "value": "can_view_admin_listings"
+    },
+    {
+      "name": "MODERATE_LISTINGS",
+      "value": "can_moderate_admin_listings"
+    },
+    {
+      "name": "MANAGE_FEATURED",
+      "value": "can_manage_featured_listings"
+    },
+    {
+      "name": "VIEW_STORES",
+      "value": "can_view_admin_stores"
+    },
+    {
+      "name": "MANAGE_STORES",
+      "value": "can_manage_admin_stores"
+    },
+    {
+      "name": "VIEW_ORDERS",
+      "value": "can_view_store_orders_admin"
+    },
+    {
+      "name": "INVESTIGATE_ORDERS",
+      "value": "can_investigate_store_orders_admin"
+    },
+    {
+      "name": "VIEW_ORDER_CONVERSATIONS",
+      "value": "can_view_order_conversations_admin"
+    },
+    {
+      "name": "VIEW_FINANCIAL_RECORDS",
+      "value": "can_view_financial_records"
+    },
+    {
+      "name": "MANAGE_FINANCIAL_CONFIG",
+      "value": "can_manage_financial_config"
+    },
+    {
+      "name": "VIEW_ESCROW_PROVIDERS",
+      "value": "can_view_escrow_providers"
+    },
+    {
+      "name": "APPROVE_ESCROW_PROVIDERS",
+      "value": "can_approve_escrow_providers"
+    },
+    {
+      "name": "VIEW_AUDIT_LOGS",
+      "value": "can_view_admin_audit_logs"
+    },
+    {
+      "name": "VIEW_ADMINISTRATORS",
+      "value": "can_view_administrators"
+    },
+    {
+      "name": "MANAGE_SECURITY_CONFIG",
+      "value": "can_manage_security_config"
+    },
+    {
+      "name": "VIEW_BROADCASTS",
+      "value": "can_view_admin_broadcasts"
+    },
+    {
+      "name": "MANAGE_NOTIFICATION_SENDERS",
+      "value": "can_manage_notification_senders"
+    },
+    {
+      "name": "USE_ADMIN_ZENO",
+      "value": "can_use_admin_zeno"
+    },
+    {
+      "name": "MANAGE_REPORTS",
+      "value": "can_manage_admin_reports"
+    },
+    {
+      "name": "USE_AI_BROKER",
+      "value": "can_use_ai_broker"
+    },
+    {
+      "name": "USE_AI_DISPUTE",
+      "value": "can_use_ai_dispute"
+    }
+  ],
+  "super_admin_count": 50,
+  "total_permissions": 50,
+  "roles": [
+    {
+      "slug": "super_admin",
+      "name": "Super Administrator",
+      "description": "Full platform governance, administrator management, security and financial controls.",
+      "locked": true,
+      "count": 50,
+      "permissions": [
+        "can_admin_summary",
+        "can_approve_escrow_providers",
+        "can_boost_listing",
+        "can_confirm_delivery",
+        "can_create_listing",
+        "can_delete_own_listing",
+        "can_edit_own_listing",
+        "can_finalize_deal",
+        "can_investigate_store_orders_admin",
+        "can_manage_account_status",
+        "can_manage_admin_reports",
+        "can_manage_admin_stores",
+        "can_manage_communications",
+        "can_manage_costs",
+        "can_manage_escrow_providers",
+        "can_manage_featured_listings",
+        "can_manage_feedback",
+        "can_manage_financial_config",
+        "can_manage_notification_senders",
+        "can_manage_security_config",
+        "can_manage_users",
+        "can_moderate_admin_listings",
+        "can_open_dispute",
+        "can_override_escrow",
+        "can_promote_admin",
+        "can_purchase_verification",
+        "can_release_escrow",
+        "can_resolve_dispute",
+        "can_send_admin_email",
+        "can_send_admin_notifications",
+        "can_submit_review",
+        "can_use_admin_zeno",
+        "can_use_ai_broker",
+        "can_use_ai_dispute",
+        "can_verify_user",
+        "can_view_admin_audit_logs",
+        "can_view_admin_broadcasts",
+        "can_view_admin_listings",
+        "can_view_admin_stores",
+        "can_view_admin_users",
+        "can_view_administrators",
+        "can_view_all_disputes",
+        "can_view_communications",
+        "can_view_dispute",
+        "can_view_escrow_providers",
+        "can_view_feedback",
+        "can_view_financial_records",
+        "can_view_order_conversations_admin",
+        "can_view_store_orders_admin",
+        "can_view_transactions"
+      ]
+    },
+    {
+      "slug": "platform_operations",
+      "name": "Platform Operations",
+      "description": "Marketplace operations: shops, listing moderation, featured placements, order investigations, user flagging (no suspension or finance configuration).",
+      "locked": false,
+      "count": 15,
+      "permissions": [
+        "can_admin_summary",
+        "can_investigate_store_orders_admin",
+        "can_manage_admin_reports",
+        "can_manage_admin_stores",
+        "can_manage_featured_listings",
+        "can_manage_users",
+        "can_moderate_admin_listings",
+        "can_use_admin_zeno",
+        "can_view_admin_listings",
+        "can_view_admin_stores",
+        "can_view_admin_users",
+        "can_view_communications",
+        "can_view_feedback",
+        "can_view_store_orders_admin",
+        "can_view_transactions"
+      ]
+    },
+    {
+      "slug": "trust_and_safety",
+      "name": "Trust and Safety",
+      "description": "User investigations and moderation, account restriction/suspension, listing moderation, complaints and disputes, store and order investigation (no store suspension or finance records).",
+      "locked": false,
+      "count": 14,
+      "permissions": [
+        "can_admin_summary",
+        "can_investigate_store_orders_admin",
+        "can_manage_account_status",
+        "can_manage_feedback",
+        "can_manage_users",
+        "can_moderate_admin_listings",
+        "can_use_admin_zeno",
+        "can_verify_user",
+        "can_view_admin_listings",
+        "can_view_admin_stores",
+        "can_view_admin_users",
+        "can_view_all_disputes",
+        "can_view_feedback",
+        "can_view_store_orders_admin"
+      ]
+    },
+    {
+      "slug": "finance_analyst",
+      "name": "Finance Analyst",
+      "description": "Read-only access to recognised revenue, payments, production costs, ledger/finance integrity and independent escrow provider information. Cannot edit cost ledgers or approve escrow providers.",
+      "locked": false,
+      "count": 5,
+      "permissions": [
+        "can_admin_summary",
+        "can_use_admin_zeno",
+        "can_view_escrow_providers",
+        "can_view_financial_records",
+        "can_view_transactions"
+      ]
+    },
+    {
+      "slug": "communications_manager",
+      "name": "Communications Manager",
+      "description": "Oversee service announcements, SMS/email/push broadcasts and delivery monitoring. Cannot approve sender identities, moderate users, or view financial records.",
+      "locked": false,
+      "count": 8,
+      "permissions": [
+        "can_admin_summary",
+        "can_manage_communications",
+        "can_send_admin_email",
+        "can_send_admin_notifications",
+        "can_use_admin_zeno",
+        "can_view_admin_broadcasts",
+        "can_view_communications",
+        "can_view_feedback"
+      ]
+    },
+    {
+      "slug": "business_analyst",
+      "name": "Business Analyst",
+      "description": "Platform, marketplace and user intelligence, aggregate analytics and report building (sensitive exports audited). No write access to shops, listings, users or money.",
+      "locked": false,
+      "count": 5,
+      "permissions": [
+        "can_admin_summary",
+        "can_manage_admin_reports",
+        "can_use_admin_zeno",
+        "can_view_admin_listings",
+        "can_view_admin_users"
+      ]
+    }
+  ]
+}

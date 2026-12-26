@@ -91,7 +91,8 @@ describe("Release Gate A — navigation, icons, route and proxy integrity", () =
   it("filters nav visibility consistently with the six built-in role permission sets", () => {
     const matrix = JSON.parse(
       readFileSync(
-        process.env.BROKA_ROLES_JSON || "/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da5-c98321faf000/live_gate/roles_permissions.json",
+        process.env.BROKA_ROLES_JSON ||
+          resolve(process.cwd(), "tests/vitest/fixtures/roles-permissions.json"),
         "utf8",
       ),
     ) as { roles: Array<{ slug: string; permissions: string[] }> };

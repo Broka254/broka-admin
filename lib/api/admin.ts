@@ -35,6 +35,9 @@ export const ADMIN_ENDPOINTS: Record<StaticAdminResource, string> = {
   notifications: "/admin/notifications",
   notificationSenders: "/admin/notifications/senders",
   notificationConfig: "/admin/notifications/config",
+  // "New app update" notifications (backend api/domains/app_updates).
+  appUpdates: "/admin/app-updates",
+  appUpdateConfig: "/admin/app-updates/config",
   workerDiagnostics: "/admin/communications/diagnostics/worker",
   alerts: "/admin/alerts",
   revenue: "/admin/revenue",

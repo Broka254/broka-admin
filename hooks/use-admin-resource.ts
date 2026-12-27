@@ -32,6 +32,8 @@ const resourcePaths: Record<StaticAdminResource, string> = {
   notifications: "admin/notifications",
   notificationSenders: "admin/notifications/senders",
   notificationConfig: "admin/notifications/config",
+  appUpdates: "admin/app-updates",
+  appUpdateConfig: "admin/app-updates/config",
   workerDiagnostics: "admin/communications/diagnostics/worker",
   alerts: "admin/alerts",
   revenue: "admin/revenue",

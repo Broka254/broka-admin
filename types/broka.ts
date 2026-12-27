@@ -19,6 +19,7 @@ export type ApiResource =
   | "operations" | "operationsAnomalies" | "reportBuilderCatalog" | "reportBuilderRuns" | "reportBuilderDefinitions" | "reportBuilderRunDetail"
   | "zenoStatus" | "zenoBriefing" | "zenoConversations" | "zenoConversationDetail"
   | "notifications" | "notificationSenders" | "notificationDetail" | "notificationConfig" | "notificationRecipients"
+  | "appUpdates" | "appUpdateConfig"
   | "adminAuthStatus" | "adminAuthSessions"
   | "governanceAdministrators" | "governanceRoles" | "governancePermissionsCatalog"
   | "governanceSecuritySettings" | "governanceApprovals"

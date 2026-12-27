@@ -1,9 +1,10 @@
 "use client";
 
-import { History as HistoryIcon, MailCheck, Megaphone, PenSquare } from "lucide-react";
+import { History as HistoryIcon, MailCheck, Megaphone, PenSquare, Smartphone } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { PageHeader } from "@/components/intelligence/visuals";
+import { AppUpdatePanel } from "@/components/notifications/app-update-panel";
 import { BroadcastDrawer } from "@/components/notifications/broadcast-drawer";
 import { Composer, type ComposerDraft } from "@/components/notifications/composer";
 import { History } from "@/components/notifications/history";
@@ -13,13 +14,16 @@ import { isEndpointMissing } from "@/hooks/use-admin-resource";
 import { useNotificationConfig, useNotificationHistory, useNotificationSenders } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 
-type Tab = "compose" | "history" | "senders";
+type Tab = "compose" | "history" | "senders" | "app-update";
 
 const TABS: Array<{ id: Tab; label: string; icon: typeof PenSquare }> = [
   { id: "compose", label: "Compose", icon: PenSquare },
   { id: "history", label: "History", icon: HistoryIcon },
   { id: "senders", label: "Email senders", icon: MailCheck },
+  { id: "app-update", label: "App update", icon: Smartphone },
 ];
+
+const TAB_IDS: readonly Tab[] = ["compose", "history", "senders", "app-update"];
 
 export function NotificationsWorkspace({
   initialTab = "compose",
@@ -28,7 +32,7 @@ export function NotificationsWorkspace({
   initialTab?: string;
   initialChannel?: "sms" | "email";
 }) {
-  const [tab, setTab] = useState<Tab>((["compose", "history", "senders"] as const).includes(initialTab as Tab) ? (initialTab as Tab) : "compose");
+  const [tab, setTab] = useState<Tab>(TAB_IDS.includes(initialTab as Tab) ? (initialTab as Tab) : "compose");
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ComposerDraft | null>(null);
   const config = useNotificationConfig();
@@ -89,6 +93,7 @@ export function NotificationsWorkspace({
         ) : null}
         {tab === "history" ? <History onOpen={setOpenId} /> : null}
         {tab === "senders" ? <SendersPanel /> : null}
+        {tab === "app-update" ? <AppUpdatePanel /> : null}
       </div>
 
       {openId ? (

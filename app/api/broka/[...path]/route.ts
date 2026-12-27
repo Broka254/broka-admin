@@ -77,6 +77,13 @@ import {
   SmsBroadcastInSchema,
 } from "@/lib/api/notification-schemas";
 import {
+  APP_UPDATE_ERROR_CODES,
+  AppUpdateNotifyInSchema,
+  AppUpdateNotifyOutSchema,
+  AppUpdatePreviewInSchema,
+  AppUpdatePreviewOutSchema,
+} from "@/lib/api/app-update-schemas";
+import {
   ADMIN_SECURITY_ERROR_CODES,
   ADMIN_SECURITY_ERROR_MESSAGES,
   AdminBootstrapSchema,
@@ -188,6 +195,12 @@ type MutationOperation = {
 
 const EMAIL_ERROR_CODE_SET: ReadonlySet<string> = new Set(EMAIL_ERROR_CODES);
 const NOTIFICATION_ERROR_CODE_SET: ReadonlySet<string> = new Set(NOTIFICATION_ERROR_CODES);
+// An app update send needs a fresh step-up reauthentication like the SMS
+// campaign tool; its REAUTH_REQUIRED code is relayed alongside its own codes.
+const APP_UPDATE_ERROR_CODE_SET: ReadonlySet<string> = new Set([
+  ...APP_UPDATE_ERROR_CODES,
+  ...ADMIN_SECURITY_ERROR_CODES,
+]);
 // A broadcast or sender id: the backend's UUID strings.
 const NOTIFICATION_ID = "[A-Za-z0-9-]{1,64}";
 // A user, approval or session id: one path segment, never a dot segment.
@@ -475,6 +488,24 @@ const MUTATION_OPERATIONS: MutationOperation[] = [
     requestSchema: null,
     responseSchema: SenderRemovedSchema,
     relayErrorCodes: NOTIFICATION_ERROR_CODE_SET,
+  },
+  // "New app update" notifications (backend api/domains/app_updates). One
+  // message, in-app, SMS or both, with an optional download link. Sending
+  // requires a key: a retry after a lost answer must never announce twice.
+  {
+    method: "POST",
+    pattern: /^admin\/app-updates\/preview$/,
+    requestSchema: AppUpdatePreviewInSchema,
+    responseSchema: AppUpdatePreviewOutSchema,
+    relayErrorCodes: APP_UPDATE_ERROR_CODE_SET,
+  },
+  {
+    method: "POST",
+    pattern: /^admin\/app-updates\/notify$/,
+    requestSchema: AppUpdateNotifyInSchema,
+    responseSchema: AppUpdateNotifyOutSchema,
+    requiresIdempotencyKey: true,
+    relayErrorCodes: APP_UPDATE_ERROR_CODE_SET,
   },
   // Email Reply: one message to one address from the BROKA admin address. The
   // request schema is strict and names no sender, Reply-To or HTML, so none

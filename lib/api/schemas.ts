@@ -55,6 +55,10 @@ import {
   NotificationRecipientsSchema,
   NotificationSenderListSchema,
 } from "@/lib/api/notification-schemas";
+import {
+  AppUpdateConfigSchema,
+  AppUpdateHistoryOutSchema,
+} from "@/lib/api/app-update-schemas";
 import { CatalogSchema, DefinitionListSchema, RunDetailSchema, RunListSchema } from "@/lib/api/report-builder-schemas";
 import {
   ZenoBriefingSchema,
@@ -1294,6 +1298,7 @@ export const AdminResourceSchemas = {
   communications: CommunicationListSchema, workerDiagnostics: WorkerDiagnosticsSchema, communicationDetail: CommunicationDetailSchema,
   notifications: NotificationListSchema, notificationSenders: NotificationSenderListSchema, notificationDetail: NotificationBroadcastSchema,
   notificationConfig: NotificationConfigSchema, notificationRecipients: NotificationRecipientsSchema,
+  appUpdates: AppUpdateHistoryOutSchema, appUpdateConfig: AppUpdateConfigSchema,
   communicationRecipients: RecipientPageSchema, communicationStats: CommunicationStatsSchema,
   alerts: AlertListResponseSchema, revenue: RevenueResponseSchema, timeseries: TimeseriesResponseSchema,
   activityLive: ActivityLiveSchema, activityEngagement: ActivityEngagementSchema,

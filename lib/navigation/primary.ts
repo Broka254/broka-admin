@@ -75,6 +75,7 @@ export const PRIMARY_NAV_GROUPS: readonly NavGroupSpec[] = [
       { label: "Platform announcements", href: "/communications?type=announcement", icon: "megaphone", permissions: ["can_view_communications", "can_manage_communications"] },
       { label: "Delivery failures & diagnostics", href: "/communications?tab=deliveries", icon: "gauge", permissions: ["can_view_communications", "can_manage_communications"] },
       { label: "Email Reply", href: "/email-reply", icon: "mail", permissions: ["can_send_admin_email"] },
+      { label: "App update", href: "/notifications?tab=app-update", icon: "smartphone", permissions: ["can_send_admin_notifications", "can_view_admin_broadcasts"] },
       { label: "Broadcast history", href: "/notifications?tab=history", icon: "history", permissions: ["can_view_admin_broadcasts"] },
     ],
   },
